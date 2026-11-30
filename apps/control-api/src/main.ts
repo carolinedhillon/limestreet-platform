@@ -1,32 +1,50 @@
 import 'reflect-metadata';
-import { BadRequestException, Body, Controller, Get, Module, Post, ConflictException } from '@nestjs/common';
+import { Body, Controller, Get, Module, Post } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import { Registry, validateRegistration } from './registry';
 
-type Profile = 'experience' | 'business' | 'intelligent';
-type AppRecord = { id: string; name: string; profile: Profile };
 @Controller('api/v1')
 class RegistryController {
-  private readonly apps: AppRecord[] = [{id:'discussion-studio',name:'Discussion Studio',profile:'experience'}];
-  @Get('health') health() { return {status:'ok',mode:'local-development'}; }
-  @Get('apps') list() { return this.apps; }
-  @Post('apps') create(@Body() body: unknown) {
-    if (!body || typeof body !== 'object') throw new BadRequestException('Invalid body');
-    const {id,name,profile} = body as Record<string,unknown>;
-    if (typeof id !== 'string' || !/^[a-z0-9][a-z0-9-]{0,62}$/.test(id) ||
-        typeof name !== 'string' || !name.trim() || name.length > 120 ||
-        typeof profile !== 'string' || !['experience','business','intelligent'].includes(profile)) {
-      throw new BadRequestException('Invalid id, name or profile');
-    }
-    if (this.apps.some(a=>a.id===id)) throw new ConflictException('Application exists');
-    const app = {id,name:name.trim(),profile:profile as Profile};
-    this.apps.push(app);
-    return app;
+  constructor(private readonly registry: Registry) {}
+
+  @Get('health')
+  health() {
+    return { status: 'ok', mode: 'local-development' };
+  }
+
+  @Get('apps')
+  list() {
+    return this.registry.list();
+  }
+
+  @Post('apps')
+  create(@Body() body: unknown) {
+    return this.registry.create(validateRegistration(body));
   }
 }
-@Module({controllers:[RegistryController]})
+
+@Module({ controllers: [RegistryController], providers: [Registry] })
 class AppModule {}
-async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
-  await app.listen(3000,'127.0.0.1');
+
+export async function createApp() {
+  return NestFactory.create(AppModule, { abortOnError: false });
 }
-void bootstrap();
+
+async function bootstrap() {
+  const app = await createApp();
+  app.enableShutdownHooks();
+  await app.init();
+  try {
+    await app.listen(3000, '127.0.0.1');
+  } catch (error) {
+    await app.close();
+    throw error;
+  }
+}
+
+if (require.main === module) {
+  void bootstrap().catch(error => {
+    console.error('Could not start the Control API:', error.message);
+    process.exitCode = 1;
+  });
+}

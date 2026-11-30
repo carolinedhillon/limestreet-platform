@@ -6,12 +6,15 @@
     "apps/*"
   ],
   "engines": {
-    "node": ">=22 <23"
+    "node": ">=22.12 <23"
   },
   "scripts": {
     "dev:api": "npm run dev -w @limestreet/control-api",
     "dev:hub": "npm run dev -w @limestreet/hub",
     "build": "npm run build --workspaces --if-present",
-    "test": "node --test tests/*.test.mjs"
+    "test": "npm run build -w @limestreet/control-api && node --test tests/*.test.mjs",
+    "db:migrate": "npm run db:migrate -w @limestreet/control-api",
+    "db:seed": "npm run db:seed -w @limestreet/control-api",
+    "test:integration": "npm run build -w @limestreet/control-api && node --env-file-if-exists=.env --test tests/registry.integration.mjs"
   }
 }
