@@ -74,4 +74,8 @@ Role changes take effect on the next sign-in or session expiry. Hub sign-out end
 | Builds and automated tests | Both builds, 8 unit and foundation tests, and 2 PostgreSQL integration tests passed. The reference release test verified source SHA, page SHA-256, and refusal to overwrite existing output. [CI run](https://github.com/limestreet-platform/platform/actions/runs/46524416854) |
 | Reference release artifact | GitHub Actions uploaded the preview ZIP for commit `e480d17`. Hosted preview, promotion, rollback and GitHub App provisioning remain open. [Artifact download](https://github.com/limestreet-platform/platform/actions/runs/46524416854/artifacts/15428492219) |
 
+### Navy Hub polish · 30 November 2026
+
+The local Hub uses navy navigation, white panels and slate text. Chrome checks passed at 1,440 px and 320 px against the local seeded catalogue. Search, profile filtering, keyboard focus and registration field validation passed. Text samples exceeded 4.5:1 contrast, and the input border and focus ring exceeded 3:1 against white. Both workspaces built and all 8 unit and foundation tests passed.
+
 For subsequent Sprint 1 changes, record the verified commit, dated test evidence, and any checks still pending.

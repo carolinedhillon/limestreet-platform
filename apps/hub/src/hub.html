@@ -1,6 +1,6 @@
 <header class="topbar">
   <a class="brand" href="#catalogue">Lime Street<span> / Hub</span></a>
-  <nav aria-label="Hub"><a class="nav-link" href="#catalogue">Catalogue</a></nav>
+  <nav aria-label="Hub"><a class="nav-link" href="#catalogue" aria-current="page">Catalogue</a></nav>
   @if (session()?.mode === 'local') {
     <span class="environment">Local development</span>
   } @else if (session()?.signedIn) {
@@ -83,7 +83,7 @@
               <input id="name" name="name" [(ngModel)]="name" required maxlength="120">
               <label for="app-id">Application ID</label>
               <input id="app-id" name="id" [(ngModel)]="id" required maxlength="63"
-                pattern="[a-z0-9][a-z0-9-]{0,62}" aria-describedby="id-hint" autocapitalize="none" spellcheck="false">
+                pattern="[a-z0-9][a-z0-9\-]{0,62}" aria-describedby="id-hint" autocapitalize="none" spellcheck="false">
               <small id="id-hint">Use lowercase letters, numbers and hyphens. Start with a letter or number.</small>
               <label for="profile">Profile</label>
               <select id="profile" name="profile" [(ngModel)]="profile">
