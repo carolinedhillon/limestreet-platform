@@ -78,4 +78,13 @@ Role changes take effect on the next sign-in or session expiry. Hub sign-out end
 
 The local Hub uses navy navigation, white panels and slate text. Chrome checks passed at 1,440 px and 320 px against the local seeded catalogue. Search, profile filtering, keyboard focus and registration field validation passed. Text samples exceeded 4.5:1 contrast, and the input border and focus ring exceeded 3:1 against white. Both workspaces built and all 8 unit and foundation tests passed.
 
+### Hub progress and reference release controls · 30 November 2026
+
+| Check | Result |
+|---|---|
+| Plan & progress | Azure revision `limestreet-staging--0000002` serves the direct progress route. Chrome checked local navigation at 1,440 px and 320 px. The OIDC integration test verified return to the progress view after sign-in. [Open staging progress](https://limestreet-staging.bluecliff-2c6413b1.ukwest.azurecontainerapps.io/?view=progress) |
+| Release controls | Two CI-built Discussion Studio artifacts passed content verification, promotion and rollback through a local storage fixture. |
+| Azure preview | The dedicated storage account exists. Live publication and rollback verification await approval for the operator's storage role. |
+| CI | Both builds, 9 unit and foundation tests, and both PostgreSQL integration tests passed. [CI run](https://github.com/limestreet-platform/platform/actions/runs/46527337700) |
+
 For subsequent Sprint 1 changes, record the verified commit, dated test evidence, and any checks still pending.

@@ -54,3 +54,16 @@ To deploy the release as an OCI image, unpack the ZIP into a `release/` director
 Run `node scripts/build-reference-release.mjs` from a clean checkout. It copies the standalone Discussion Studio page to `dist/discussion-studio/site/` and writes the source commit and page SHA-256 to `dist/discussion-studio/release.json`. The output directory must be new. Pass a new directory as the first argument to build another copy. The same artifact is available from the GitHub Actions run.
 
 For a local preview, serve only the site directory on its own loopback port, for example `python3 -m http.server 4300 --bind 127.0.0.1 --directory dist/discussion-studio/site`.
+
+### Host the reference preview in Azure
+
+Use a dedicated Azure Storage static website that serves only synthetic Discussion Studio files. The website origin is publicly readable. Authenticate to Azure CLI with an identity that can read the storage account and write blobs in its static website container. Set `AZURE_SUBSCRIPTION`, `AZURE_RESOURCE_GROUP` and `AZURE_STORAGE_ACCOUNT`.
+
+```sh
+node scripts/deploy-reference-release.mjs preview /path/to/extracted-ci-artifact
+node scripts/deploy-reference-release.mjs promote <full-source-commit-sha>
+node scripts/deploy-reference-release.mjs status
+node scripts/deploy-reference-release.mjs rollback
+```
+
+Preview verifies the downloaded artifact and the hosted page. Promotion points the website root at the same verified bytes. Rollback switches to the previous release. If a concurrent promotion changes the pointer, Azure rejects the write. Run `status` before retrying.
