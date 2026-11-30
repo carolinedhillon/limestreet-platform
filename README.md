@@ -19,14 +19,14 @@ npm run db:migrate
 npm run db:seed
 ```
 
-Run `npm run dev:api` and `npm run dev:hub` in separate terminals. The [Hub](http://127.0.0.1:4200) proxies `/api/**` to the [Control API](http://127.0.0.1:3000/api/v1/health). Both bind to loopback. The seed command adds Discussion Studio and can be rerun safely. Registered applications persist in the database across API restarts; `docker compose down` keeps the database volume.
+Run `npm run dev:api` and `npm run dev:hub` in separate terminals. The [landing page](http://127.0.0.1:4200) links to the [Hub catalogue](http://127.0.0.1:4200/?view=catalogue), which proxies `/api/**` to the [Control API](http://127.0.0.1:3000/api/v1/health). Both bind to loopback. The seed command adds Discussion Studio and can be rerun safely. Registered applications persist in the database across API restarts; `docker compose down` keeps the database volume.
 
 To use an existing PostgreSQL server, configure `DATABASE_URL` or the standard `PGHOST`, `PGPORT`, `PGUSER`, `PGDATABASE` and `PGPASSWORD` variables in your shell or `.env`, then run the migration and optional seed commands. The example environment selects unauthenticated loopback development mode. Use it with development data and keep both listeners on loopback.
 
 ## OIDC sign-in
 
 1. Register a confidential OpenID Connect web client with the provider. Enable Authorization Code with S256 PKCE and `client_secret_basic`. Register the exact callback URI `http://127.0.0.1:4200/api/v1/auth/callback` for local development.
-2. Configure the provider to include a `limestreet_roles` array claim in ID tokens for this client. Assign `reader` for catalogue access or `registrar` for catalogue access and registration. Users without either grant cannot access the catalogue.
+2. Configure the provider to include a `limestreet_roles` array claim in ID tokens for this client. Assign `reader` for catalogue access, `registrar` to also register apps, or `publisher` for catalogue access and release promotion and rollback. Roles can be combined. Users without either grant cannot access the catalogue.
 3. In the ignored `.env`, set `AUTH_MODE=oidc`, `HUB_ORIGIN=http://127.0.0.1:4200`, `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` and `SESSION_SECRET`. Generate a session secret with `openssl rand -hex 32`. The issuer can use HTTP only on loopback during local development.
 4. Apply `npm run db:migrate` and start both workspaces. Open the Hub using the exact configured origin. Sign in through the provider. Sign-out ends the Hub session. The provider may still have an active session.
 
@@ -45,7 +45,7 @@ See [architecture](ARCHITECTURE.md), [build plan](BUILD_PLAN.md), and [coding ag
 
 `bash deploy/package.sh /absolute/path/to/limestreet.zip` creates a release archive with the built Hub, Control API, migrations, and locked production dependencies. Extract it and run `node deploy/start.cjs` on Node.js 22. The launcher applies migrations before opening the configured `PORT` and serves the Hub and API under one origin. Place it behind an ingress that terminates TLS and enforces HTTPS. Set `NODE_ENV=production`, `AUTH_MODE=oidc`, and configure the external HTTPS Hub origin, issuer, confidential client and session secret. Supply PostgreSQL connection settings through the environment and enforce certificate verification with `PGSSLMODE=verify-full`.
 
-For Microsoft Entra ID, use a single-tenant web app registration, the tenant's v2.0 issuer and the exact Hub callback URI. Define user app roles with the values `reader` and `registrar`, and set `OIDC_ROLES_CLAIM=roles`. Assign roles only to staging users or groups. Other OIDC providers can supply the existing `limestreet_roles` claim.
+For Microsoft Entra ID, use a single-tenant web app registration, the tenant's v2.0 issuer and the exact Hub callback URI. Define user app roles with the values `reader`, `registrar` and `publisher`, and set `OIDC_ROLES_CLAIM=roles`. Assign roles only to staging users or groups. Other OIDC providers can supply the existing `limestreet_roles` claim.
 
 To deploy the release as an OCI image, unpack the ZIP into a `release/` directory under a clean build context. Build with `docker build --platform linux/amd64 -f deploy/Dockerfile -t limestreet-staging <build-context>`. The container listens on port 8080. Configure secrets at deployment time.
 
@@ -67,3 +67,9 @@ node scripts/deploy-reference-release.mjs rollback
 ```
 
 Preview verifies the downloaded artifact and the hosted page. Promotion points the website root at the same verified bytes. Rollback switches to the previous release. If a concurrent promotion changes the pointer, Azure rejects the write. Run `status` before retrying.
+
+### Manage the reference release in the Hub
+
+The staging landing page links to the signed-in catalogue, plan and Releases views. Releases lists Discussion Studio previews and recent pointer versions. The Publisher role can promote a verified preview or roll back to the previous release. The separate CLI remains responsible for uploading build artifacts.
+
+To enable this view, deploy in OIDC mode with an Azure managed identity scoped to read and write the reference site's static website container. Enable Blob versioning on that account. Set `REFERENCE_STORAGE_ACCOUNT`, `REFERENCE_SITE_ORIGIN` and `REFERENCE_IDENTITY_CLIENT_ID`. Local mode leaves the adapter disabled. History starts with the current live pointer and includes subsequent changes made after storage versioning is enabled.

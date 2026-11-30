@@ -1,30 +1,48 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, Injector, OnInit, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
+import { DatePipe } from '@angular/common';
 import { HttpClient, HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 
 type Profile = 'experience' | 'business' | 'intelligent';
 type AppRecord = { id: string; name: string; profile: Profile };
+type ReleaseStatus = { enabled: false } | {
+  enabled: true;
+  liveUrl: string;
+  pointer: { current: string; previous: string | null } | null;
+  previews: { commit: string; url: string; at: string }[];
+  history: { id: string; at: string; current: string; previous: string | null; action: 'promote' | 'rollback' | 'pointer' }[];
+};
+type ReleaseChange = { action: 'promote' | 'rollback'; commit: string; expectedCurrent: string | null };
 type Session = {
   mode: 'local' | 'oidc';
   signedIn: boolean;
-  permissions: ('catalogue:read' | 'catalogue:register')[];
+  permissions: ('catalogue:read' | 'catalogue:register' | 'release:publish')[];
 };
 
 @Component({
   selector: 'ls-root',
-  imports: [FormsModule],
+  imports: [FormsModule, DatePipe],
   templateUrl: './hub.html',
 })
 class Hub implements OnInit {
   private readonly http = inject(HttpClient);
-  readonly progressView = new URLSearchParams(window.location.search).get('view') === 'progress';
-  readonly signInUrl = '/api/v1/auth/login' + (this.progressView ? '?view=progress' : '');
+  private readonly injector = inject(Injector);
+  private readonly confirmation = viewChild<ElementRef<HTMLButtonElement>>('confirmRelease');
+  private releaseTrigger: HTMLElement | null = null;
+  readonly view = this.getView();
+  readonly signInUrl = '/api/v1/auth/login?view=' + this.view;
+  readonly releases = signal<ReleaseStatus | null>(null);
+  readonly releasesFailed = signal(false);
+  readonly releaseChange = signal<ReleaseChange | null>(null);
+  readonly updatingRelease = signal(false);
+  readonly releaseNotice = signal('');
   readonly session = signal<Session | null>(null);
   readonly sessionFailed = signal(false);
   readonly signOutFailed = signal(false);
   readonly signingOut = signal(false);
   readonly canRead = computed(() => this.session()?.permissions.includes('catalogue:read') ?? false);
+  readonly canPublish = computed(() => this.session()?.permissions.includes('release:publish') ?? false);
   readonly canRegister = computed(() => this.session()?.permissions.includes('catalogue:register') ?? false);
   readonly apps = signal<AppRecord[]>([]);
   readonly query = signal('');
@@ -45,6 +63,11 @@ class Hub implements OnInit {
   name = '';
   profile: Profile = 'experience';
 
+  private getView() {
+    const view = new URLSearchParams(window.location.search).get('view');
+    return view === 'catalogue' || view === 'progress' || view === 'releases' ? view : 'home';
+  }
+
   ngOnInit() {
     this.loadSession();
   }
@@ -54,9 +77,65 @@ class Hub implements OnInit {
     this.http.get<Session>('/api/v1/auth/session').subscribe({
       next: current => {
         this.session.set(current);
-        if (loadCatalogue && this.canRead() && !this.progressView) this.load();
+        if (!loadCatalogue || !this.canRead()) return;
+        if (this.view === 'catalogue') this.load();
+        if (this.view === 'releases') this.loadReleases();
       },
       error: () => this.sessionFailed.set(true),
+    });
+  }
+
+  loadReleases() {
+    this.releasesFailed.set(false);
+    this.http.get<ReleaseStatus>('/api/v1/releases').subscribe({
+      next: data => this.releases.set(data),
+      error: (error: HttpErrorResponse) => {
+        this.releasesFailed.set(true);
+        if (error.status === 401 || error.status === 403) {
+          this.releases.set(null);
+          this.refreshAccess(false);
+        }
+      },
+    });
+  }
+
+  requestReleaseChange(action: ReleaseChange['action'], commit: string, event: Event) {
+    const releases = this.releases();
+    if (!releases?.enabled || this.updatingRelease() || !this.canPublish()) return;
+    this.releaseNotice.set('');
+    this.releaseTrigger = event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
+    this.releaseChange.set({ action, commit, expectedCurrent: releases.pointer?.current ?? null });
+    afterNextRender(() => this.confirmation()?.nativeElement.focus(), { injector: this.injector });
+  }
+
+  cancelReleaseChange() {
+    this.releaseChange.set(null);
+    this.releaseTrigger?.focus();
+    this.releaseTrigger = null;
+  }
+
+  confirmReleaseChange() {
+    const change = this.releaseChange();
+    if (!change || this.updatingRelease() || !this.canPublish()) return;
+    this.updatingRelease.set(true);
+    this.releaseTrigger = null;
+    this.http.post('/api/v1/releases/' + change.action, {
+      commit: change.commit, expectedCurrent: change.expectedCurrent,
+    }).subscribe({
+      next: () => {
+        this.updatingRelease.set(false);
+        this.releaseChange.set(null);
+        this.releaseNotice.set('Live release updated.');
+        this.loadReleases();
+      },
+      error: (error: HttpErrorResponse) => {
+        this.updatingRelease.set(false);
+        this.releaseChange.set(null);
+        this.releaseNotice.set(error.status === 409
+          ? 'The release changed or failed verification. Review the refreshed list before retrying.'
+          : 'The update could not be confirmed. Check the live release before retrying.');
+        this.loadReleases();
+      },
     });
   }
 

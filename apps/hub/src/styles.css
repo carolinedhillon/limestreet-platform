@@ -208,3 +208,39 @@ form .button { margin-top: 1rem; }
 .progress-links { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; }
 .progress-list .progress-links { margin-top: .55rem; font-size: .875rem; }
 .progress-links a { color: var(--accent); text-underline-offset: .18em; }
+.release-controls { padding: 1rem; border-bottom: 1px solid var(--border); }
+.release-controls > .button { margin-top: .5rem; }
+.release-confirm { margin-top: .75rem; padding: .75rem; border: 1px solid var(--border); border-radius: .375rem; background: var(--surface-muted); }
+.release-confirm .button { margin: .5rem .5rem 0 0; }
+.panel a { color: var(--accent); text-underline-offset: .18em; }
+
+.landing { margin-block: 0 4rem; }
+.landing-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(16rem, .7fr);
+  align-items: center;
+  gap: 3rem;
+  padding-block: 4rem;
+  border-bottom: 1px solid var(--border);
+}
+.landing h1 { max-width: 16ch; font-size: clamp(2.5rem, 6vw, 4.5rem); line-height: 1.02; }
+.landing-intro > div > p { max-width: 42ch; margin-top: 1rem; font-size: 1.125rem; color: var(--muted); }
+.landing-actions, .landing-example-links { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.35rem; }
+.landing-example { padding: 1.5rem; border: 1px solid var(--border); border-radius: .75rem; background: var(--surface); }
+.landing-example h2, .landing-workflow h2 { font-size: 1.25rem; }
+.landing-example p, .landing-workflow li p { margin-top: .45rem; color: var(--muted); }
+.landing-example-links { flex-direction: column; align-items: start; }
+.landing-example-links a { color: var(--accent); text-underline-offset: .18em; }
+.landing-workflow { margin-top: 2rem; }
+.landing-workflow ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; list-style: none; padding: 0; }
+.landing-workflow li { padding-top: .75rem; border-top: 1px solid var(--border); }
+.landing-workflow li h3 { font-size: 1rem; }
+@media (max-width: 48rem) {
+  .landing-intro { grid-template-columns: 1fr; gap: 1.5rem; padding-block: 2.5rem; }
+}
+@media (max-width: 30rem) {
+  .landing-workflow ol { grid-template-columns: 1fr; gap: .75rem; }
+}
+@media (max-width: 23rem) {
+  .topbar .nav-link { padding-inline: .5rem; }
+}

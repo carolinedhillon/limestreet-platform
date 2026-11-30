@@ -15,7 +15,7 @@ Sprint 1 has locked dependencies, passing Angular and NestJS builds on Node.js 2
 | LS-009 | Embedded viewer | Isolated origins and verified messaging | Planned |
 | LS-010 | CI | Locked dependency install, builds, tests, scan | GitHub Actions passed for Sprint 1 baseline |
 | LS-011 | GitHub provisioning | Scoped GitHub App creates repo from template | Planned |
-| LS-012 | Deployment | Build immutable artifact, preview, promote, rollback | Reference app preview, promotion and rollback verified live on Azure. Hub publishing controls and deployment history pending |
+| LS-012 | Deployment | Build immutable artifact, preview, promote, rollback | Reference app preview, promotion and rollback verified live on Azure. Hub controls and history tested with a fixture. Live adapter access pending |
 | LS-013 | Studio | VS Code workspace and portable agent skills | Planned |
 | LS-014 | Business runtime | Backend, database, storage, roles | Planned |
 | LS-015 | Connect | Scoped credentials and connector contracts | Planned |

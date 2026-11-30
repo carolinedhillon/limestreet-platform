@@ -1,8 +1,9 @@
 <header class="topbar">
   <a class="brand" href="/">Lime Street<span> / Hub</span></a>
   <nav aria-label="Hub">
-    <a class="nav-link" href="/" [attr.aria-current]="progressView ? null : 'page'">Catalogue</a>
-    <a class="nav-link" href="/?view=progress" [attr.aria-current]="progressView ? 'page' : null">Plan &amp; progress</a>
+    <a class="nav-link" href="/?view=catalogue" [attr.aria-current]="view === 'catalogue' ? 'page' : null">Catalogue</a>
+    <a class="nav-link" href="/?view=progress" [attr.aria-current]="view === 'progress' ? 'page' : null">Plan &amp; progress</a>
+    <a class="nav-link" href="/?view=releases" [attr.aria-current]="view === 'releases' ? 'page' : null">Releases</a>
   </nav>
   @if (session()?.mode === 'local') {
     <span class="environment">Local development</span>
@@ -10,18 +11,51 @@
     <button type="button" class="button" [disabled]="signingOut()" (click)="signOut()">Sign out</button>
   }
 </header>
+@if (view === 'home') {
+  <main class="landing">
+    <section class="landing-intro" aria-labelledby="landing-title">
+      <div>
+        <h1 id="landing-title">Enterprise apps,<br>from preview to live.</h1>
+        <p>Organise your application catalogue, review builds and decide what goes live from one workspace.</p>
+        <div class="landing-actions">
+          <a class="button primary" href="/?view=catalogue">Open workspace</a>
+          <a class="button" href="/?view=progress">See plan &amp; progress</a>
+        </div>
+      </div>
+      <aside class="landing-example" aria-labelledby="example-title">
+        <h2 id="example-title">See a live release</h2>
+        <p>Discussion Studio is a standalone example. Its live page and versioned preview run on a separate origin from the Hub.</p>
+        <div class="landing-example-links">
+          <a href="https://stlsreference70cfukw.z35.web.core.windows.net/">Open Discussion Studio</a>
+          <a href="https://stlsreference70cfukw.z35.web.core.windows.net/preview/e7f2ee79cb68c56e91e32e169c2e3beea248a3c6/index.html">View the versioned preview</a>
+        </div>
+      </aside>
+    </section>
+    <section class="landing-workflow" aria-labelledby="workflow-title">
+      <h2 id="workflow-title">How releases move through Lime Street</h2>
+      <ol>
+        <li><h3>Register</h3><p>Add the application to the catalogue with its name, ID and profile.</p></li>
+        <li><h3>Preview</h3><p>Review a build at a versioned URL before it reaches the live address.</p></li>
+        <li><h3>Release</h3><p>Promote the verified build or restore the previous release if needed.</p></li>
+      </ol>
+    </section>
+  </main>
+} @else {
 <main>
   <div class="page-heading">
     <div>
-      @if (progressView) {
+      @if (view === 'progress') {
         <h1>Plan &amp; progress</h1>
         <p>Lime Street milestones, verified progress and the work ahead.</p>
+      } @else if (view === 'releases') {
+        <h1>Releases</h1>
+        <p>Preview builds, check the live version and review changes to Discussion Studio.</p>
       } @else {
         <h1>Application catalogue</h1>
         <p>Browse and register applications in your development workspace.</p>
       }
     </div>
-    @if (!progressView && canRegister()) {
+    @if (view === 'catalogue' && canRegister()) {
       <a class="button primary" href="#register">Register application</a>
     }
   </div>
@@ -37,7 +71,73 @@
     <a class="button primary" [href]="signInUrl">Sign in</a>
   } @else if (!canRead()) {
     <p role="status">Your account does not have catalogue access.</p>
-  } @else if (progressView) {
+  } @else if (view === 'releases') {
+    @if (releasesFailed()) {
+      <p role="alert">Release storage could not be reached.</p>
+      <button type="button" class="button" (click)="loadReleases()">Retry</button>
+    } @else if (releases(); as state) {
+      @if (!state.enabled) {
+        <p>Release storage is unavailable in this environment.</p>
+      } @else {
+        <div class="workspace">
+          <section class="panel" aria-labelledby="previews-heading">
+            <div class="panel-heading">
+              <h2 id="previews-heading">Discussion Studio</h2>
+              <a [href]="state.liveUrl">Open live app</a>
+            </div>
+            <div class="release-controls">
+              @if (state.pointer; as pointer) {
+                <p>Live release <code [title]="pointer.current">{{ pointer.current.slice(0, 8) }}</code></p>
+                @if (canPublish() && pointer.previous; as previous) {
+                  <button type="button" class="button" [disabled]="updatingRelease()" (click)="requestReleaseChange('rollback', previous, $event)">Roll back</button>
+                }
+              }
+              @if (releaseChange(); as change) {
+                <div class="release-confirm" role="group" aria-label="Confirm release change">
+                  <p>{{ change.action === 'rollback' ? 'Restore' : 'Publish' }} <code>{{ change.commit.slice(0, 8) }}</code> on the live URL?</p>
+                  <button type="button" class="button primary" #confirmRelease [disabled]="updatingRelease()" (click)="confirmReleaseChange()">{{ updatingRelease() ? 'Updating…' : 'Confirm' }}</button>
+                  <button type="button" class="button" [disabled]="updatingRelease()" (click)="cancelReleaseChange()">Cancel</button>
+                </div>
+              }
+              <p class="form-status" role="status">{{ releaseNotice() }}</p>
+            </div>
+            <ul class="app-list" aria-label="Preview builds">
+              @for (preview of state.previews; track preview.commit) {
+                <li>
+                  <div>
+                    <a [href]="preview.url">Preview <code [title]="preview.commit">{{ preview.commit.slice(0, 8) }}</code></a>
+                    <small>{{ preview.at | date:'medium' }}</small>
+                  </div>
+                  @if (canPublish() && preview.commit !== state.pointer?.current) {
+                    <button type="button" class="button" [disabled]="updatingRelease()" (click)="requestReleaseChange('promote', preview.commit, $event)">Promote</button>
+                  }
+                </li>
+              } @empty {
+                <li class="empty">No preview builds have been published.</li>
+              }
+            </ul>
+          </section>
+          <section class="panel" aria-labelledby="history-heading">
+            <div class="panel-heading"><h2 id="history-heading">Deployment history</h2></div>
+            <ol class="app-list">
+              @for (event of state.history; track event.id) {
+                <li>
+                  <div>
+                    <h3>{{ event.action === 'rollback' ? 'Rolled back to' : event.action === 'promote' ? 'Promoted' : 'Live pointer' }} <code [title]="event.current">{{ event.current.slice(0, 8) }}</code></h3>
+                    <small>{{ event.at | date:'medium' }}</small>
+                  </div>
+                </li>
+              } @empty {
+                <li class="empty">No deployment events are available.</li>
+              }
+            </ol>
+          </section>
+        </div>
+      }
+    } @else {
+      <p role="status">Loading releases…</p>
+    }
+  } @else if (view === 'progress') {
     <section class="progress-section" aria-labelledby="milestones-heading">
       <h2 id="milestones-heading">Milestones</h2>
       <ol class="progress-list">
@@ -53,7 +153,7 @@
             <a href="https://stlsreference70cfukw.z35.web.core.windows.net/">Open Discussion Studio</a>
             <a href="https://stlsreference70cfukw.z35.web.core.windows.net/preview/e7f2ee79cb68c56e91e32e169c2e3beea248a3c6/index.html">Open the verified preview</a>
           </div>
-          <p class="milestone-detail">Next: add a deployment history and publisher permissions to the Hub.</p>
+          <p class="milestone-detail">Use Releases to review deployment history and manage the live build where release storage is configured.</p>
         </li>
         <li>
           <div class="milestone-title"><h3>GitHub repository provisioning</h3><span class="milestone-state">Next</span></div>
@@ -142,3 +242,4 @@
     </div>
   }
 </main>
+}
