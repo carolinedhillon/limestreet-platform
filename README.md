@@ -40,3 +40,9 @@ For an HTTPS setup, serve the built Hub and proxy `/api/**` under the same HTTPS
 - `npm audit --audit-level=high` checks the locked dependency tree.
 
 See [architecture](ARCHITECTURE.md), [build plan](BUILD_PLAN.md), and [coding agent instructions](AGENTS.md).
+
+## Staging deployment
+
+`bash deploy/package.sh /absolute/path/to/limestreet.zip` creates a release archive with the built Hub, Control API, migrations, and locked production dependencies. Extract it and run `node deploy/start.cjs` on Node.js 22. The launcher applies migrations before opening the configured `PORT` and serves the Hub and API under one origin. Place it behind an ingress that terminates TLS and enforces HTTPS. Set `NODE_ENV=production`, `AUTH_MODE=oidc`, and configure the external HTTPS Hub origin, issuer, confidential client and session secret. Supply PostgreSQL connection settings through the environment and enforce certificate verification with `PGSSLMODE=verify-full`.
+
+For Microsoft Entra ID, use a single-tenant web app registration, the tenant's v2.0 issuer and the exact Hub callback URI. Define user app roles with the values `reader` and `registrar`, and set `OIDC_ROLES_CLAIM=roles`. Assign roles only to staging users or groups. Other OIDC providers can supply the existing `limestreet_roles` claim.

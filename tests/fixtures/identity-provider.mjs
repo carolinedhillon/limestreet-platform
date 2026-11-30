@@ -68,7 +68,8 @@ export async function startProvider() {
         nonce: grant.role === 'wrong-nonce' ? 'wrong-nonce' : grant.nonce,
         exp: now + (grant.role === 'expired' ? -3600 : 300),
         iat: now,
-        limestreet_roles: grant.role === 'no-role' ? [] : [grant.role],
+        roles: grant.role === 'no-role' ? [] : [grant.role],
+        limestreet_roles: ['registrar'],
       };
       const encode = value => Buffer.from(JSON.stringify(value)).toString('base64url');
       const input = encode({ alg: 'RS256', kid: jwk.kid }) + '.' + encode(claims);

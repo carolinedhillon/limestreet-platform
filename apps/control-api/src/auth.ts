@@ -54,6 +54,7 @@ function rolePermissions(roles: unknown): Permission[] {
 @Injectable()
 export class Identity implements OnModuleDestroy {
   private readonly local = process.env.AUTH_MODE === 'local';
+  private readonly rolesClaim = process.env.OIDC_ROLES_CLAIM ?? 'limestreet_roles';
   private provider?: oidc.Configuration;
   private origin?: URL;
   private pool?: Pool;
@@ -183,7 +184,7 @@ export class Identity implements OnModuleDestroy {
     if (!claims?.sub) throw new UnauthorizedException('Sign-in returned no identity');
     await sessionOperation(done => request.session.regenerate(done));
     request.session.member = {
-      permissions: rolePermissions(claims.limestreet_roles),
+      permissions: rolePermissions(claims[this.rolesClaim]),
       expiresAt: Date.now() + lifetime,
     };
     await sessionOperation(done => request.session.save(done));
