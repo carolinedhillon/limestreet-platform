@@ -8,7 +8,7 @@ Sprint 1 has locked dependencies, passing Angular and NestJS builds on Node.js 2
 | LS-002 | Local environment | Compose PostgreSQL and documented commands | Verified locally with Docker Compose and PostgreSQL 17 |
 | LS-003 | Manifest | Versioned schema and example, automated validation | Verified by automated v1alpha1 schema validation of the example |
 | LS-004 | Registry | PostgreSQL migrations and durable records | Verified on PostgreSQL 17, including persistence across API restarts |
-| LS-005 | Identity | OIDC and deny-by-default permissions | Verified with the CI issuer fixture and with Keycloak through a local HTTPS reverse proxy. Target deployment verification pending |
+| LS-005 | Identity | OIDC and deny-by-default permissions | Azure staging is live with Entra OIDC. Anonymous access and HTTPS verified. Interactive Entra role checks pending |
 | LS-006 | Catalogue | Hub reads API and lists apps | Verified through the Angular development proxy |
 | LS-007 | Creation | Validated form and registration | API validation, registration and duplicate handling verified |
 | LS-008 | Reference SPA | Independently hosted static experience | Scaffold |

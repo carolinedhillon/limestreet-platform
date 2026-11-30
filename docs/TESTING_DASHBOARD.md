@@ -49,6 +49,19 @@
 | HTTPS session cookie | All signed-in accounts received the `__Host-ls_session` cookie with Secure, HttpOnly, SameSite=Lax and root path. |
 | Sign-out | All three accounts returned to sign-in. The API returned HTTP 401 when the previous cookie was sent again. |
 
-**Target deployment pending** · Repeat the access matrix with the selected identity provider, HTTPS proxy and test accounts before granting shared access. Role changes take effect on the next sign-in or session expiry. Hub sign-out ends the Lime Street session. The identity provider can retain its own session.
+### Azure staging · 30 November 2026
+
+The release built from `9770e8e` is running on Azure Container Apps in UK West, with Azure Database for PostgreSQL 17 on a private subnet. The app pulls the pinned AMD64 image from a private Azure Container Registry with a managed identity. HTTPS ingress routes the Hub and Control API under one origin. The Hub is configured to read the `roles` claim from a single-tenant Microsoft Entra app registration. [Staging Hub](https://limestreet-staging.bluecliff-2c6413b1.ukwest.azurecontainerapps.io/) · [Release CI](https://github.com/limestreet-platform/platform/actions/runs/46521031818)
+
+| Check | Result |
+|---|---|
+| Release and database | The Azure revision reached Ready and returned healthy OIDC status after database migrations. Public PostgreSQL access is disabled. |
+| Anonymous access | The Hub loaded over HTTPS. Catalogue reads and registration both returned HTTP 401 without a session. |
+| Entra sign-in initiation | The deployed API redirected to Entra with the exact staging callback, authorization code flow, S256 PKCE, state and nonce. |
+| HTTPS cookie and redirect | The staging login response set the Secure, HttpOnly, SameSite=Lax session cookie. Plain HTTP redirected to HTTPS. |
+| Role configuration | Entra reader and registrar app roles were created, and the deployment account was assigned registrar. |
+| Interactive Entra checks | Pending sign-in with staging accounts. Repeat the access matrix in the deployed Hub before inviting shared users. |
+
+Role changes take effect on the next sign-in or session expiry. Hub sign-out ends the Lime Street session. The identity provider can retain its own session.
 
 For subsequent Sprint 1 changes, record the verified commit, dated test evidence, and any checks still pending.
