@@ -11,11 +11,11 @@ Sprint 1 has locked dependencies, passing Angular and NestJS builds on Node.js 2
 | LS-005 | Identity | OIDC and deny-by-default permissions | Azure staging sign-in confirmed by the user. Reader and ungranted role checks pending |
 | LS-006 | Catalogue | Hub reads API and lists apps | Verified through the Angular development proxy |
 | LS-007 | Creation | Validated form and registration | API validation, registration and duplicate handling verified |
-| LS-008 | Reference SPA | Independently hosted static experience | Standalone artifact and local preview available |
+| LS-008 | Reference SPA | Independently hosted static experience | Standalone artifact, local preview and separate Azure origin verified |
 | LS-009 | Embedded viewer | Isolated origins and verified messaging | Planned |
 | LS-010 | CI | Locked dependency install, builds, tests, scan | GitHub Actions passed for Sprint 1 baseline |
 | LS-011 | GitHub provisioning | Scoped GitHub App creates repo from template | Planned |
-| LS-012 | Deployment | Build immutable artifact, preview, promote, rollback | Reference artifact and Azure preview, promotion and rollback controls implemented. Live Azure verification pending |
+| LS-012 | Deployment | Build immutable artifact, preview, promote, rollback | Reference app preview, promotion and rollback verified live on Azure. Hub publishing controls and deployment history pending |
 | LS-013 | Studio | VS Code workspace and portable agent skills | Planned |
 | LS-014 | Business runtime | Backend, database, storage, roles | Planned |
 | LS-015 | Connect | Scoped credentials and connector contracts | Planned |

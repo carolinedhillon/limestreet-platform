@@ -84,7 +84,7 @@ The local Hub uses navy navigation, white panels and slate text. Chrome checks p
 |---|---|
 | Plan & progress | Azure revision `limestreet-staging--0000002` serves the direct progress route. Chrome checked local navigation at 1,440 px and 320 px. The OIDC integration test verified return to the progress view after sign-in. [Open staging progress](https://limestreet-staging.bluecliff-2c6413b1.ukwest.azurecontainerapps.io/?view=progress) |
 | Release controls | Two CI-built Discussion Studio artifacts passed content verification, promotion and rollback through a local storage fixture. |
-| Azure preview | The dedicated storage account exists. Live publication and rollback verification await approval for the operator's storage role. |
+| Azure preview | Azure stores two versioned previews. The operator promoted the baseline, promoted the current release, rolled back to the baseline, then restored the current release. Chrome confirmed the final stable URL opened the expected build at 320 px. [Live app](https://stlsreference70cfukw.z35.web.core.windows.net/) · [Versioned preview](https://stlsreference70cfukw.z35.web.core.windows.net/preview/e7f2ee79cb68c56e91e32e169c2e3beea248a3c6/index.html) |
 | CI | Both builds, 9 unit and foundation tests, and both PostgreSQL integration tests passed. [CI run](https://github.com/limestreet-platform/platform/actions/runs/46527337700) |
 
 For subsequent Sprint 1 changes, record the verified commit, dated test evidence, and any checks still pending.

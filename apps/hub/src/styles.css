@@ -206,4 +206,5 @@ form .button { margin-top: 1rem; }
 .progress-list p { margin-top: .35rem; }
 .milestone-detail { color: var(--muted); font-size: .875rem; }
 .progress-links { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; }
+.progress-list .progress-links { margin-top: .55rem; font-size: .875rem; }
 .progress-links a { color: var(--accent); text-underline-offset: .18em; }
