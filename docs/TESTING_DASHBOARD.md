@@ -37,6 +37,18 @@
 
 **Chrome smoke checks** · The Hub hid the catalogue from an ungranted user, hid registration from a reader at 375 px, and let a registrar create an application. Sign-out returned all three roles to sign-in.
 
-**Deployment verification pending** · Run the access matrix against the selected identity provider and HTTPS reverse proxy. Role changes take effect on the next sign-in or session expiry. Hub sign-out leaves provider-session lifetime to the identity provider.
+### HTTPS deployment-path smoke test · 30 November 2026
+
+**Pass** · Tested commit `07b2be2` with the built Hub, the Control API in production mode, PostgreSQL 17, and a disposable Keycloak 26.4.7 realm. The Hub and issuer used distinct HTTPS origins. The loopback reverse proxy terminated TLS and overwrote forwarded headers. [Keycloak container setup](https://www.keycloak.org/server/containers)
+
+| Check | Result |
+|---|---|
+| Anonymous requests | Listing and registration both returned HTTP 401. |
+| Keycloak sign-in and role claims | Chrome confirmed the expected catalogue access for ungranted, reader and registrar accounts. |
+| Registration and request origin | The registrar created an application through the Hub. The API returned HTTP 403 for registration by lower-privileged accounts or from a different origin. |
+| HTTPS session cookie | All signed-in accounts received the `__Host-ls_session` cookie with Secure, HttpOnly, SameSite=Lax and root path. |
+| Sign-out | All three accounts returned to sign-in. The API returned HTTP 401 when the previous cookie was sent again. |
+
+**Target deployment pending** · Repeat the access matrix with the selected identity provider, HTTPS proxy and test accounts before granting shared access. Role changes take effect on the next sign-in or session expiry. Hub sign-out ends the Lime Street session. The identity provider can retain its own session.
 
 For subsequent Sprint 1 changes, record the verified commit, dated test evidence, and any checks still pending.
