@@ -102,3 +102,8 @@ input, select { padding: .45rem .55rem; }
   main { width: calc(100% - 1.6rem); }
   .catalogue-tools { grid-template-columns: 1fr; }
 }
+@media (max-width: 23rem) {
+  .topbar { flex-wrap: wrap; }
+  .topbar nav { order: 1; flex-basis: 100%; }
+  .nav-link { width: fit-content; padding-inline: .25rem; }
+}
