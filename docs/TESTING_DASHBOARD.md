@@ -64,4 +64,14 @@ The release built from `9770e8e` is running on Azure Container Apps in UK West, 
 
 Role changes take effect on the next sign-in or session expiry. Hub sign-out ends the Lime Street session. The identity provider can retain its own session.
 
+### Hub catalogue and static reference release · 30 November 2026
+
+| Check | Result |
+|---|---|
+| Hub redesign | Azure revision `limestreet-staging--0000001` served the updated catalogue bundle. The HTTPS, OIDC redirect, cookie and anonymous denial checks passed again. |
+| Search and responsive layout | Chrome with fixture data verified case-insensitive search, profile filtering, the no-matches message, and no horizontal overflow at 320 px. |
+| Standalone preview | Chrome opened the packaged Discussion Studio page on a different local origin and accepted notes without the Hub or Control API. |
+| Builds and automated tests | Both builds, 8 unit and foundation tests, and 2 PostgreSQL integration tests passed. The reference release test verified source SHA, page SHA-256, and refusal to overwrite existing output. [CI run](https://github.com/limestreet-platform/platform/actions/runs/46524416854) |
+| Reference release artifact | GitHub Actions uploaded the preview ZIP for commit `e480d17`. Hosted preview, promotion, rollback and GitHub App provisioning remain open. [Artifact download](https://github.com/limestreet-platform/platform/actions/runs/46524416854/artifacts/15428492219) |
+
 For subsequent Sprint 1 changes, record the verified commit, dated test evidence, and any checks still pending.
