@@ -1,0 +1,215 @@
+import {
+  BadRequestException, CanActivate, ExecutionContext, ForbiddenException, Injectable,
+  INestApplication, OnModuleDestroy, SetMetadata, UnauthorizedException,
+} from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
+import pgSession from 'connect-pg-simple';
+import type { Request, Response } from 'express';
+import session from 'express-session';
+import * as oidc from 'openid-client';
+import type { Pool } from 'pg';
+import { createPool } from './database';
+
+type Permission = 'catalogue:read' | 'catalogue:register';
+type Access = Permission | 'public';
+type PendingLogin = { state: string; nonce: string; verifier: string; expiresAt: number };
+type Member = { permissions: Permission[]; expiresAt: number };
+
+declare module 'express-session' {
+  interface SessionData {
+    login?: PendingLogin;
+    member?: Member;
+  }
+}
+
+const policy = Symbol('route-access');
+export const access = (rule: Access) => SetMetadata(policy, rule);
+const permissions: Permission[] = ['catalogue:read', 'catalogue:register'];
+const lifetime = 60 * 60 * 1_000;
+const callbackPath = '/api/v1/auth/callback';
+const loopback = new Set(['127.0.0.1', 'localhost', '[::1]']);
+
+function readUrl(name: string) {
+  const value = process.env[name];
+  if (!value) throw new Error('Configure ' + name + ' for OIDC');
+  const url = new URL(value);
+  if (url.username || url.password || url.search || url.hash ||
+      (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback.has(url.hostname)))) {
+    throw new Error(name + ' must be an HTTPS URL or an HTTP loopback URL');
+  }
+  return url;
+}
+
+function sessionOperation(operation: (done: (error?: unknown) => void) => void) {
+  return new Promise<void>((resolve, reject) => operation(error => error ? reject(error) : resolve()));
+}
+
+function rolePermissions(roles: unknown): Permission[] {
+  if (!Array.isArray(roles)) return [];
+  if (roles.includes('registrar')) return [...permissions];
+  if (roles.includes('reader')) return ['catalogue:read'];
+  return [];
+}
+
+@Injectable()
+export class Identity implements OnModuleDestroy {
+  private readonly local = process.env.AUTH_MODE === 'local';
+  private provider?: oidc.Configuration;
+  private origin?: URL;
+  private pool?: Pool;
+  private store?: InstanceType<ReturnType<typeof pgSession>>;
+  private cookieName = 'ls_session';
+
+  async configure(app: INestApplication) {
+    app.use((_request: Request, response: Response, next: () => void) => {
+      response.setHeader('Cache-Control', 'no-store');
+      response.setHeader('Referrer-Policy', 'no-referrer');
+      next();
+    });
+    if (this.local) {
+      if (process.env.NODE_ENV === 'production') throw new Error('Local authentication is disabled in production');
+      return;
+    }
+    if (process.env.AUTH_MODE && process.env.AUTH_MODE !== 'oidc') throw new Error('Invalid AUTH_MODE');
+    const issuer = readUrl('OIDC_ISSUER');
+    const origin = readUrl('HUB_ORIGIN');
+    if (origin.pathname !== '/') throw new Error('HUB_ORIGIN must contain only an origin');
+    const { OIDC_CLIENT_ID, OIDC_CLIENT_SECRET, SESSION_SECRET } = process.env;
+    if (!OIDC_CLIENT_ID || !OIDC_CLIENT_SECRET || !SESSION_SECRET || SESSION_SECRET.length < 32) {
+      throw new Error('Configure the OIDC client and a session secret of at least 32 characters');
+    }
+    const secure = origin.protocol === 'https:';
+    if (!secure && process.env.NODE_ENV === 'production') throw new Error('Production requires an HTTPS Hub origin');
+    if (secure && issuer.protocol !== 'https:') throw new Error('An HTTPS Hub requires an HTTPS issuer');
+    const execute = [oidc.enableNonRepudiationChecks];
+    if (issuer.protocol === 'http:') execute.push(oidc.allowInsecureRequests);
+    this.provider = await oidc.discovery(
+      issuer, OIDC_CLIENT_ID, {}, oidc.ClientSecretBasic(OIDC_CLIENT_SECRET), { execute },
+    );
+    this.origin = origin;
+    const server = this.provider.serverMetadata();
+    if (!server.authorization_endpoint || !server.token_endpoint || !server.jwks_uri) {
+      throw new Error('The OIDC issuer must advertise authorization, token and signing key endpoints');
+    }
+    for (const value of [server.authorization_endpoint, server.token_endpoint, server.jwks_uri]) {
+      const endpoint = new URL(value);
+      if (endpoint.protocol !== 'https:' &&
+          !(issuer.protocol === 'http:' && endpoint.protocol === 'http:' && loopback.has(endpoint.hostname))) {
+        throw new Error('OIDC endpoints must use HTTPS or HTTP loopback with a local issuer');
+      }
+    }
+
+    this.pool = createPool();
+    const store = new (pgSession(session))({
+      pool: this.pool, tableName: 'oidc_sessions', disableTouch: true,
+    });
+    this.store = store;
+    if (secure) {
+      app.getHttpAdapter().getInstance().set('trust proxy', 'loopback');
+      this.cookieName = '__Host-ls_session';
+    }
+    app.use(session({
+      name: this.cookieName,
+      store,
+      secret: SESSION_SECRET,
+      resave: false,
+      saveUninitialized: false,
+      cookie: { httpOnly: true, sameSite: 'lax', secure, maxAge: lifetime, path: '/' },
+    }));
+  }
+
+  async onModuleDestroy() {
+    await this.store?.close();
+    await this.pool?.end();
+  }
+
+  get mode() {
+    return this.local ? 'local' : 'oidc';
+  }
+
+  status(request: Request) {
+    const member = request.session?.member;
+    const signedIn = !!member && member.expiresAt > Date.now();
+    return {
+      mode: this.mode,
+      signedIn: this.local || signedIn,
+      permissions: this.local ? permissions : signedIn ? member.permissions : [],
+    };
+  }
+
+  checkOrigin(request: Request) {
+    if (this.origin && request.get('origin') !== this.origin.origin) {
+      throw new ForbiddenException('Invalid request origin');
+    }
+  }
+
+  async signIn(request: Request, response: Response) {
+    if (!this.provider || !this.origin) throw new BadRequestException('OIDC is unavailable');
+    const verifier = oidc.randomPKCECodeVerifier();
+    const login = {
+      state: oidc.randomState(), nonce: oidc.randomNonce(), verifier, expiresAt: Date.now() + 300_000,
+    };
+    const url = oidc.buildAuthorizationUrl(this.provider, {
+      redirect_uri: new URL(callbackPath, this.origin).href,
+      scope: 'openid',
+      state: login.state,
+      nonce: login.nonce,
+      code_challenge: await oidc.calculatePKCECodeChallenge(verifier),
+      code_challenge_method: 'S256',
+    });
+    request.session.login = login;
+    await sessionOperation(done => request.session.save(done));
+    response.redirect(url.href);
+  }
+
+  async callback(request: Request, response: Response) {
+    const login = request.session?.login;
+    if (!this.provider || !this.origin || !login || login.expiresAt <= Date.now()) {
+      throw new UnauthorizedException('Sign-in has expired. Start again from the Hub.');
+    }
+    const url = new URL(callbackPath, this.origin);
+    url.search = request.originalUrl.split('?', 2)[1] ?? '';
+    delete request.session.login;
+    await sessionOperation(done => request.session.save(done));
+    let claims;
+    try {
+      const result = await oidc.authorizationCodeGrant(this.provider, url, {
+        expectedState: login.state, expectedNonce: login.nonce, pkceCodeVerifier: login.verifier,
+      });
+      claims = result.claims();
+    } catch {
+      throw new UnauthorizedException('Could not verify sign-in. Start again from the Hub.');
+    }
+    if (!claims?.sub) throw new UnauthorizedException('Sign-in returned no identity');
+    await sessionOperation(done => request.session.regenerate(done));
+    request.session.member = {
+      permissions: rolePermissions(claims.limestreet_roles),
+      expiresAt: Date.now() + lifetime,
+    };
+    await sessionOperation(done => request.session.save(done));
+    response.redirect('/');
+  }
+
+  async signOut(request: Request, response: Response) {
+    this.checkOrigin(request);
+    if (request.session) await sessionOperation(done => request.session.destroy(done));
+    response.clearCookie(this.cookieName, { httpOnly: true, sameSite: 'lax', secure: this.origin?.protocol === 'https:', path: '/' });
+    response.status(204).end();
+  }
+}
+
+@Injectable()
+export class AccessGuard implements CanActivate {
+  constructor(private readonly reflector: Reflector, private readonly identity: Identity) {}
+
+  canActivate(context: ExecutionContext) {
+    const rule = this.reflector.get<Access>(policy, context.getHandler());
+    if (rule === 'public') return true;
+    const request = context.switchToHttp().getRequest<Request>();
+    const status = this.identity.status(request);
+    if (!status.signedIn) throw new UnauthorizedException('Sign in to continue');
+    if (!rule || !status.permissions.includes(rule)) throw new ForbiddenException('Permission required');
+    if (request.method !== 'GET' && request.method !== 'HEAD') this.identity.checkOrigin(request);
+    return true;
+  }
+}

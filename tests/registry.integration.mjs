@@ -6,6 +6,7 @@ import migration from '../apps/control-api/dist/migrate.js';
 import api from '../apps/control-api/dist/main.js';
 
 test('PostgreSQL registry serves seeded records, handles conflicts and persists across API restarts', async t => {
+  process.env.AUTH_MODE = 'local';
   const admin = database.createPool();
   t.after(() => admin.end());
   const schema = 'registry_test_' + randomBytes(8).toString('hex');

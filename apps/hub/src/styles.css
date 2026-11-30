@@ -55,3 +55,5 @@ form .button { margin-top: 1.15rem; }
   .workspace { grid-template-columns: 1fr; }
   .page-heading { flex-direction: column; align-items: start; }
 }
+
+.workspace.read-only { grid-template-columns: minmax(0, 1fr); }

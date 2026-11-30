@@ -1,0 +1,128 @@
+import assert from 'node:assert/strict';
+import { randomBytes } from 'node:crypto';
+import { createServer } from 'node:net';
+import test from 'node:test';
+import api from '../apps/control-api/dist/main.js';
+import database from '../apps/control-api/dist/database.js';
+import migration from '../apps/control-api/dist/migrate.js';
+import { clientId, startProvider } from './fixtures/identity-provider.mjs';
+
+async function freePort() {
+  const server = createServer();
+  await new Promise((resolve, reject) => server.listen(0, '127.0.0.1', resolve).once('error', reject));
+  const port = server.address().port;
+  await new Promise(resolve => server.close(resolve));
+  return port;
+}
+
+test('OIDC sign-in enforces catalogue roles and rejects invalid authentication', async t => {
+  const provider = await startProvider();
+  t.after(() => provider.close());
+  const port = await freePort();
+  const origin = 'http://127.0.0.1:' + port;
+  const admin = database.createPool();
+  const schema = 'identity_test_' + randomBytes(8).toString('hex');
+  t.after(async () => {
+    await admin.query('DROP SCHEMA IF EXISTS ' + schema + ' CASCADE');
+    await admin.end();
+  });
+  await admin.query('CREATE SCHEMA ' + schema);
+  Object.assign(process.env, {
+    AUTH_MODE: 'oidc',
+    OIDC_ISSUER: provider.issuer,
+    OIDC_CLIENT_ID: clientId,
+    OIDC_CLIENT_SECRET: randomBytes(32).toString('hex'),
+    SESSION_SECRET: randomBytes(32).toString('hex'),
+    HUB_ORIGIN: origin,
+    PGOPTIONS: '-c search_path=' + schema,
+  });
+
+  const pool = database.createPool();
+  try {
+    await migration.migrate(pool);
+    await migration.seed(pool);
+  } finally {
+    await pool.end();
+  }
+  const app = await api.createApp();
+  t.after(() => app.close());
+  await app.listen(port, '127.0.0.1');
+  const base = origin + '/api/v1';
+  const item = { id: 'oidc-test', name: 'OIDC test', profile: 'experience' };
+
+  function request(path, options = {}) {
+    return fetch(base + path, { redirect: 'manual', ...options });
+  }
+  function cookieOf(response) {
+    const cookie = response.headers.get('set-cookie');
+    assert.match(cookie, /HttpOnly/);
+    assert.match(cookie, /SameSite=Lax/);
+    return cookie.split(';')[0];
+  }
+  async function signIn(role, mutateCallback = () => {}) {
+    const login = await request('/auth/login');
+    assert.equal(login.status, 302);
+    const pendingCookie = cookieOf(login);
+    const authorizationUrl = new URL(login.headers.get('location'));
+    assert.equal(authorizationUrl.searchParams.get('code_challenge_method'), 'S256');
+    authorizationUrl.searchParams.set('fixture_role', role);
+    const authorization = await fetch(authorizationUrl, { redirect: 'manual' });
+    const callback = new URL(authorization.headers.get('location'));
+    mutateCallback(callback);
+    const response = await fetch(callback, {
+      redirect: 'manual', headers: { cookie: pendingCookie },
+    });
+    return { response, pendingCookie };
+  }
+  function register(cookie, requestOrigin = origin) {
+    return request('/apps', {
+      method: 'POST',
+      headers: { cookie, origin: requestOrigin, 'content-type': 'application/json' },
+      body: JSON.stringify(item),
+    });
+  }
+
+  assert.equal((await request('/health')).status, 200);
+  assert.equal((await request('/apps')).status, 401);
+  assert.equal((await register('')).status, 401);
+  assert.equal((await request('/auth/callback')).status, 401);
+
+  for (const role of ['bad-signature', 'wrong-issuer', 'wrong-audience', 'wrong-nonce', 'expired']) {
+    assert.equal((await signIn(role)).response.status, 401, role);
+  }
+  const badState = await signIn('reader', url => url.searchParams.set('state', 'invalid-state'));
+  assert.equal(badState.response.status, 401);
+
+  const noRole = await signIn('no-role');
+  assert.equal(noRole.response.status, 302);
+  const noRoleCookie = cookieOf(noRole.response);
+  assert.equal((await request('/apps', { headers: { cookie: noRoleCookie } })).status, 403);
+  assert.equal((await register(noRoleCookie)).status, 403);
+
+  const reader = await signIn('reader');
+  assert.equal(reader.response.status, 302);
+  const readerCookie = cookieOf(reader.response);
+  assert.notEqual(readerCookie, reader.pendingCookie);
+  assert.equal((await request('/apps', { headers: { cookie: reader.pendingCookie } })).status, 401);
+  assert.deepEqual(await (await request('/auth/session', { headers: { cookie: readerCookie } })).json(), {
+    mode: 'oidc', signedIn: true, permissions: ['catalogue:read'],
+  });
+  assert.equal((await request('/apps', { headers: { cookie: readerCookie } })).status, 200);
+  assert.equal((await register(readerCookie)).status, 403);
+
+  const registrar = await signIn('registrar');
+  assert.equal(registrar.response.status, 302);
+  const registrarCookie = cookieOf(registrar.response);
+  assert.equal((await register(registrarCookie, 'https://wrong.example')).status, 403);
+  assert.equal((await register(registrarCookie)).status, 201);
+
+  const rejectLogout = await request('/auth/logout', {
+    method: 'POST', headers: { origin: 'https://wrong.example', cookie: registrarCookie },
+  });
+  assert.equal(rejectLogout.status, 403);
+  const logout = await request('/auth/logout', {
+    method: 'POST', headers: { origin, cookie: registrarCookie },
+  });
+  assert.equal(logout.status, 204);
+  assert.equal((await request('/apps', { headers: { cookie: registrarCookie } })).status, 401);
+});

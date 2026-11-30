@@ -20,7 +20,9 @@ OCI containers, Kubernetes/Helm for production, Docker Compose locally, PostgreS
 ## Current slice
 The Angular Hub lists and registers applications through the NestJS Control API. The local Angular development server proxies the same-origin `/api/v1` requests to the loopback API. The API owns the PostgreSQL registry and validates catalogue records before writing them. PostgreSQL enforces unique IDs, and the API returns HTTP 409 for an existing ID.
 
-Apply versioned SQL migrations before starting the API. The optional seed command adds the Discussion Studio catalogue record. The static reference SPA and its sample manifest can be hosted independently. CI validates the sample against the v1alpha1 JSON Schema. Registration records catalogue metadata only. Identity, provisioning and deployment remain future work. This loopback-only slice is for development data. See [ADR 0002](docs/adr/0002-postgresql-application-registry.md).
+Apply versioned SQL migrations before starting the API. The optional seed command adds the Discussion Studio catalogue record. The static reference SPA and its sample manifest can be hosted independently. CI validates the sample against the v1alpha1 JSON Schema. Registration records catalogue metadata only. Provisioning and deployment remain future work. See [ADR 0002](docs/adr/0002-postgresql-application-registry.md).
+
+The Control API handles OIDC sign-in as a confidential client and stores Hub sessions in PostgreSQL. A global guard enforces explicit catalogue permissions. Development mode is an explicit, local-only configuration. Shared access requires testing against the target identity provider and HTTPS proxy, and pilot requirements include audit and isolation. See [ADR 0003](docs/adr/0003-oidc-hub-sessions.md).
 
 ## Future components
 GitHub App provisioning, immutable release/deployment registry, storage, connector SDK, execution broker, local agent, isolated Node/Python/Playwright workers, AI gateway, marketplace, external access.

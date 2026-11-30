@@ -24,6 +24,19 @@
 | Application manifest (LS-003) | Passed. Discussion Studio YAML satisfies the complete v1alpha1 schema. Negative tests cover invalid schema fields and duplicate YAML keys. | `npm test` |
 | Local Compose (LS-002) | Passed. A temporary Compose project reached healthy PostgreSQL 17 and passed migrations, seeding and the registry integration test. | Follow the [local setup](../README.md#local-development) and run `npm run test:integration`. |
 
-OIDC and deny-by-default authorization remain open in the [build plan](../BUILD_PLAN.md) and gate shared access.
+## Identity and access (LS-005)
+
+| Session | List applications | Register an application |
+|---|---|---|
+| Anonymous | HTTP 401 | HTTP 401 |
+| Signed in without a recognized role | HTTP 403 | HTTP 403 |
+| Reader | HTTP 200 | HTTP 403 |
+| Registrar | HTTP 200 | HTTP 201 for a valid new record |
+
+**Automated verification** · The OIDC and registry integration suites passed against PostgreSQL 17. The OIDC fixture exercised PKCE, invalid signatures, issuer, audience, nonce, expiry and callback state, plus session rotation, cross-origin mutation rejection and sign-out.
+
+**Chrome smoke checks** · The Hub hid the catalogue from an ungranted user, hid registration from a reader at 375 px, and let a registrar create an application. Sign-out returned all three roles to sign-in.
+
+**Deployment verification pending** · Run the access matrix against the selected identity provider and HTTPS reverse proxy. Role changes take effect on the next sign-in or session expiry. Hub sign-out leaves provider-session lifetime to the identity provider.
 
 For subsequent Sprint 1 changes, record the verified commit, dated test evidence, and any checks still pending.

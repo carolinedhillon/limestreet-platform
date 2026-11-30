@@ -8,7 +8,7 @@ Sprint 1 has locked dependencies, passing Angular and NestJS builds on Node.js 2
 | LS-002 | Local environment | Compose PostgreSQL and documented commands | Verified locally with Docker Compose and PostgreSQL 17 |
 | LS-003 | Manifest | Versioned schema and example, automated validation | Verified by automated v1alpha1 schema validation of the example |
 | LS-004 | Registry | PostgreSQL migrations and durable records | Verified on PostgreSQL 17, including persistence across API restarts |
-| LS-005 | Identity | OIDC and deny-by-default permissions | Planned |
+| LS-005 | Identity | OIDC and deny-by-default permissions | Verified with local OIDC issuer fixture and PostgreSQL. Target provider and HTTPS proxy verification pending |
 | LS-006 | Catalogue | Hub reads API and lists apps | Verified through the Angular development proxy |
 | LS-007 | Creation | Validated form and registration | API validation, registration and duplicate handling verified |
 | LS-008 | Reference SPA | Independently hosted static experience | Scaffold |
@@ -28,7 +28,7 @@ Sprint 1 has locked dependencies, passing Angular and NestJS builds on Node.js 2
 See the [Sprint 1 testing dashboard](docs/TESTING_DASHBOARD.md) for verification by objective.
 
 ## Release gates
-v0.1: local registry, tested builds and persistence. OIDC and deny-by-default authorization gate shared access.
+v0.1: local registry, tested builds and persistence. Verify OIDC and authorization against the target identity provider and HTTPS proxy before allowing shared access.
 v0.2: GitHub-to-static-SPA publishing, preview and rollback.
 v0.3: Studio and full-stack application templates.
 v0.4: connectors and data services.

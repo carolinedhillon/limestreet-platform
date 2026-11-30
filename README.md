@@ -21,13 +21,22 @@ npm run db:seed
 
 Run `npm run dev:api` and `npm run dev:hub` in separate terminals. The [Hub](http://127.0.0.1:4200) proxies `/api/**` to the [Control API](http://127.0.0.1:3000/api/v1/health). Both bind to loopback. The seed command adds Discussion Studio and can be rerun safely. Registered applications persist in the database across API restarts; `docker compose down` keeps the database volume.
 
-To use an existing PostgreSQL server, configure `DATABASE_URL` or the standard `PGHOST`, `PGPORT`, `PGUSER`, `PGDATABASE` and `PGPASSWORD` variables in your shell or `.env`, then run the migration and optional seed commands. The local catalogue is unauthenticated and intended for development data only.
+To use an existing PostgreSQL server, configure `DATABASE_URL` or the standard `PGHOST`, `PGPORT`, `PGUSER`, `PGDATABASE` and `PGPASSWORD` variables in your shell or `.env`, then run the migration and optional seed commands. The example environment selects unauthenticated loopback development mode. Use it with development data and keep both listeners on loopback.
+
+## OIDC sign-in
+
+1. Register a confidential OpenID Connect web client with the provider. Enable Authorization Code with S256 PKCE and `client_secret_basic`. Register the exact callback URI `http://127.0.0.1:4200/api/v1/auth/callback` for local development.
+2. Configure the provider to include a `limestreet_roles` array claim in ID tokens for this client. Assign `reader` for catalogue access or `registrar` for catalogue access and registration. Users without either grant cannot access the catalogue.
+3. In the ignored `.env`, set `AUTH_MODE=oidc`, `HUB_ORIGIN=http://127.0.0.1:4200`, `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` and `SESSION_SECRET`. Generate a session secret with `openssl rand -hex 32`. The issuer can use HTTP only on loopback during local development.
+4. Apply `npm run db:migrate` and start both workspaces. Open the Hub using the exact configured origin. Sign in through the provider. Sign-out ends the Hub session. The provider may still have an active session.
+
+For an HTTPS setup, serve the built Hub and proxy `/api/**` under the same HTTPS origin. Register the corresponding HTTPS callback. Set `NODE_ENV=production` and configure a trusted loopback reverse proxy to overwrite `X-Forwarded-Proto` from the actual connection. Restrict direct access to the API. Identity-provider and proxy verification, audit and the remaining production controls still gate shared access.
 
 ## Verification
 
 - `npm run build` builds both workspaces. Run `npm run build -w @limestreet/hub` or `npm run build -w @limestreet/control-api` to build either independently.
 - `npm test` runs the foundation and registration validation tests without PostgreSQL, including validation of the Discussion Studio YAML manifest against the v1alpha1 JSON Schema.
-- `npm run test:integration` uses the configured PostgreSQL server and creates and removes an isolated schema. Use a disposable development database and a role with schema creation permissions.
+- `npm run test:integration` uses the configured PostgreSQL server and creates isolated schemas for registry and OIDC integration tests. The OIDC suite starts a loopback issuer fixture. Use a disposable development database and a role with schema creation permissions.
 - `npm audit --audit-level=high` checks the locked dependency tree.
 
 See [architecture](ARCHITECTURE.md), [build plan](BUILD_PLAN.md), and [coding agent instructions](AGENTS.md).
