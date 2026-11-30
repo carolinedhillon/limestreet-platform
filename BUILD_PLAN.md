@@ -13,7 +13,7 @@ Sprint 1 has locked dependencies, passing Angular and NestJS builds on Node.js 2
 | LS-007 | Creation | Validated form and registration | API validation, registration and duplicate handling verified |
 | LS-008 | Reference SPA | Independently hosted static experience | Scaffold |
 | LS-009 | Embedded viewer | Isolated origins and verified messaging | Planned |
-| LS-010 | CI | Locked dependency install, builds, tests, scan | Workflow configured. GitHub run pending |
+| LS-010 | CI | Locked dependency install, builds, tests, scan | GitHub Actions passed for Sprint 1 baseline |
 | LS-011 | GitHub provisioning | Scoped GitHub App creates repo from template | Planned |
 | LS-012 | Deployment | Build immutable artifact, preview, promote, rollback | Planned |
 | LS-013 | Studio | VS Code workspace and portable agent skills | Planned |
@@ -24,6 +24,8 @@ Sprint 1 has locked dependencies, passing Angular and NestJS builds on Node.js 2
 | LS-018 | AI | Gateway, evaluations, model budgets | Planned |
 | LS-019 | Marketplace | Approved versioned skills and templates | Planned |
 | LS-020 | External access | Guest scope, expiry and separate gateway | Planned |
+
+See the [Sprint 1 testing dashboard](docs/TESTING_DASHBOARD.md) for verification by objective.
 
 ## Release gates
 v0.1: local registry, tested builds and persistence. OIDC and deny-by-default authorization gate shared access.
