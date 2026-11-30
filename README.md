@@ -73,3 +73,11 @@ Preview verifies the downloaded artifact and the hosted page. Promotion points t
 The staging landing page links to the signed-in catalogue, plan and Releases views. Releases lists Discussion Studio previews and recent pointer versions. The Publisher role can promote a verified preview or roll back to the previous release. The separate CLI remains responsible for uploading build artifacts.
 
 To enable this view, deploy in OIDC mode with an Azure managed identity scoped to read and write the reference site's static website container. Enable Blob versioning on that account. Set `REFERENCE_STORAGE_ACCOUNT`, `REFERENCE_SITE_ORIGIN` and `REFERENCE_IDENTITY_CLIENT_ID`. Local mode leaves the adapter disabled. History starts with the current live pointer and includes subsequent changes made after storage versioning is enabled.
+
+### GitHub Actions deployment to Azure staging
+
+A push to `sprint-1/foundation` runs locked installation, both builds, tests and the dependency audit before packaging the Hub and API. Once configured, the staging job publishes an OCI image, deploys its digest to the existing Container App, and checks the active revision and HTTPS API. Pull requests run CI. Superseded commits skip deployment.
+
+Configure repository Actions variables `AZURE_STAGING_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_STAGING_RESOURCE_GROUP`, `AZURE_STAGING_REGISTRY` and `AZURE_STAGING_APP`. Use a dedicated Azure workload identity with an OIDC credential for only `repo:limestreet-platform/platform:ref:refs/heads/sprint-1/foundation`, `AcrPush` scoped to the staging registry, and `Microsoft.App/containerApps/read` and `Microsoft.App/containerApps/write` scoped to the staging app. The staging job stays disabled until the client ID variable is set.
+
+The workflow updates the image and revision suffix while preserving the rest of the app template. It reports a failed or unverified revision in GitHub Actions. Review migration compatibility before restoring an older platform image.
