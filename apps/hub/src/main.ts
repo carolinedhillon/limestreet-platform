@@ -1,28 +1,72 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
-import { HttpClient, provideHttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 
-type AppRecord = {id:string; name:string; profile:string};
-@Component({selector:'ls-root',imports:[FormsModule],template:`
-<header>lime street. <small>Platform / Development</small></header>
-<main><p class="eyebrow">APPLICATION CATALOGUE</p><h1>Your digital workspace</h1>
-<p>Build, discover and register independent applications.</p>
-<p role="status">{{status}}</p>
-<section class="grid">@for (app of apps; track app.id) {
-<article><small>{{app.profile}}</small><h2>{{app.name}}</h2><p>{{app.id}}</p></article>
-}</section>
-<section><h2>Register an application</h2><form (ngSubmit)="create()">
-<label>Name <input name="name" [(ngModel)]="name" required maxlength="120"></label>
-<label>Application ID <input name="id" [(ngModel)]="id" required pattern="[a-z0-9][a-z0-9-]{0,62}"></label>
-<label>Profile <select name="profile" [(ngModel)]="profile"><option value="experience">Experience</option><option value="business">Business</option><option value="intelligent">Intelligent</option></select></label>
-<button type="submit">Register</button></form></section>
-<p class="notice">Local prototype — registry resets when API restarts. No authentication or deployment yet.</p></main>`})
+type Profile = 'experience' | 'business' | 'intelligent';
+type AppRecord = { id: string; name: string; profile: Profile };
+
+@Component({
+  selector: 'ls-root',
+  imports: [FormsModule],
+  templateUrl: './hub.html',
+})
 class Hub implements OnInit {
- apps: AppRecord[]=[]; name=''; id=''; profile='experience'; status='';
- constructor(private http: HttpClient){}
- ngOnInit(){this.load();}
- load(){this.http.get<AppRecord[]>('/api/v1/apps').subscribe({next:a=>{this.apps=a;},error:()=>{this.status='Cannot reach local API.';}});}
- create(){this.http.post<AppRecord>('/api/v1/apps',{id:this.id,name:this.name,profile:this.profile}).subscribe({next:()=>{this.status='Registered locally.';this.name='';this.id='';this.load();},error:()=>{this.status='Registration failed. Check ID and name.';}});}
+  private readonly http = inject(HttpClient);
+  readonly apps = signal<AppRecord[]>([]);
+  readonly loading = signal(true);
+  readonly loadFailed = signal(false);
+  readonly saving = signal(false);
+  readonly status = signal('');
+  id = '';
+  name = '';
+  profile: Profile = 'experience';
+
+  ngOnInit() {
+    this.load();
+  }
+
+  load() {
+    this.loading.set(true);
+    this.loadFailed.set(false);
+    this.http.get<AppRecord[]>('/api/v1/apps').subscribe({
+      next: apps => {
+        this.apps.set(apps);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.loadFailed.set(true);
+        this.loading.set(false);
+      },
+    });
+  }
+
+  create() {
+    if (this.saving()) return;
+    this.saving.set(true);
+    this.status.set('');
+    this.http.post<AppRecord>('/api/v1/apps', {
+      id: this.id,
+      name: this.name.trim(),
+      profile: this.profile,
+    }).subscribe({
+      next: app => {
+        this.saving.set(false);
+        this.status.set(app.name + ' was registered.');
+        this.id = '';
+        this.name = '';
+        this.load();
+      },
+      error: (error: HttpErrorResponse) => {
+        this.saving.set(false);
+        this.status.set(error.status === 409
+          ? 'This application ID is already registered.'
+          : error.status === 400
+            ? 'Check the application name, ID and profile.'
+            : 'Registration could not be completed. Check the catalogue before retrying.');
+      },
+    });
+  }
 }
-void bootstrapApplication(Hub,{providers:[provideHttpClient()]});
+
+void bootstrapApplication(Hub, { providers: [provideHttpClient()] });

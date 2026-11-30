@@ -1,0 +1,65 @@
+<header class="topbar">
+  <a class="brand" href="#catalogue">Lime Street<span> / Hub</span></a>
+  <span class="environment">Local development</span>
+</header>
+<main>
+  <div class="page-heading">
+    <div>
+      <h1>Application catalogue</h1>
+      <p>Browse and register applications in your development workspace.</p>
+    </div>
+    <a class="button primary" href="#register">Register application</a>
+  </div>
+  <div class="workspace">
+    <section id="catalogue" class="panel" aria-labelledby="catalogue-heading">
+      <div class="panel-heading">
+        <h2 id="catalogue-heading">Applications</h2>
+        @if (!loading() && !loadFailed()) {
+          <span>{{ apps().length }} registered</span>
+        }
+      </div>
+      @if (loading()) {
+        <p class="empty" role="status">Loading applications…</p>
+      } @else if (loadFailed()) {
+        <div class="empty">
+          <p role="alert">The catalogue could not reach the API.</p>
+          <button type="button" class="button" (click)="load()">Retry</button>
+        </div>
+      } @else if (!apps().length) {
+        <p class="empty">There are no registered applications yet.</p>
+      } @else {
+        <ul class="app-list">
+          @for (app of apps(); track app.id) {
+            <li>
+              <div><h3>{{ app.name }}</h3><code>{{ app.id }}</code></div>
+              <span class="profile">{{ app.profile }}</span>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+    <section id="register" class="panel" aria-labelledby="register-heading">
+      <div class="panel-heading"><h2 id="register-heading">Register an application</h2></div>
+      <form #registration="ngForm" (ngSubmit)="registration.valid && name.trim() && create()">
+        <fieldset [disabled]="saving()">
+          <label for="name">Name</label>
+          <input id="name" name="name" [(ngModel)]="name" required maxlength="120">
+          <label for="app-id">Application ID</label>
+          <input id="app-id" name="id" [(ngModel)]="id" required maxlength="63"
+            pattern="[a-z0-9][a-z0-9-]{0,62}" aria-describedby="id-hint" autocapitalize="none" spellcheck="false">
+          <small id="id-hint">Use lowercase letters, numbers and hyphens. Start with a letter or number.</small>
+          <label for="profile">Profile</label>
+          <select id="profile" name="profile" [(ngModel)]="profile">
+            <option value="experience">Experience</option>
+            <option value="business">Business</option>
+            <option value="intelligent">Intelligent</option>
+          </select>
+          <button type="submit" class="button primary" [disabled]="registration.invalid || !name.trim()">
+            {{ saving() ? 'Registering…' : 'Register' }}
+          </button>
+        </fieldset>
+        <p class="form-status" role="status">{{ status() }}</p>
+      </form>
+    </section>
+  </div>
+</main>
