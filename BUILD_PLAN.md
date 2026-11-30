@@ -5,8 +5,8 @@ Sprint 1 has locked dependencies, passing Angular and NestJS builds on Node.js 2
 | ID | Work package | Acceptance | Status |
 |---|---|---|---|
 | LS-001 | Monorepo | Hub and API build independently | Verified on Node.js 22 |
-| LS-002 | Local environment | Compose PostgreSQL and documented commands | Configured. Docker startup pending local verification |
-| LS-003 | Manifest | Versioned schema and example, automated validation | Schema and example present. Full manifest validation pending |
+| LS-002 | Local environment | Compose PostgreSQL and documented commands | Verified locally with Docker Compose and PostgreSQL 17 |
+| LS-003 | Manifest | Versioned schema and example, automated validation | Verified by automated v1alpha1 schema validation of the example |
 | LS-004 | Registry | PostgreSQL migrations and durable records | Verified on PostgreSQL 17, including persistence across API restarts |
 | LS-005 | Identity | OIDC and deny-by-default permissions | Planned |
 | LS-006 | Catalogue | Hub reads API and lists apps | Verified through the Angular development proxy |

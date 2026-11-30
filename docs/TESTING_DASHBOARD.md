@@ -1,8 +1,8 @@
 # Sprint 1 testing dashboard
 
-**Baseline** · 30 November 2026 · `sprint-1/foundation` · `a8912e9`
+**Initial baseline** · 30 November 2026 · `sprint-1/foundation` · `a8912e9`
 
-**CI passed** · 4/4 unit and foundation tests · 1/1 PostgreSQL integration test · Chrome smoke checks passed. [GitHub Actions evidence](https://github.com/limestreet-platform/platform/actions/runs/46515786613)
+**Baseline CI passed** · 4/4 unit and foundation tests · 1/1 PostgreSQL integration test · Chrome smoke checks passed. [GitHub Actions evidence](https://github.com/limestreet-platform/platform/actions/runs/46515786613)
 
 | Objective | What shipped | Test result |
 |---|---|---|
@@ -13,13 +13,17 @@
 | 5. Enterprise Hub design | White catalogue, dark green navigation, responsive layout, and form feedback | **Pass · browser smoke** · Desktop and 375 px mobile checks passed, including no horizontal overflow at 375 px. |
 | 6. PostgreSQL registry | Durable catalogue records and database-enforced unique application IDs | **Pass** · PostgreSQL 17 integration test verified validation, concurrent registration yielding HTTP 201 and 409, and persistence across API restarts. |
 | 7. Migrations and seed | Versioned SQL, migration tracking and locking, and Discussion Studio seed | **Pass** · Integration test verified concurrent migration runs and repeatable seeding with one sample record. |
-| 8. Local development | Compose PostgreSQL, loopback bindings, environment example, and setup commands | **Partial** · Compose configuration parsed. API and Hub ran against temporary PostgreSQL 17. Local Compose startup remains unverified because the Docker daemon was unavailable. |
-| 9. Automated tests | Unit and foundation checks, PostgreSQL integration test, and CI audit gate | **Pass** · 4/4 unit and foundation tests and 1/1 integration test. Audit passed the high-severity gate and reported moderate Angular CLI transitive findings. Chrome checks were run separately. |
+| 8. Local development | Compose PostgreSQL, loopback bindings, environment example, and setup commands | **Pass** · Local Compose brought PostgreSQL 17 to healthy. Migrations, seeding and the registry integration test passed against it. |
+| 9. Automated tests | Unit and foundation checks, PostgreSQL integration test, and CI audit gate | **Pass** · Latest local run passed 7/7 unit and foundation tests and 1/1 integration test. Audit passed the high-severity gate and reported moderate Angular CLI transitive findings. Chrome checks were run separately. |
 | 10. Documentation | Build plan, architecture, setup guide, and PostgreSQL ADR | **Reviewed** · Documentation records the implemented scope and remaining release gates. |
 
-## Remaining verification
+## Verification follow-up · 30 November 2026
 
-- Start PostgreSQL through Docker Compose on a developer machine and rerun the local setup.
-- Full example manifest validation, OIDC and deny-by-default authorization remain open in the [build plan](../BUILD_PLAN.md).
+| Check | Result | Reproduce |
+|---|---|---|
+| Application manifest (LS-003) | Passed. Discussion Studio YAML satisfies the complete v1alpha1 schema. Negative tests cover invalid schema fields and duplicate YAML keys. | `npm test` |
+| Local Compose (LS-002) | Passed. A temporary Compose project reached healthy PostgreSQL 17 and passed migrations, seeding and the registry integration test. | Follow the [local setup](../README.md#local-development) and run `npm run test:integration`. |
+
+OIDC and deny-by-default authorization remain open in the [build plan](../BUILD_PLAN.md) and gate shared access.
 
 For subsequent Sprint 1 changes, record the verified commit, dated test evidence, and any checks still pending.

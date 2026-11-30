@@ -26,7 +26,7 @@ To use an existing PostgreSQL server, configure `DATABASE_URL` or the standard `
 ## Verification
 
 - `npm run build` builds both workspaces. Run `npm run build -w @limestreet/hub` or `npm run build -w @limestreet/control-api` to build either independently.
-- `npm test` runs the foundation and registration validation tests without PostgreSQL.
+- `npm test` runs the foundation and registration validation tests without PostgreSQL, including validation of the Discussion Studio YAML manifest against the v1alpha1 JSON Schema.
 - `npm run test:integration` uses the configured PostgreSQL server and creates and removes an isolated schema. Use a disposable development database and a role with schema creation permissions.
 - `npm audit --audit-level=high` checks the locked dependency tree.
 

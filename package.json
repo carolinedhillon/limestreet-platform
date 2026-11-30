@@ -16,5 +16,9 @@
     "db:migrate": "npm run db:migrate -w @limestreet/control-api",
     "db:seed": "npm run db:seed -w @limestreet/control-api",
     "test:integration": "npm run build -w @limestreet/control-api && node --env-file-if-exists=.env --test tests/registry.integration.mjs"
+  },
+  "devDependencies": {
+    "ajv": "^8.20.0",
+    "yaml": "^2.9.1"
   }
 }
