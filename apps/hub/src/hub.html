@@ -1,6 +1,9 @@
 <header class="topbar">
-  <a class="brand" href="#catalogue">Lime Street<span> / Hub</span></a>
-  <nav aria-label="Hub"><a class="nav-link" href="#catalogue" aria-current="page">Catalogue</a></nav>
+  <a class="brand" href="/">Lime Street<span> / Hub</span></a>
+  <nav aria-label="Hub">
+    <a class="nav-link" href="/" [attr.aria-current]="progressView ? null : 'page'">Catalogue</a>
+    <a class="nav-link" href="/?view=progress" [attr.aria-current]="progressView ? 'page' : null">Plan &amp; progress</a>
+  </nav>
   @if (session()?.mode === 'local') {
     <span class="environment">Local development</span>
   } @else if (session()?.signedIn) {
@@ -10,10 +13,15 @@
 <main>
   <div class="page-heading">
     <div>
-      <h1 id="catalogue">Application catalogue</h1>
-      <p>Browse and register applications in your development workspace.</p>
+      @if (progressView) {
+        <h1>Plan &amp; progress</h1>
+        <p>Lime Street milestones, verified progress and the work ahead.</p>
+      } @else {
+        <h1>Application catalogue</h1>
+        <p>Browse and register applications in your development workspace.</p>
+      }
     </div>
-    @if (canRegister()) {
+    @if (!progressView && canRegister()) {
       <a class="button primary" href="#register">Register application</a>
     }
   </div>
@@ -26,9 +34,37 @@
   } @else if (!session()) {
     <p role="status">Checking access…</p>
   } @else if (!session()?.signedIn) {
-    <a class="button primary" href="/api/v1/auth/login">Sign in</a>
+    <a class="button primary" [href]="signInUrl">Sign in</a>
   } @else if (!canRead()) {
     <p role="status">Your account does not have catalogue access.</p>
+  } @else if (progressView) {
+    <section class="progress-section" aria-labelledby="milestones-heading">
+      <h2 id="milestones-heading">Milestones</h2>
+      <ol class="progress-list">
+        <li>
+          <div class="milestone-title"><h3>Platform foundation</h3><span class="milestone-state">Live on staging</span></div>
+          <p>Angular Hub, PostgreSQL catalogue, Entra sign-in and automated CI.</p>
+          <p class="milestone-detail">Reader and ungranted role checks remain open on Azure.</p>
+        </li>
+        <li>
+          <div class="milestone-title"><h3>Static application publishing</h3><span class="milestone-state">Reference flow</span></div>
+          <p>Build Discussion Studio from GitHub, preview it on its own origin, promote the tested release and roll back to the previous one.</p>
+          <p class="milestone-detail">Next: add a deployment history and publisher permissions to the Hub.</p>
+        </li>
+        <li>
+          <div class="milestone-title"><h3>GitHub repository provisioning</h3><span class="milestone-state">Next</span></div>
+          <p>Create application repositories from templates through a scoped GitHub App.</p>
+        </li>
+        <li>
+          <div class="milestone-title"><h3>Studio and application templates</h3><span class="milestone-state">Planned</span></div>
+          <p>Add a portable VS Code workspace, instructions for coding agents and full-stack templates.</p>
+        </li>
+      </ol>
+      <div class="progress-links">
+        <a href="https://github.com/limestreet-platform/platform/blob/sprint-1/foundation/BUILD_PLAN.md">Full build plan</a>
+        <a href="https://github.com/limestreet-platform/platform/blob/sprint-1/foundation/docs/TESTING_DASHBOARD.md">Testing dashboard</a>
+      </div>
+    </section>
   } @else {
     <div class="workspace" [class.read-only]="!canRegister()">
       <section class="panel" aria-labelledby="catalogue-heading">

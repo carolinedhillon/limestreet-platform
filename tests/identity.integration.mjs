@@ -60,8 +60,8 @@ test('OIDC sign-in enforces catalogue roles and rejects invalid authentication',
     assert.match(cookie, /SameSite=Lax/);
     return cookie.split(';')[0];
   }
-  async function signIn(role, mutateCallback = () => {}) {
-    const login = await request('/auth/login');
+  async function signIn(role, mutateCallback = () => {}, view = '') {
+    const login = await request('/auth/login' + view);
     assert.equal(login.status, 302);
     const pendingCookie = cookieOf(login);
     const authorizationUrl = new URL(login.headers.get('location'));
@@ -100,8 +100,9 @@ test('OIDC sign-in enforces catalogue roles and rejects invalid authentication',
   assert.equal((await request('/apps', { headers: { cookie: noRoleCookie } })).status, 403);
   assert.equal((await register(noRoleCookie)).status, 403);
 
-  const reader = await signIn('reader');
+  const reader = await signIn('reader', undefined, '?view=progress');
   assert.equal(reader.response.status, 302);
+  assert.equal(reader.response.headers.get('location'), '/?view=progress');
   const readerCookie = cookieOf(reader.response);
   assert.notEqual(readerCookie, reader.pendingCookie);
   assert.equal((await request('/apps', { headers: { cookie: reader.pendingCookie } })).status, 401);

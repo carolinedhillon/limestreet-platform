@@ -18,6 +18,8 @@ type Session = {
 })
 class Hub implements OnInit {
   private readonly http = inject(HttpClient);
+  readonly progressView = new URLSearchParams(window.location.search).get('view') === 'progress';
+  readonly signInUrl = '/api/v1/auth/login' + (this.progressView ? '?view=progress' : '');
   readonly session = signal<Session | null>(null);
   readonly sessionFailed = signal(false);
   readonly signOutFailed = signal(false);
@@ -52,7 +54,7 @@ class Hub implements OnInit {
     this.http.get<Session>('/api/v1/auth/session').subscribe({
       next: current => {
         this.session.set(current);
-        if (loadCatalogue && this.canRead()) this.load();
+        if (loadCatalogue && this.canRead() && !this.progressView) this.load();
       },
       error: () => this.sessionFailed.set(true),
     });

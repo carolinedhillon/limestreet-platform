@@ -186,3 +186,24 @@ form .button { margin-top: 1rem; }
   .topbar nav { order: 1; flex-basis: 100%; }
   .nav-link { width: fit-content; }
 }
+
+.topbar nav { display: flex; flex-wrap: wrap; gap: .25rem; }
+.nav-link { background: transparent; }
+.nav-link[aria-current="page"] { background: var(--nav-current); }
+.progress-section { max-width: 54rem; }
+.progress-list {
+  list-style: none;
+  padding: 0;
+  margin: .75rem 0 1rem;
+  border-block: 1px solid var(--border);
+  background: var(--surface);
+}
+.progress-list li { padding: 1rem; }
+.progress-list li + li { border-top: 1px solid var(--border); }
+.milestone-title { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+.milestone-title h3 { font-size: 1rem; }
+.milestone-state { font-size: .8125rem; color: var(--muted); }
+.progress-list p { margin-top: .35rem; }
+.milestone-detail { color: var(--muted); font-size: .875rem; }
+.progress-links { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; }
+.progress-links a { color: var(--accent); text-underline-offset: .18em; }

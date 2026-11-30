@@ -12,7 +12,7 @@ import { createPool } from './database';
 
 type Permission = 'catalogue:read' | 'catalogue:register';
 type Access = Permission | 'public';
-type PendingLogin = { state: string; nonce: string; verifier: string; expiresAt: number };
+type PendingLogin = { state: string; nonce: string; verifier: string; expiresAt: number; progress?: boolean };
 type Member = { permissions: Permission[]; expiresAt: number };
 
 declare module 'express-session' {
@@ -149,6 +149,7 @@ export class Identity implements OnModuleDestroy {
     const verifier = oidc.randomPKCECodeVerifier();
     const login = {
       state: oidc.randomState(), nonce: oidc.randomNonce(), verifier, expiresAt: Date.now() + 300_000,
+      progress: request.query.view === 'progress',
     };
     const url = oidc.buildAuthorizationUrl(this.provider, {
       redirect_uri: new URL(callbackPath, this.origin).href,
@@ -188,7 +189,7 @@ export class Identity implements OnModuleDestroy {
       expiresAt: Date.now() + lifetime,
     };
     await sessionOperation(done => request.session.save(done));
-    response.redirect('/');
+    response.redirect(login.progress ? '/?view=progress' : '/');
   }
 
   async signOut(request: Request, response: Response) {
