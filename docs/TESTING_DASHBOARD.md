@@ -60,7 +60,7 @@ The release built from `9770e8e` is running on Azure Container Apps in UK West, 
 | Entra sign-in initiation | The deployed API redirected to Entra with the exact staging callback, authorization code flow, S256 PKCE, state and nonce. |
 | HTTPS cookie and redirect | The staging login response set the Secure, HttpOnly, SameSite=Lax session cookie. Plain HTTP redirected to HTTPS. |
 | Role configuration | Entra reader and registrar app roles were created, and the deployment account was assigned registrar. |
-| Interactive Entra checks | Pending sign-in with staging accounts. Repeat the access matrix in the deployed Hub before inviting shared users. |
+| Interactive Entra checks | The user confirmed Azure staging sign-in worked. Reader and ungranted role checks remain pending. |
 
 Role changes take effect on the next sign-in or session expiry. Hub sign-out ends the Lime Street session. The identity provider can retain its own session.
 

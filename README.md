@@ -48,3 +48,9 @@ See [architecture](ARCHITECTURE.md), [build plan](BUILD_PLAN.md), and [coding ag
 For Microsoft Entra ID, use a single-tenant web app registration, the tenant's v2.0 issuer and the exact Hub callback URI. Define user app roles with the values `reader` and `registrar`, and set `OIDC_ROLES_CLAIM=roles`. Assign roles only to staging users or groups. Other OIDC providers can supply the existing `limestreet_roles` claim.
 
 To deploy the release as an OCI image, unpack the ZIP into a `release/` directory under a clean build context. Build with `docker build --platform linux/amd64 -f deploy/Dockerfile -t limestreet-staging <build-context>`. The container listens on port 8080. Configure secrets at deployment time.
+
+## Static reference preview
+
+Run `node scripts/build-reference-release.mjs` from a clean checkout. It copies the standalone Discussion Studio page to `dist/discussion-studio/site/` and writes the source commit and page SHA-256 to `dist/discussion-studio/release.json`. The output directory must be new. Pass a new directory as the first argument to build another copy. The same artifact is available from the GitHub Actions run.
+
+For a local preview, serve only the site directory on its own loopback port, for example `python3 -m http.server 4300 --bind 127.0.0.1 --directory dist/discussion-studio/site`.

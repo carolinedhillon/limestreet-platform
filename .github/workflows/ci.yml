@@ -32,3 +32,12 @@ jobs:
       - run: npm test
       - run: npm run test:integration
       - run: npm audit --audit-level=high
+      - name: Package the reference application
+        run: node scripts/build-reference-release.mjs
+      - name: Upload the reference preview artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: discussion-studio-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: dist/discussion-studio
+          if-no-files-found: error
+          retention-days: 30
