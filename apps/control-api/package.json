@@ -9,6 +9,8 @@
     "db:seed": "npm run build && node --env-file-if-exists=../../.env dist/migrate.js seed"
   },
   "dependencies": {
+    "@azure/identity": "^4.14.1",
+    "@azure/storage-blob": "^12.34.0",
     "@nestjs/common": "^11.0.0",
     "@nestjs/core": "^11.0.0",
     "@nestjs/platform-express": "^11.0.0",

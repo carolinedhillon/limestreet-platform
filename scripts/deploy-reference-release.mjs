@@ -80,7 +80,7 @@ async function movePointer(action, input) {
       await writeFile(file, pointerPage(next.current));
       const conditions = existing ? ['--overwrite', 'true', '--if-match', existing.properties.etag]
         : ['--overwrite', 'false', '--if-none-match', '*'];
-      const metadata = ['current=' + next.current];
+      const metadata = ['current=' + next.current, 'action=' + action];
       if (next.previous) metadata.push('previous=' + next.previous);
       upload('index.html', file, 'no-store', conditions, metadata);
     } finally {

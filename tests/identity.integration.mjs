@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { createServer } from 'node:net';
 import test from 'node:test';
 import api from '../apps/control-api/dist/main.js';
@@ -15,7 +15,53 @@ async function freePort() {
   return port;
 }
 
-test('OIDC sign-in enforces catalogue roles and rejects invalid authentication', async t => {
+function referenceFixture() {
+  const first = 'a'.repeat(40);
+  const next = 'b'.repeat(40);
+  const altered = 'c'.repeat(40);
+  const pages = new Map();
+  for (const commit of [first, next, altered]) {
+    const name = 'preview/' + commit + '/index.html';
+    const body = Buffer.from(commit);
+    pages.set(name, {
+      body,
+      object: {
+        name, etag: commit, modifiedAt: '2026-11-30T12:00:00.000Z',
+        metadata: { sha256: createHash('sha256').update(commit === altered ? first : body).digest('hex') },
+      },
+    });
+  }
+  const history = [{
+    name: 'index.html', etag: 'first', version: '2026-11-30T12:00:00.000Z',
+    modifiedAt: '2026-11-30T12:00:00.000Z', metadata: { current: first, action: 'promote' },
+  }];
+  return {
+    first, next, altered,
+    store: {
+      origin: new URL('https://preview.example/'),
+      async *list(prefix, versions) {
+        if (versions) yield* history;
+        else for (const { object } of pages.values()) {
+          if (object.name.startsWith(prefix)) yield object;
+        }
+      },
+      async info(path) { return path === 'index.html' ? history.at(-1) : pages.get(path)?.object ?? null; },
+      async page(path, etag) {
+        assert.equal(pages.get(path).object.etag, etag);
+        return pages.get(path).body;
+      },
+      async writePointer(page, metadata, etag) {
+        assert.equal(etag, history.at(-1).etag);
+        assert.match(page, new RegExp('/preview/' + metadata.current + '/index.html'));
+        const at = new Date(Date.UTC(2026, 10, 30, 12, 0, history.length)).toISOString();
+        history.push({ name: 'index.html', etag: at, version: at, modifiedAt: at, metadata });
+      },
+    },
+  };
+}
+
+test('OIDC enforces catalogue and publishing grants, validates releases and keeps history', async t => {
+  const reference = referenceFixture();
   const provider = await startProvider();
   t.after(() => provider.close());
   const port = await freePort();
@@ -45,7 +91,7 @@ test('OIDC sign-in enforces catalogue roles and rejects invalid authentication',
   } finally {
     await pool.end();
   }
-  const app = await api.createApp();
+  const app = await api.createApp(reference.store);
   t.after(() => app.close());
   await app.listen(port, '127.0.0.1');
   const base = origin + '/api/v1';
@@ -87,6 +133,7 @@ test('OIDC sign-in enforces catalogue roles and rejects invalid authentication',
   assert.equal((await request('/apps')).status, 401);
   assert.equal((await register('')).status, 401);
   assert.equal((await request('/auth/callback')).status, 401);
+  assert.equal((await request('/releases')).status, 401);
 
   for (const role of ['bad-signature', 'wrong-issuer', 'wrong-audience', 'wrong-nonce', 'expired']) {
     assert.equal((await signIn(role)).response.status, 401, role);
@@ -117,6 +164,32 @@ test('OIDC sign-in enforces catalogue roles and rejects invalid authentication',
   const registrarCookie = cookieOf(registrar.response);
   assert.equal((await register(registrarCookie, 'https://wrong.example')).status, 403);
   assert.equal((await register(registrarCookie)).status, 201);
+
+  function move(cookie, action, commit, expectedCurrent, requestOrigin = origin) {
+    return request('/releases/' + action, {
+      method: 'POST',
+      headers: { cookie, origin: requestOrigin, 'content-type': 'application/json' },
+      body: JSON.stringify({ commit, expectedCurrent }),
+    });
+  }
+  assert.equal((await request('/releases', { headers: { cookie: noRoleCookie } })).status, 403);
+  assert.equal((await request('/releases', { headers: { cookie: readerCookie } })).status, 200);
+  assert.equal((await move(readerCookie, 'promote', reference.next, reference.first)).status, 403);
+  assert.equal((await move(registrarCookie, 'promote', reference.next, reference.first)).status, 403);
+
+  const publisher = await signIn('publisher', undefined, '?view=releases');
+  assert.equal(publisher.response.headers.get('location'), '/?view=releases');
+  const publisherCookie = cookieOf(publisher.response);
+  assert.equal((await register(publisherCookie)).status, 403);
+  assert.equal((await move(publisherCookie, 'promote', reference.next, reference.first, 'https://wrong.example')).status, 403);
+  assert.equal((await move(publisherCookie, 'promote', '../bad', reference.first)).status, 400);
+  assert.equal((await move(publisherCookie, 'promote', reference.altered, reference.first)).status, 409);
+  assert.equal((await move(publisherCookie, 'promote', reference.next, reference.first)).status, 201);
+  assert.equal((await move(publisherCookie, 'rollback', reference.first, reference.first)).status, 409);
+  assert.equal((await move(publisherCookie, 'rollback', reference.first, reference.next)).status, 201);
+  const published = await (await request('/releases', { headers: { cookie: publisherCookie } })).json();
+  assert.deepEqual(published.pointer, { current: reference.first, previous: reference.next });
+  assert.deepEqual(published.history.map(event => event.action), ['rollback', 'promote', 'promote']);
 
   const rejectLogout = await request('/auth/logout', {
     method: 'POST', headers: { origin: 'https://wrong.example', cookie: registrarCookie },

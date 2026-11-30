@@ -1,9 +1,11 @@
 import 'reflect-metadata';
-import { Body, Controller, Get, Module, Post, Req, Res } from '@nestjs/common';
+import { Body, Controller, DynamicModule, Get, Module, Post, Req, Res } from '@nestjs/common';
 import { APP_GUARD, NestFactory } from '@nestjs/core';
 import type { Request, Response } from 'express';
 import { AccessGuard, access, Identity } from './auth';
 import { Registry, validateRegistration } from './registry';
+import { createAzureReleaseStore } from './azure-release-store';
+import { Publishing, RELEASE_STORE, ReleasesController, type ReleaseStore } from './releases';
 
 @Controller('api/v1')
 class RegistryController {
@@ -58,13 +60,20 @@ class AuthController {
 }
 
 @Module({
-  controllers: [RegistryController, AuthController],
-  providers: [Registry, Identity, { provide: APP_GUARD, useClass: AccessGuard }],
+  controllers: [RegistryController, AuthController, ReleasesController],
+  providers: [Registry, Identity, Publishing, { provide: APP_GUARD, useClass: AccessGuard }],
 })
-class AppModule {}
+class AppModule {
+  static register(store?: ReleaseStore): DynamicModule {
+    return {
+      module: AppModule,
+      providers: [{ provide: RELEASE_STORE, useFactory: () => store ?? createAzureReleaseStore() }],
+    };
+  }
+}
 
-export async function createApp() {
-  const app = await NestFactory.create(AppModule, { abortOnError: false });
+export async function createApp(store?: ReleaseStore) {
+  const app = await NestFactory.create(AppModule.register(store), { abortOnError: false });
   await app.get(Identity).configure(app);
   return app;
 }

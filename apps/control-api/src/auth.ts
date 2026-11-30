@@ -10,9 +10,9 @@ import * as oidc from 'openid-client';
 import type { Pool } from 'pg';
 import { createPool } from './database';
 
-type Permission = 'catalogue:read' | 'catalogue:register';
+type Permission = 'catalogue:read' | 'catalogue:register' | 'release:publish';
 type Access = Permission | 'public';
-type PendingLogin = { state: string; nonce: string; verifier: string; expiresAt: number; progress?: boolean };
+type PendingLogin = { state: string; nonce: string; verifier: string; expiresAt: number; progress?: boolean; view?: 'progress' | 'releases' };
 type Member = { permissions: Permission[]; expiresAt: number };
 
 declare module 'express-session' {
@@ -46,9 +46,11 @@ function sessionOperation(operation: (done: (error?: unknown) => void) => void) 
 
 function rolePermissions(roles: unknown): Permission[] {
   if (!Array.isArray(roles)) return [];
-  if (roles.includes('registrar')) return [...permissions];
-  if (roles.includes('reader')) return ['catalogue:read'];
-  return [];
+  const granted: Permission[] = [];
+  if (roles.includes('reader') || roles.includes('registrar') || roles.includes('publisher')) granted.push('catalogue:read');
+  if (roles.includes('registrar')) granted.push('catalogue:register');
+  if (roles.includes('publisher')) granted.push('release:publish');
+  return granted;
 }
 
 @Injectable()
@@ -147,9 +149,10 @@ export class Identity implements OnModuleDestroy {
   async signIn(request: Request, response: Response) {
     if (!this.provider || !this.origin) throw new BadRequestException('OIDC is unavailable');
     const verifier = oidc.randomPKCECodeVerifier();
-    const login = {
+    const view = request.query.view;
+    const login: PendingLogin = {
       state: oidc.randomState(), nonce: oidc.randomNonce(), verifier, expiresAt: Date.now() + 300_000,
-      progress: request.query.view === 'progress',
+      view: view === 'progress' || view === 'releases' ? view : undefined,
     };
     const url = oidc.buildAuthorizationUrl(this.provider, {
       redirect_uri: new URL(callbackPath, this.origin).href,
@@ -189,7 +192,8 @@ export class Identity implements OnModuleDestroy {
       expiresAt: Date.now() + lifetime,
     };
     await sessionOperation(done => request.session.save(done));
-    response.redirect(login.progress ? '/?view=progress' : '/');
+    const view = login.view ?? (login.progress ? 'progress' : undefined);
+    response.redirect(view === 'progress' || view === 'releases' ? '/?view=' + view : '/?view=catalogue');
   }
 
   async signOut(request: Request, response: Response) {
