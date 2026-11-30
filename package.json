@@ -1,0 +1,17 @@
+{
+  "name": "limestreet-platform",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22 <23"
+  },
+  "scripts": {
+    "dev:api": "npm run dev -w @limestreet/control-api",
+    "dev:hub": "npm run dev -w @limestreet/hub",
+    "build": "npm run build --workspaces --if-present",
+    "test": "node --test tests/*.test.mjs"
+  }
+}
