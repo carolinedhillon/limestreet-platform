@@ -1,5 +1,6 @@
 <header class="topbar">
   <a class="brand" href="#catalogue">Lime Street<span> / Hub</span></a>
+  <nav aria-label="Hub"><a class="nav-link" href="#catalogue">Catalogue</a></nav>
   @if (session()?.mode === 'local') {
     <span class="environment">Local development</span>
   } @else if (session()?.signedIn) {
@@ -9,7 +10,7 @@
 <main>
   <div class="page-heading">
     <div>
-      <h1>Application catalogue</h1>
+      <h1 id="catalogue">Application catalogue</h1>
       <p>Browse and register applications in your development workspace.</p>
     </div>
     @if (canRegister()) {
@@ -30,11 +31,11 @@
     <p role="status">Your account does not have catalogue access.</p>
   } @else {
     <div class="workspace" [class.read-only]="!canRegister()">
-      <section id="catalogue" class="panel" aria-labelledby="catalogue-heading">
+      <section class="panel" aria-labelledby="catalogue-heading">
         <div class="panel-heading">
           <h2 id="catalogue-heading">Applications</h2>
           @if (!loading() && !loadFailed()) {
-            <span>{{ apps().length }} registered</span>
+            <span class="count" aria-live="polite">{{ visibleApps().length }} of {{ apps().length }}</span>
           }
         </div>
         @if (loading()) {
@@ -47,12 +48,28 @@
         } @else if (!apps().length) {
           <p class="empty">There are no registered applications yet.</p>
         } @else {
+          <div class="catalogue-tools">
+            <label for="search-apps">Find an application
+              <input id="search-apps" type="search" placeholder="Search by name or ID"
+                [ngModel]="query()" (ngModelChange)="query.set($event)">
+            </label>
+            <label for="filter-profile">Profile
+              <select id="filter-profile" [ngModel]="profileFilter()" (ngModelChange)="profileFilter.set($event)">
+                <option value="">All profiles</option>
+                <option value="experience">Experience</option>
+                <option value="business">Business</option>
+                <option value="intelligent">Intelligent</option>
+              </select>
+            </label>
+          </div>
           <ul class="app-list">
-            @for (app of apps(); track app.id) {
+            @for (app of visibleApps(); track app.id) {
               <li>
                 <div><h3>{{ app.name }}</h3><code>{{ app.id }}</code></div>
                 <span class="profile">{{ app.profile }}</span>
               </li>
+            } @empty {
+              <li class="empty">No applications match your search and profile.</li>
             }
           </ul>
         }

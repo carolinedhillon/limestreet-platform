@@ -57,3 +57,48 @@ form .button { margin-top: 1.15rem; }
 }
 
 .workspace.read-only { grid-template-columns: minmax(0, 1fr); }
+
+/* Compact catalogue controls and clear separation between rows. */
+:root {
+  color: #202a27;
+  background: #f7f9f8;
+  --green: #163b30;
+  --muted: #53615b;
+  --border: #d7e0db;
+}
+.topbar { min-height: 3.6rem; }
+.topbar nav { margin-right: auto; }
+.nav-link {
+  display: block;
+  color: #fff;
+  padding: .5rem .7rem;
+  border-bottom: 2px solid #a8d9bc;
+  text-decoration: none;
+  font-size: .875rem;
+}
+main { margin-block: 2.25rem; }
+.page-heading { padding-bottom: 1.1rem; border-bottom: 1px solid var(--border); margin-bottom: 1.25rem; }
+h1 { font-size: clamp(1.65rem, 4vw, 2.125rem); }
+.panel { background: #fff; border-radius: .5rem; overflow: hidden; }
+.panel-heading { background: #f0f5f2; padding: .85rem 1rem; }
+.panel-heading .count { font-variant-numeric: tabular-nums; }
+.catalogue-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(8.5rem, auto);
+  align-items: end;
+  gap: .75rem;
+  padding: .8rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+.catalogue-tools label { margin: 0; }
+.catalogue-tools input, .catalogue-tools select { margin-top: .35rem; }
+input, select { padding: .45rem .55rem; }
+.app-list li { padding: .85rem 1rem; align-items: center; }
+.app-list h3 { color: #19523d; }
+.profile { border: 1px solid #b9d5c7; background: #f5fbf7; }
+.button { padding: .5rem .75rem; }
+@media (max-width: 30rem) {
+  .topbar { gap: .6rem; padding-inline: .8rem; }
+  main { width: calc(100% - 1.6rem); }
+  .catalogue-tools { grid-template-columns: 1fr; }
+}

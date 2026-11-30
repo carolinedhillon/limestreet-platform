@@ -25,6 +25,16 @@ class Hub implements OnInit {
   readonly canRead = computed(() => this.session()?.permissions.includes('catalogue:read') ?? false);
   readonly canRegister = computed(() => this.session()?.permissions.includes('catalogue:register') ?? false);
   readonly apps = signal<AppRecord[]>([]);
+  readonly query = signal('');
+  readonly profileFilter = signal<Profile | ''>('');
+  readonly visibleApps = computed(() => {
+    const query = this.query().trim().toLowerCase();
+    const profile = this.profileFilter();
+    return this.apps().filter(app =>
+      (!profile || app.profile === profile) &&
+      (app.name.toLowerCase().includes(query) || app.id.includes(query)),
+    );
+  });
   readonly loading = signal(true);
   readonly loadFailed = signal(false);
   readonly saving = signal(false);
