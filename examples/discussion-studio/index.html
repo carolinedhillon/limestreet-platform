@@ -1,1 +1,25 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Discussion Studio</title><main style="max-width:720px;margin:4rem auto;font-family:system-ui"><h1>Discussion Studio</h1><p>Independent reference experience. Notes remain in the current page only.</p><label>Discussion notes<br><textarea rows="8" cols="45"></textarea></label></main></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Discussion Studio</title>
+  <style>
+    body { margin: 0; color: #18243a; background: #f5f7fb; font: 1rem/1.5 system-ui, sans-serif; }
+    main { width: min(44rem, calc(100% - 2rem)); margin: 3rem auto; }
+    h1 { margin: 0; font-size: 2rem; line-height: 1.2; }
+    p { margin: .5rem 0 1.5rem; color: #53627a; }
+    label { display: block; margin-bottom: .5rem; font-weight: 650; }
+    textarea { box-sizing: border-box; width: 100%; padding: .75rem; border: 1px solid #8593aa; border-radius: .5rem; font: inherit; }
+    textarea:focus-visible { outline: 3px solid #3865bd; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Discussion Studio</h1>
+    <p>Capture discussion notes. Notes stay in this page until you close or reload it.</p>
+    <label for="notes">Discussion notes</label>
+    <textarea id="notes" rows="8"></textarea>
+  </main>
+</body>
+</html>
