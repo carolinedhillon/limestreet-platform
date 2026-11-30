@@ -97,4 +97,12 @@ The local Hub uses navy navigation, white panels and slate text. Chrome checks p
 | Azure release adapter | Blob versioning is enabled and the staging account has the Entra Publisher role. Live Hub operations await the managed identity's container-scoped storage role. |
 | CI | Both builds, 9 unit and foundation tests, and both PostgreSQL integration tests passed. [CI results](https://github.com/limestreet-platform/platform/actions/runs/46530637706) |
 
+### Azure CI/CD · 30 November 2026
+
+| Check | Result |
+|---|---|
+| CI build and package | GitHub Actions passed both builds, 11 tests and the high-severity audit gate. The staging ZIP was downloaded and passed an archive integrity check. [Pipeline run](https://github.com/limestreet-platform/platform/actions/runs/46531312562) |
+| Deployment script | A local command fixture verified superseded-commit skipping, digest-based image selection, template preservation and readiness checks. Azure returned a registry token through the documented exchange using the existing operator session. |
+| Live pipeline deployment | The deployment job was skipped. Automatic approval review blocked creating the federated CI identity and its scoped Azure roles. The existing staging revision returned healthy OIDC status. |
+
 For subsequent Sprint 1 changes, record the verified commit, dated test evidence, and any checks still pending.

@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-: "${AZURE_STAGING_REGISTRY:?}" "${AZURE_STAGING_RESOURCE_GROUP:?}" "${AZURE_STAGING_APP:?}" "${AZURE_SUBSCRIPTION_ID:?}"
+: "${AZURE_STAGING_REGISTRY:?}" "${AZURE_STAGING_RESOURCE_GROUP:?}" "${AZURE_STAGING_APP:?}" "${AZURE_SUBSCRIPTION_ID:?}" "${AZURE_TENANT_ID:?}"
 : "${GITHUB_SHA:?}" "${GITHUB_RUN_ID:?}" "${GITHUB_RUN_ATTEMPT:?}" "${GITHUB_REPOSITORY:?}" "${GITHUB_REF:?}"
 [[ "$GITHUB_REF" == refs/heads/sprint-1/foundation ]]
+[[ "$AZURE_STAGING_REGISTRY" =~ ^[a-z0-9]{5,50}$ ]]
 [[ "$GITHUB_SHA" =~ ^[a-f0-9]{40}$ ]]
 
 latest=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/sprint-1/foundation" --jq '.object.sha')
@@ -14,7 +15,13 @@ fi
 
 registry="$AZURE_STAGING_REGISTRY.azurecr.io"
 tag="$registry/platform:$GITHUB_SHA"
-az acr login --name "$AZURE_STAGING_REGISTRY" --only-show-errors
+# Exchange against the existing registry without needing ARM registry-read rights.
+token=$(az account get-access-token --resource https://containerregistry.azure.net --query accessToken -o tsv)
+printf '%s' "$token" |
+  curl -fsS --max-time 30 --data-urlencode 'grant_type=access_token' --data-urlencode "service=$registry" \
+    --data-urlencode "tenant=$AZURE_TENANT_ID" --data-urlencode 'access_token@-' "https://$registry/oauth2/exchange" |
+  jq -er '.refresh_token' | docker login "$registry" --username 00000000-0000-0000-0000-000000000000 --password-stdin
+unset token
 docker tag "limestreet-platform:$GITHUB_SHA" "$tag"
 docker push "$tag"
 digest=$(docker buildx imagetools inspect "$tag" --format '{{json .Manifest.Digest}}' | jq -er '.')

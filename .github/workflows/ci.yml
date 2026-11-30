@@ -69,6 +69,7 @@ jobs:
       AZURE_STAGING_REGISTRY: ${{ vars.AZURE_STAGING_REGISTRY }}
       AZURE_STAGING_APP: ${{ vars.AZURE_STAGING_APP }}
       AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
     steps:
       - uses: actions/checkout@v4
         with:
