@@ -1,19 +1,19 @@
 # Build plan
 
-Status: initial scaffold; builds and integration tests pending.
+Sprint 1 has locked dependencies, passing Angular and NestJS builds on Node.js 22, a revised Hub, and a PostgreSQL-backed local registry.
 
 | ID | Work package | Acceptance | Status |
 |---|---|---|---|
-| LS-001 | Monorepo | Hub and API build independently | Scaffold |
-| LS-002 | Local environment | Compose PostgreSQL and documented commands | Scaffold |
-| LS-003 | Manifest | Versioned schema and example, automated validation | Scaffold |
-| LS-004 | Registry | PostgreSQL migrations and durable records | Planned |
+| LS-001 | Monorepo | Hub and API build independently | Verified on Node.js 22 |
+| LS-002 | Local environment | Compose PostgreSQL and documented commands | Configured. Docker startup pending local verification |
+| LS-003 | Manifest | Versioned schema and example, automated validation | Schema and example present. Full manifest validation pending |
+| LS-004 | Registry | PostgreSQL migrations and durable records | Verified on PostgreSQL 17, including persistence across API restarts |
 | LS-005 | Identity | OIDC and deny-by-default permissions | Planned |
-| LS-006 | Catalogue | Hub reads API and lists apps | Scaffold |
-| LS-007 | Creation | Validated form and registration | Scaffold |
+| LS-006 | Catalogue | Hub reads API and lists apps | Verified through the Angular development proxy |
+| LS-007 | Creation | Validated form and registration | API validation, registration and duplicate handling verified |
 | LS-008 | Reference SPA | Independently hosted static experience | Scaffold |
 | LS-009 | Embedded viewer | Isolated origins and verified messaging | Planned |
-| LS-010 | CI | Locked dependency install, builds, tests, scan | Planned |
+| LS-010 | CI | Locked dependency install, builds, tests, scan | Workflow configured. GitHub run pending |
 | LS-011 | GitHub provisioning | Scoped GitHub App creates repo from template | Planned |
 | LS-012 | Deployment | Build immutable artifact, preview, promote, rollback | Planned |
 | LS-013 | Studio | VS Code workspace and portable agent skills | Planned |
@@ -26,7 +26,7 @@ Status: initial scaffold; builds and integration tests pending.
 | LS-020 | External access | Guest scope, expiry and separate gateway | Planned |
 
 ## Release gates
-v0.1: local registry, tested builds, OIDC and persistence before shared access.
+v0.1: local registry, tested builds and persistence. OIDC and deny-by-default authorization gate shared access.
 v0.2: GitHub-to-static-SPA publishing, preview and rollback.
 v0.3: Studio and full-stack application templates.
 v0.4: connectors and data services.
