@@ -122,7 +122,7 @@ test('PW-03 testing dashboard groups cases and filters by execution status', asy
   const legend = page.getByRole('region', { name: 'Status legend' });
   await expect(legend).toBeVisible();
   await expect(legend.locator('dt')).toHaveText([
-    'check_circlePassed', 'cancelFailed', 'schedulePending', 'blockBlocked',
+    'checkPassed', 'closeFailed', 'schedulePending', 'remove_circle_outlineBlocked',
   ]);
   const totals = legend.locator('dl');
   const total = (await totals.locator('dd').allTextContents()).reduce((sum, count) => sum + Number(count), 0);
@@ -170,7 +170,10 @@ test('PW-03 testing dashboard groups cases and filters by execution status', asy
   const dialog = page.getByRole('dialog', { name: 'Install locked dependencies' });
   const evidence = dialog.getByRole('link', { name: 'Evidence for Install locked dependencies' });
   await expect(evidence).toBeHidden();
-  await expect(buildCase.getByRole('img', { name: 'Passed' })).toHaveText('check_circle');
+  await expect(buildCase.getByRole('img', { name: 'Passed' })).toHaveText('check');
+  const caseTitle = buildCase.getByText('Install locked dependencies');
+  await expect(caseTitle).toHaveCSS('font-weight', '400');
+  await expect(caseTitle).toHaveCSS('line-height', '17.5px');
   await expect(buildCase).not.toContainText('Passed');
   await buildCase.click();
   await expect(dialog).toBeVisible();

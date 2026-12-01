@@ -11,10 +11,10 @@ export type TestCase = {
 
 export const testStatuses: readonly TestStatus[] = ['Passed', 'Failed', 'Pending', 'Blocked'];
 export const testStatusIcons: Record<TestStatus, string> = {
-  Passed: 'check_circle',
-  Failed: 'cancel',
+  Passed: 'check',
+  Failed: 'close',
   Pending: 'schedule',
-  Blocked: 'block',
+  Blocked: 'remove_circle_outline',
 };
 
 const repository = 'https://github.com/limestreet-platform/platform';
