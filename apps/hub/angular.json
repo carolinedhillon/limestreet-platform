@@ -16,6 +16,9 @@
               "zone.js"
             ],
             "outputPath": "dist",
+            "assets": [
+              { "glob": "logo.svg", "input": "../../assets", "output": "assets" }
+            ],
             "styles": [
               "src/styles.css"
             ]
