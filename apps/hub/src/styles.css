@@ -299,11 +299,39 @@ form .button, .form-status:not(:empty) { margin-top: .75rem; }
 .test-summary { display: flex; flex-wrap: wrap; gap: .75rem clamp(1rem, 5vw, 3rem); margin: 1.25rem 0 2.25rem; }
 .test-summary dt { font-size: .875rem; }
 .test-summary dd { margin: 0; font-size: 1.5rem; font-weight: 650; font-variant-numeric: tabular-nums; }
-.test-case { width: 100%; }
-.test-case-heading { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem 1rem; }
-.test-case-heading h3, .test-case p { margin-top: .25rem; }
-.test-case p, .test-case a { font-size: .875rem; }
-.test-case p { margin-bottom: .25rem; color: var(--muted); }
+.test-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(21rem, 100%), 1fr));
+  align-items: start;
+  gap: 1rem;
+}
+.test-group {
+  min-width: 0;
+  padding: .85rem 1rem;
+  border-radius: .5rem;
+  background: #e8dfd1;
+}
+.test-group-title { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .25rem .75rem; }
+.test-group-summary, .test-list { padding: 0; list-style: none; }
+.test-group-summary { display: flex; flex-wrap: wrap; gap: .25rem .65rem; margin: .4rem 0 .6rem; }
+.test-list { margin: 0; }
+.test-case summary {
+  display: flex;
+  align-items: baseline;
+  gap: .4rem;
+  min-height: 2.75rem;
+  padding: .5rem .3rem .5rem 0;
+  border-radius: .25rem;
+  list-style: none;
+  cursor: pointer;
+}
+.test-case summary::-webkit-details-marker { display: none; }
+.test-case summary:hover { background: var(--paper); }
+.test-case .test-expand { flex: none; color: var(--accent); font-size: 1rem; }
+.test-case[open] .test-expand { transform: rotate(180deg); }
+.test-case-title { flex: 1; min-width: 0; font-size: .875rem; font-weight: 550; overflow-wrap: anywhere; }
+.test-case-detail { margin: 0 0 .65rem 1.4rem; font-size: .875rem; }
+.test-case-detail p { margin: .3rem 0; color: var(--muted); }
 .status-label {
   display: inline-flex;
   align-items: baseline;
@@ -375,7 +403,6 @@ ls-operations { display: block; margin-bottom: 1.25rem; }
   .brand-context { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .landing, .hub-shell { width: calc(100% - 1.75rem); }
   input, select { font-size: 1rem; }
-  .test-case-heading { flex-wrap: wrap; }
   .dashboard-toolbar:has(.icon-button) { flex-direction: column; align-items: start; }
   .page-heading .tooltip-end::after, .dashboard-toolbar .tooltip-end::after { inset-inline: 0 auto; }
 }

@@ -65,16 +65,53 @@ test('PW-02 workspace sidebar and search find pages and catalogue entries', asyn
   await expect(page.getByRole('heading', { name: 'Demo Notes' })).toBeVisible();
 });
 
-test('PW-03 testing dashboard filters evidence by status', async ({ page }, testInfo) => {
+test('PW-03 testing dashboard groups cases and filters by execution status', async ({ page }, testInfo) => {
   await page.goto('/?view=testing');
-  await expect(page.getByRole('heading', { name: 'Test cases' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Test cases by area' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Playwright evidence' })).toBeVisible();
-  await page.getByRole('combobox', { name: 'Execution status' }).selectOption('Passed');
-  const statuses = page.locator('.test-list [data-status]');
-  await expect(statuses.first()).toHaveText('Passed');
-  expect((await statuses.allTextContents()).every(text => text.trim() === 'Passed')).toBeTruthy();
-  await expect(page.getByRole('link', { name: /Evidence for/ }).first()).toBeVisible();
+
+  const groups = page.locator('.test-group');
+  const totals = page.locator('.test-summary');
+  const total = (await totals.locator('dd').allTextContents()).reduce((sum, count) => sum + Number(count), 0);
+  const cases = groups.locator('summary');
+  const headings = groups.getByRole('heading', { level: 3 });
+  const areas = [
+    'Build & delivery', 'Catalogue & Hub', 'Identity & access', 'Application releases',
+    'Operations', 'Provisioning & Studio', 'Business apps',
+  ];
+  await expect(headings).toHaveCount(areas.length);
+  for (const [index, area] of areas.entries()) {
+    await expect(headings.nth(index)).toHaveAccessibleName(area);
+  }
+  await expect(cases).toHaveCount(total);
+  const buildGroup = page.getByRole('region', { name: 'Build & delivery' });
+  const catalogueGroup = page.getByRole('region', { name: 'Catalogue & Hub' });
+  const buildBox = await buildGroup.boundingBox();
+  const catalogueBox = await catalogueGroup.boundingBox();
+  expect(buildBox.y).toEqual(catalogueBox.y);
+  expect(buildBox.x + buildBox.width).toBeLessThan(catalogueBox.x);
   await saveEvidence(page, testInfo, 'hub-testing');
+
+  const buildCase = buildGroup.locator('summary').filter({ hasText: 'Install locked dependencies' });
+  const evidence = buildGroup.getByRole('link', { name: 'Evidence for Install locked dependencies' });
+  await expect(evidence).toBeHidden();
+  await buildCase.press('Enter');
+  await expect(evidence).toBeVisible();
+  await expect(buildGroup.getByText('BUILD-01 · GitHub Actions')).toBeVisible();
+  await saveEvidence(page, testInfo, 'hub-testing-case');
+
+  const filter = page.getByRole('combobox', { name: 'Execution status' });
+  for (const status of ['Passed', 'Failed', 'Pending', 'Blocked']) {
+    const count = Number(await totals.locator(`[data-status="${status}"] dd`).textContent());
+    await filter.selectOption(status);
+    await expect(cases).toHaveCount(count);
+    await expect(cases.locator('[data-status]')).toHaveText(Array(count).fill(status));
+    const empty = page.getByText('No test cases match this status.');
+    if (count === 0) await expect(empty).toBeVisible();
+    else await expect(empty).toBeHidden();
+  }
+  await filter.selectOption('');
+  await expect(cases).toHaveCount(total);
 });
 
 test('PW-04 operations reports health and the running revision', async ({ page }, testInfo) => {

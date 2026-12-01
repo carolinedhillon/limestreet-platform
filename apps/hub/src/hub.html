@@ -234,8 +234,8 @@
       </dl>
       <div>
         <div class="section-heading">
-          <h2 id="test-cases-heading"><span class="material-icons-outlined heading-icon" aria-hidden="true">checklist</span><span>Test cases</span></h2>
-          <span class="count" aria-live="polite">{{ visibleTests().length }} of {{ testSnapshot.cases.length }} cases</span>
+          <h2 id="test-cases-heading"><span class="material-icons-outlined heading-icon" aria-hidden="true">checklist</span><span>Test cases by area</span></h2>
+          <span class="count" aria-live="polite">{{ visibleTestCount() }} of {{ testSnapshot.cases.length }} cases</span>
         </div>
         <div class="catalogue-tools test-tools">
           <div>
@@ -248,25 +248,43 @@
             </select>
           </div>
         </div>
-        <ul class="app-list test-list">
-          @for (testCase of visibleTests(); track testCase.id) {
-            <li>
-              <div class="test-case">
-                <div class="test-case-heading">
-                  <div>
-                    <code>{{ testCase.id }} · {{ testCase.environment }}</code>
-                    <h3><span class="material-icons-outlined heading-icon" aria-hidden="true">assignment</span><span>{{ testCase.title }}</span></h3>
-                  </div>
-                  <span class="status-label" [attr.data-status]="testCase.status">{{ testCase.status }}</span>
-                </div>
-                <p>{{ testCase.result }}</p>
-                <a [href]="testCase.evidence" [attr.aria-label]="'Evidence for ' + testCase.title">View evidence</a>
+        <div class="test-groups">
+          @for (group of visibleTestGroups(); track group.id) {
+            <section class="test-group" [attr.aria-labelledby]="'test-group-' + group.id">
+              <div class="test-group-title">
+                <h3 [id]="'test-group-' + group.id">
+                  <span class="material-icons-outlined heading-icon" aria-hidden="true">{{ group.icon }}</span><span>{{ group.label }}</span>
+                </h3>
+                <span class="count">{{ group.visibleCases.length }} of {{ group.cases.length }} shown</span>
               </div>
-            </li>
+              <ul class="test-group-summary" aria-label="Area status totals">
+                @for (item of group.summary; track item.status) {
+                  <li class="status-label" [attr.data-status]="item.status">{{ item.count }} {{ item.status.toLowerCase() }}</li>
+                }
+              </ul>
+              <ul class="test-list" aria-label="Cases">
+                @for (testCase of group.visibleCases; track testCase.id) {
+                  <li>
+                    <details class="test-case">
+                      <summary>
+                        <span class="material-icons-outlined test-expand" aria-hidden="true">expand_more</span>
+                        <span class="test-case-title">{{ testCase.title }}</span>
+                        <span class="status-label" [attr.data-status]="testCase.status">{{ testCase.status }}</span>
+                      </summary>
+                      <div class="test-case-detail">
+                        <code>{{ testCase.id }} · {{ testCase.environment }}</code>
+                        <p>{{ testCase.result }}</p>
+                        <a [href]="testCase.evidence" [attr.aria-label]="'Evidence for ' + testCase.title">View evidence</a>
+                      </div>
+                    </details>
+                  </li>
+                }
+              </ul>
+            </section>
           } @empty {
-            <li class="empty">No test cases match this status.</li>
+            <p class="empty">No test cases match this status.</p>
           }
-        </ul>
+        </div>
       </div>
     </section>
   } @else if (view === 'progress') {

@@ -284,3 +284,30 @@ export const testSnapshot = {
     },
   ] satisfies readonly TestCase[],
 };
+
+const testAreas = [
+  { id: 'delivery', label: 'Build & delivery', icon: 'build', prefixes: ['BUILD', 'CD'] },
+  { id: 'catalogue', label: 'Catalogue & Hub', icon: 'apps', prefixes: ['REG', 'HUB'] },
+  { id: 'identity', label: 'Identity & access', icon: 'lock', prefixes: ['AUTH'] },
+  { id: 'releases', label: 'Application releases', icon: 'publish', prefixes: ['REL'] },
+  { id: 'operations', label: 'Operations', icon: 'monitor_heart', prefixes: ['OPS'] },
+  { id: 'provisioning', label: 'Provisioning & Studio', icon: 'construction', prefixes: ['PROV', 'STUDIO'] },
+  { id: 'business', label: 'Business apps', icon: 'business_center', prefixes: ['BUS'] },
+];
+
+export function summarizeTests(cases: readonly TestCase[]) {
+  return testStatuses.map(status => ({
+    status, count: cases.filter(testCase => testCase.status === status).length,
+  }));
+}
+
+const areaByPrefix = new Map(testAreas.flatMap(area => area.prefixes.map(prefix => [prefix, area.id] as const)));
+const areas = [...testAreas, { id: 'other', label: 'Other tests', icon: 'assignment' }];
+
+export const testGroups = areas.map(({ id, label, icon }) => {
+  const cases = testSnapshot.cases.filter(testCase => (areaByPrefix.get(testCase.id.split('-', 1)[0]) ?? 'other') === id);
+  return {
+    id, label, icon, cases,
+    summary: summarizeTests(cases).filter(item => item.count > 0),
+  };
+}).filter(group => group.cases.length > 0);

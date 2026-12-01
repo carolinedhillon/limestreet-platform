@@ -7,7 +7,7 @@ import { Tooltip } from './tooltip';
 import { Architecture } from './architecture';
 import { Operations } from './operations';
 import { milestones, nextSteps, releaseGates } from './roadmap';
-import { testSnapshot, testStatuses, type TestStatus } from './testing-cases';
+import { summarizeTests, testGroups, testSnapshot, type TestStatus } from './testing-cases';
 
 type Profile = 'experience' | 'business' | 'intelligent';
 type AppRecord = { id: string; name: string; profile: Profile; repositoryUrl?: string };
@@ -68,13 +68,15 @@ class Hub implements OnInit {
   readonly releaseGates = releaseGates;
   readonly testSnapshot = testSnapshot;
   readonly testStatusFilter = signal<TestStatus | ''>('');
-  readonly testSummary = testStatuses.map(status => ({
-    status, count: testSnapshot.cases.filter(testCase => testCase.status === status).length,
-  }));
-  readonly visibleTests = computed(() => {
+  readonly testSummary = summarizeTests(testSnapshot.cases);
+  readonly visibleTestGroups = computed(() => {
     const status = this.testStatusFilter();
-    return testSnapshot.cases.filter(testCase => !status || testCase.status === status);
+    return testGroups.map(group => ({
+      ...group,
+      visibleCases: status ? group.cases.filter(testCase => testCase.status === status) : group.cases,
+    })).filter(group => group.visibleCases.length > 0);
   });
+  readonly visibleTestCount = computed(() => this.visibleTestGroups().reduce((total, group) => total + group.visibleCases.length, 0));
   readonly releases = signal<ReleaseStatus | null>(null);
   readonly releasesFailed = signal(false);
   readonly releaseChange = signal<ReleaseChange | null>(null);

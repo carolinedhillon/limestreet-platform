@@ -215,7 +215,7 @@ Six cases passed in desktop Chrome at 1440 × 900. The Hub cases use synthetic A
 |---|---|---|---|
 | PW-01 | Public navigation, demo links, and ICO response | Passed | [Landing](evidence/playwright/2026-12-01/hub-landing.png) |
 | PW-02 | Active workspace link, repository link, page search, and catalogue filter | Passed | [Workspace search](evidence/playwright/2026-12-01/hub-workspace-search.png) |
-| PW-03 | Execution status filter and evidence links | Passed | [Testing dashboard](evidence/playwright/2026-12-01/hub-testing.png) |
+| PW-03 | Desktop case groups, execution status filters, and expandable evidence | Passed | [Grouped dashboard](evidence/playwright/2026-12-01/hub-testing.png), [Expanded case](evidence/playwright/2026-12-01/hub-testing-case.png) |
 | PW-04 | Service health and deployment revision | Passed | [Operations](evidence/playwright/2026-12-01/hub-operations.png) |
 | PW-05 | Platform request path and independent app release path | Passed | [Architecture](evidence/playwright/2026-12-01/hub-architecture.png) |
 | PW-06 | Anonymous denial, Reader controls, Editor save, reload, and sign-out | Passed | [Reader](evidence/playwright/2026-12-01/business-reader.png) · [Editor](evidence/playwright/2026-12-01/business-editor.png) |
