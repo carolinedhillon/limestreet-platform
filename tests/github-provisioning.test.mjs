@@ -20,6 +20,7 @@ async function fixture(t) {
   const state = {
     repository: null, record: null, files: seed, pendingFiles: null, ref: head,
     registrations: 0, creations: 0, updates: 0, loseCreateResponse: false, failRegistration: false,
+    branchConflicts: 0,
     errors: [],
   };
   const server = createServer(async (incoming, response) => {
@@ -73,7 +74,13 @@ async function fixture(t) {
       }
       const route = path.replace('/repos/example/team-notes', '');
       if (!route && method === 'GET') return reply(state.repository ? 200 : 404, state.repository);
-      if (route === '/git/ref/heads/main') return reply(200, { object: { sha: state.ref } });
+      if (route === '/git/ref/heads/main') {
+        if (state.branchConflicts > 0) {
+          state.branchConflicts--;
+          return reply(409, {});
+        }
+        return reply(200, { object: { sha: state.ref } });
+      }
       if (route.startsWith('/contents/')) {
         const content = state.files[route.slice('/contents/'.length)];
         return reply(200, { type: 'file', encoding: 'base64', content: Buffer.from(content).toString('base64') });
@@ -153,4 +160,14 @@ test('GitHub provisioning rejects an unexpected template snapshot before writing
   state.files = { ...state.files, 'src/index.html': '<html>Different template</html>' };
   await assert.rejects(provisionGithubApp(config), /differ from the expected Limestreet template/);
   assert.equal(state.updates + state.registrations, 0);
+});
+
+test('GitHub provisioning waits for the template main branch without creating another repository', async t => {
+  const { state, config } = await fixture(t);
+  state.branchConflicts = 2;
+  const record = await provisionGithubApp(config);
+  assert.equal(state.branchConflicts, 0);
+  assert.equal(state.creations, 1);
+  assert.equal(state.updates, 1);
+  assert.deepEqual(state.record, record);
 });

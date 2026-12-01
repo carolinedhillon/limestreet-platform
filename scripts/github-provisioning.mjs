@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, rm, writeFile, link } from 'node:fs/promises';
 import { join } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
 import { renderAppTemplate } from './app-template.mjs';
 import { HttpFailure, installationClient, jsonClient } from './github-app.mjs';
 
@@ -52,9 +53,22 @@ function checkedSha(value) {
   return value;
 }
 
+async function readMain(github, repo) {
+  let retries = 0;
+  while (true) {
+    try {
+      const ref = await github(repo + '/git/ref/heads/main');
+      return checkedSha(ref.object?.sha);
+    } catch (error) {
+      // A repository can exist before GitHub finishes copying the template's main branch.
+      if (!(error instanceof HttpFailure) || ![404, 409].includes(error.status) || retries === 5) throw error;
+      await delay(250 * 2 ** retries++);
+    }
+  }
+}
+
 async function personalize(github, repo, desiredFiles, seedFiles) {
-  const ref = repo + '/git/ref/heads/main';
-  const head = checkedSha((await github(ref)).object?.sha);
+  const head = await readMain(github, repo);
   const entries = Object.entries(desiredFiles);
   const existing = await Promise.all(entries.map(async ([path]) => {
     const file = await github(repo + '/contents/' + path + '?ref=' + head);

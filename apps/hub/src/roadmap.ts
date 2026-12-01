@@ -58,7 +58,7 @@ export const milestones: readonly Milestone[] = [
     outcome: 'Start an independently deployable app from a repeatable template.',
     steps: [
       'Verified the local template contract, manifest validation and an independent offline build.',
-      'Verified private repository creation and catalogue registration against a local GitHub App fixture.',
+      'Verified private repository creation with the scoped GitHub App and confirmed its local catalogue entry.',
       'Package a portable VS Code workspace, agent instructions and a full-stack template.',
     ],
     acceptance: 'A new app can be provisioned, opened in Studio and built independently of the platform.',
@@ -67,7 +67,7 @@ export const milestones: readonly Milestone[] = [
 
 export const nextSteps = [
   { title: 'Verify the local platform', detail: 'Check the cockpit after restarting the Hub and Control API. Run the build, unit and PostgreSQL integration checks before changing the roadmap status.' },
-  { title: 'Verify provisioning with a test GitHub App', detail: 'Connect the designated test installation and template. Create one private repository and confirm its catalogue link.' },
+  { title: 'Prepare the Studio template', detail: 'Add a portable VS Code workspace and coding-agent instructions to the independently buildable app template.' },
 ];
 
 export const releaseGates = [

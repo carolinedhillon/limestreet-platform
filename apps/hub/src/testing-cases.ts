@@ -246,9 +246,9 @@ export const testSnapshot = {
       id: 'PROV-03',
       title: 'Provision a private repository with a live GitHub App',
       environment: 'Designated GitHub test organization',
-      status: 'Pending',
-      result: 'The live rehearsal awaits the dedicated test installation and template repository.',
-      evidence: notes + '#github-app-provisioning-fixture--1-december-2026',
+      status: 'Passed',
+      result: 'The scoped App generated one private repository. Its cloned app built offline and the repository was registered in the local catalogue.',
+      evidence: notes + '#live-github-app-rehearsal--1-december-2026',
     },
   ] satisfies readonly TestCase[],
 };

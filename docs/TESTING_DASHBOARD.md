@@ -172,3 +172,12 @@ Chrome checked the public menu and expanded content, the workspace sidebar, and 
 | Catalogue link | PostgreSQL integration verified validation and persistence across restart. Chrome showed the repository link on its catalogue record. |
 | Builds and automated tests | Both platform builds, 14 unit and foundation tests, and 2 PostgreSQL integration tests passed locally. |
 | Live GitHub App | Pending. The dedicated test installation and template settings are absent from the local environment. |
+
+### Live GitHub App rehearsal · 1 December 2026
+
+| Check | Result |
+|---|---|
+| Installation scope | Before provisioning, the App could access only `ls-experience-template`. After GitHub created the private rehearsal repository, the installation listed only those two repositories. |
+| Private repository and recovery | GitHub created a private repository from the Experience template. The first run encountered HTTP 409 during initialization. Rerunning the saved operation initialized the same repository and registered it in the local catalogue. Replaying the completed operation left the branch and catalogue record unchanged. [Rehearsal repository](https://github.com/limestreet-platform/ls-provisioning-rehearsal) |
+| Independent build | The cloned repository at `9e60398` passed `npm ci --offline --no-audit` and `npm run build` from its own working directory. |
+| Delayed branch regression | The local fixture reproduces transient HTTP 409 responses on the default branch read and verifies that the command waits and creates one repository. |
