@@ -63,6 +63,6 @@ async function start() {
 }
 
 void start().catch(error => {
-  console.error('Could not start Lime Street:', error.message);
+  console.error('Could not start Limestreet:', error.message);
   process.exitCode = 1;
 });

@@ -1,7 +1,7 @@
 # Target architecture — v0.1
 
 ## Product direction
-Lime Street Hub (Angular), Studio (VS Code and agent skills), Runtime (web/server workers), Connect (connectors), Agent (local device), Control (NestJS control plane). Each firm installs its own stack and owns its applications, source, secrets and data. No central telemetry dependency. GitHub is source control; provider interfaces isolate hosting and identity.
+Limestreet Hub (Angular), Studio (VS Code and agent skills), Runtime (web/server workers), Connect (connectors), Agent (local device), Control (NestJS control plane). Each firm installs its own stack and owns its applications, source, secrets and data. No central telemetry dependency. GitHub is source control; provider interfaces isolate hosting and identity.
 
 ## Application profiles
 - Experience: independently built static SPA or embedded experience.

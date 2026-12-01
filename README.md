@@ -1,4 +1,4 @@
-# Lime Street Platform
+# Limestreet Platform
 
 Enterprise AI-assisted application development and execution. Each firm runs its own installation. Applications build and deploy independently of the platform.
 

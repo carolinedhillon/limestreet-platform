@@ -1,11 +1,12 @@
 ---
 name: limestreet-ux
-description: Apply Lime Street's minimalist design preferences when building or reviewing its Hub, landing page, dashboards, or shared UI styles.
+description: Apply Limestreet's minimalist design preferences when building or reviewing its Hub, landing page, dashboards, or shared UI styles.
 ---
 
-# Lime Street UX
+# Limestreet UX
 
-- Use the primary Lime Street mark from `assets/logo.svg` beside the product name in the Hub header. Keep the gold mark on a transparent background and derive the multi-size `assets/favicon.ico` from the same artwork.
+- Write the product name **Limestreet** as one word in interface copy and documentation.
+- Use the primary Limestreet mark from `assets/logo.svg` beside the product name in the Hub header. Keep the gold mark on a transparent background and derive the multi-size `assets/favicon.ico` from the same artwork.
 - Pair each visible heading with a small, meaningful Material Icons Outlined icon. Use the locally bundled font. Keep heading text and hierarchy intact and hide decorative icons from assistive technology.
 - Use a warm neutral page surface with navy navigation and ink. Avoid white surfaces, visible panel borders, and raised cards.
 - Prefer open, vertically flowing sections and lists. Use spacing, alignment, typography, and concise copy for grouping. Avoid container grids for dashboards.

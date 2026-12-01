@@ -64,7 +64,7 @@ The release built from `9770e8e` is running on Azure Container Apps in UK West, 
 | Role configuration | Entra reader and registrar app roles were created, and the deployment account was assigned registrar. |
 | Interactive Entra checks | The user confirmed Azure staging sign-in worked. Reader and ungranted role checks remain pending. |
 
-Role changes take effect on the next sign-in or session expiry. Hub sign-out ends the Lime Street session. The identity provider can retain its own session.
+Role changes take effect on the next sign-in or session expiry. Hub sign-out ends the Limestreet session. The identity provider can retain its own session.
 
 ### Hub catalogue and static reference release · 30 November 2026
 
