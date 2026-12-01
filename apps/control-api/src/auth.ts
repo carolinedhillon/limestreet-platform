@@ -13,7 +13,7 @@ import { createPool } from './database';
 type Permission =
   'catalogue:read' | 'catalogue:register' | 'release:publish' |
   'connector:manage' | 'execution:submit' | 'execution:worker' | 'execution:audit' |
-  'agent:manage' | 'ai:use' | 'ai:manage' | 'marketplace:manage';
+  'agent:manage' | 'ai:use' | 'ai:manage' | 'marketplace:manage' | 'external:manage';
 type Access = Permission | 'public';
 type ReturnView = 'progress' | 'releases' | 'testing' | 'operations' | 'architecture';
 type PendingLogin = { state: string; nonce: string; verifier: string; expiresAt: number; progress?: boolean; view?: ReturnView };
@@ -35,7 +35,7 @@ export const access = (rule: Access) => SetMetadata(policy, rule);
 const permissions: Permission[] = [
   'catalogue:read', 'catalogue:register', 'release:publish',
   'connector:manage', 'execution:submit', 'execution:worker', 'execution:audit',
-  'agent:manage', 'ai:use', 'ai:manage', 'marketplace:manage',
+  'agent:manage', 'ai:use', 'ai:manage', 'marketplace:manage', 'external:manage',
 ];
 const lifetime = 60 * 60 * 1_000;
 const callbackPath = '/api/v1/auth/callback';
@@ -70,6 +70,7 @@ function rolePermissions(roles: unknown): Permission[] {
     granted.push('ai:use');
     granted.push('ai:manage');
     granted.push('marketplace:manage');
+    granted.push('external:manage');
   }
   if (roles.includes('worker')) granted.push('execution:worker');
   return granted;

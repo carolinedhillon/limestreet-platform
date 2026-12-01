@@ -316,6 +316,17 @@ Chrome checked the public menu and expanded content, the workspace sidebar, and 
 | Verification | 24 unit tests and 6 PostgreSQL integration suites passed under Node.js 22. |
 | Live deployment | GitHub run `46772097688` deployed revision `limestreet-staging--c1134e40a8e90-r46772097688-1`; health passed and anonymous `/api/v1/marketplace/artifacts` returned 401. |
 
+### External guest access foundation · 1 December 2026
+
+| Check | Result |
+|---|---|
+| Scope | Invites accept only `catalogue:read` and `release:read` for one application. Workspace and mutation permissions are not granted. |
+| Expiry | The default invite lifetime is 24 hours; explicit expiry must be future-dated. |
+| Invitation secrecy | Random invite and session tokens are returned once; PostgreSQL stores SHA-256 hashes. |
+| Redemption | A pending unexpired invite activates one guest and one short-lived bearer session. Replay of the invite is denied. |
+| Revocation | Revocation marks the guest revoked, revokes sessions and records audit evidence. |
+| Verification | 25 unit tests and 9 PostgreSQL integration suites passed under Node.js 22. |
+
 ### Desktop Playwright evidence · 1 December 2026
 
 Eight cases passed in desktop Chrome at 1440 × 900. The full testing row was also captured at 1440 × 1440 with the sidebar in icon-only mode. The Hub cases use synthetic API responses. The Business cases run the generated release over both direct and proxy-terminated HTTPS against the local OIDC provider fixture and isolated PostgreSQL schemas.

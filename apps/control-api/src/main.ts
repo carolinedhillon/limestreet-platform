@@ -12,6 +12,7 @@ import { ExecutionBroker, ExecutionController } from './execution';
 import { LocalAgent, LocalAgentController } from './local-agent';
 import { AiGateway, AiGatewayController } from './ai-gateway';
 import { Marketplace, MarketplaceController } from './marketplace';
+import { ExternalAccess, ExternalAccessController } from './external-access';
 
 @Controller('api/v1')
 class RegistryController {
@@ -67,8 +68,8 @@ class AuthController {
 }
 
 @Module({
-  controllers: [RegistryController, AuthController, ReleasesController, OperationsController, ConnectorsController, ExecutionController, LocalAgentController, AiGatewayController, MarketplaceController],
-  providers: [Registry, Identity, Publishing, ConnectorRegistry, ExecutionBroker, LocalAgent, AiGateway, Marketplace, { provide: APP_GUARD, useClass: AccessGuard }],
+  controllers: [RegistryController, AuthController, ReleasesController, OperationsController, ConnectorsController, ExecutionController, LocalAgentController, AiGatewayController, MarketplaceController, ExternalAccessController],
+  providers: [Registry, Identity, Publishing, ConnectorRegistry, ExecutionBroker, LocalAgent, AiGateway, Marketplace, ExternalAccess, { provide: APP_GUARD, useClass: AccessGuard }],
 })
 class AppModule {
   static register(store?: ReleaseStore): DynamicModule {
