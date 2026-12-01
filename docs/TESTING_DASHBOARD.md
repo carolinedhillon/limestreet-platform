@@ -105,7 +105,7 @@ The local Hub uses navy navigation, white panels and slate text. Chrome checks p
 |---|---|
 | CI build and package | GitHub Actions passed both builds, 11 tests and the high-severity audit gate. The staging ZIP was downloaded and passed an archive integrity check. [Pipeline run](https://github.com/limestreet-platform/platform/actions/runs/46531312562) |
 | Deployment script | A local command fixture verified superseded-commit skipping, digest-based image selection, template preservation and readiness checks. Azure returned a registry token through the documented exchange using the existing operator session. |
-| Live pipeline deployment | The dedicated GitHub OIDC identity is scoped to the staging registry and `limestreet-staging` Container App. Build and tests passed and the high-severity audit gate cleared. The first deployment rerun failed Azure authentication because the federated credential subject used the repository name form instead of GitHub Actions' exact repository-ID assertion. The credential now matches `repo:limestreet-platform@363261512/platform@1478442540:ref:refs/heads/sprint-1/foundation` and awaits the next branch push. |
+| Live pipeline deployment | The dedicated GitHub OIDC identity is scoped to the staging registry and `limestreet-staging` Container App. Build and tests, the high-severity audit gate and Azure deployment passed in run `46765969272`. Revision `limestreet-staging--c0a13c3eb6561-r46765969272-1` is active and healthy, `/api/v1/health` returned `{"status":"ok","mode":"oidc"}`, and anonymous `/api/v1/releases` returned 401. The federated subject is pinned to GitHub Actions' exact repository-ID assertion for the foundation branch. |
 
 For subsequent Sprint 1 changes, record the verified commit, dated test evidence, and any checks still pending.
 
@@ -152,7 +152,7 @@ For subsequent Sprint 1 changes, record the verified commit, dated test evidence
 | Managed identity | Staging Container App `limestreet-staging` uses user-assigned identity client ID `6ccafa7a-f94b-443a-9cb9-b4916ad9f279` and has `Storage Blob Data Contributor` on storage account `stlsreference70cfukw`. |
 | Runtime configuration | Revision `limestreet-staging--0000006` has `REFERENCE_STORAGE_ACCOUNT=stlsreference70cfukw`, `REFERENCE_SITE_ORIGIN=https://stlsreference70cfukw.z35.web.core.windows.net/`, and `REFERENCE_IDENTITY_CLIENT_ID=6ccafa7a-f94b-443a-9cb9-b4916ad9f279`. The revision is active and healthy. |
 | Storage and preview | Blob versioning is enabled. The live and versioned preview digests match their hosted content SHA-256. The live pointer was restored to preview `e7f2ee79cb68c56e91e32e169c2e3beea248a3c6`; the previous preview is `e480d17f33a290f443b6973b99ffb991240b6db6`. |
-| Status and controls | Live CLI status, a rollback, and a restored promotion passed using `deploy-reference-release.mjs`; the stable URL followed each pointer. The signed Hub API and UI controls remain an interactive verification blocker because the browser session has no Publisher sign-in. The anonymous `GET /api/v1/releases` correctly returned HTTP 401. |
+| Status and controls | Live CLI status, promotion and rollback passed using `deploy-reference-release.mjs`; the stable URL followed each pointer. Signed Publisher sign-in succeeded in the live Hub. The UI promoted preview `e480d17f`, recorded it in deployment history, rolled back to `e7f2ee79`, and restored the live pointer. The anonymous `GET /api/v1/releases` correctly returned HTTP 401. |
 
 ### Minimal Hub design · 1 December 2026
 
