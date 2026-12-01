@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Option 19: honeycomb cluster">
   <!-- Option 19: Honeycomb hex cluster -->
-  <rect width="512" height="512" rx="120" fill="#1c1917"/>
+  <rect width="512" height="512" rx="120" fill="#000000"/>
   <g>
     <polygon points="256,96 332,140 332,228 256,272 180,228 180,140" fill="#facc15"/>
     <polygon points="162,260 238,304 238,392 162,436 86,392 86,304" fill="#eab308"/>
