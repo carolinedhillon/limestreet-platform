@@ -285,7 +285,7 @@ export const testSnapshot = {
       title: 'Verify Business app access on its own HTTPS origin',
       environment: 'Staging',
       status: 'Pending',
-      result: 'The Business image, private database and Entra registration are prepared in Azure. Deploy with a Business-only database login and runtime secrets before checking staging roles.',
+      result: 'The Business image, private database and Entra registration are prepared in Azure. The Business-only database login passed verification. Configure the runtime secrets and deploy before checking staging roles.',
       evidence: notes + '#business-azure-staging-preflight--1-december-2026',
     },
     {

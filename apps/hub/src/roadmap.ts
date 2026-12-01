@@ -66,7 +66,7 @@ export const milestones: readonly Milestone[] = [
 ];
 
 export const nextSteps = [
-  { title: 'Verify Business roles in staging', detail: 'Use the staged image, Business database and Entra registration. Configure the Business-only database login and runtime secrets, then deploy and check anonymous, ungranted, Reader and Editor access.' },
+  { title: 'Verify Business roles in staging', detail: 'Use the staged image, Business database and Entra registration. Configure runtime secrets for the verified Business-only database login and OIDC client, then deploy and check anonymous, ungranted, Reader and Editor access.' },
 ];
 
 export const releaseGates = [
