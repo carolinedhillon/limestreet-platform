@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Limestreet logo option 1">
+  <!-- Option 1: Lime slice as a roundabout, roads crossing through -->
+  <circle cx="256" cy="256" r="240" fill="#1a2e05"/>
+  <g stroke="#d9f99d" stroke-width="56" stroke-linecap="round">
+    <line x1="256" y1="40" x2="256" y2="472"/>
+    <line x1="40" y1="256" x2="472" y2="256"/>
+  </g>
+  <circle cx="256" cy="256" r="130" fill="#a3e635"/>
+  <circle cx="256" cy="256" r="104" fill="#ecfccb"/>
+  <g stroke="#65a30d" stroke-width="14" stroke-linecap="round">
+    <line x1="256" y1="256" x2="256" y2="168"/>
+    <line x1="256" y1="256" x2="332" y2="212"/>
+    <line x1="256" y1="256" x2="332" y2="300"/>
+    <line x1="256" y1="256" x2="256" y2="344"/>
+    <line x1="256" y1="256" x2="180" y2="300"/>
+    <line x1="256" y1="256" x2="180" y2="212"/>
+  </g>
+  <circle cx="256" cy="256" r="24" fill="#a3e635"/>
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Limestreet logo option 2">
+  <!-- Option 2: Minimal monogram — abstract "LS" street ribbon -->
+  <rect width="512" height="512" rx="112" fill="#ecfccb"/>
+  <path d="M150 96 V 320 Q 150 380 210 380 H 300"
+        fill="none" stroke="#65a30d" stroke-width="64" stroke-linecap="round"/>
+  <path d="M362 160 Q 362 132 320 132 Q 278 132 278 168 Q 278 204 322 212 Q 366 220 366 258 Q 366 290 320 290 Q 280 290 278 262"
+        fill="none" stroke="#a3e635" stroke-width="48" stroke-linecap="round" transform="translate(30,120)"/>
+</svg>

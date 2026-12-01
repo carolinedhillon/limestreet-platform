@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Lime and slice — badge style">
+  <!-- Option 8: Dark circular badge -->
+  <circle cx="256" cy="256" r="240" fill="#1a2e05"/>
+  <!-- Full lime -->
+  <ellipse cx="192" cy="282" rx="110" ry="96" fill="#65a30d"/>
+  <ellipse cx="158" cy="250" rx="36" ry="24" fill="#84cc16" opacity="0.7"/>
+  <path d="M214 172 Q 252 118 318 132 Q 292 186 226 182 Z" fill="#4d7c0f"/>
+  <!-- Slice overlapping in front -->
+  <circle cx="348" cy="322" r="98" fill="#a3e635"/>
+  <circle cx="348" cy="322" r="80" fill="#ecfccb"/>
+  <g stroke="#a3e635" stroke-width="10" stroke-linecap="round">
+    <line x1="348" y1="322" x2="348" y2="252"/>
+    <line x1="348" y1="322" x2="409" y2="287"/>
+    <line x1="348" y1="322" x2="409" y2="357"/>
+    <line x1="348" y1="322" x2="348" y2="392"/>
+    <line x1="348" y1="322" x2="287" y2="357"/>
+    <line x1="348" y1="322" x2="287" y2="287"/>
+  </g>
+</svg>

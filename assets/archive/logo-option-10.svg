@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Lime and slice — half-cut style">
+  <!-- Option 10: Lime with half-slice leaning against it -->
+  <!-- Full lime -->
+  <ellipse cx="216" cy="300" rx="140" ry="122" fill="#65a30d"/>
+  <ellipse cx="172" cy="256" rx="48" ry="32" fill="#84cc16" opacity="0.6"/>
+  <circle cx="352" cy="294" r="10" fill="#4d7c0f"/>
+  <!-- Stem + leaf -->
+  <rect x="208" y="156" width="14" height="36" rx="7" fill="#365314"/>
+  <path d="M222 168 Q 276 112 344 134 Q 314 196 240 186 Z" fill="#4d7c0f"/>
+  <!-- Half slice leaning on the right -->
+  <g transform="translate(392 350) rotate(14)">
+    <path d="M-96 0 A 96 96 0 0 1 96 0 Z" fill="#a3e635"/>
+    <path d="M-78 0 A 78 78 0 0 1 78 0 Z" fill="#ecfccb"/>
+    <g fill="#bef264" stroke="#a3e635" stroke-width="5">
+      <path d="M0 0 L -66 -36 A 74 74 0 0 1 -24 -70 Z"/>
+      <path d="M0 0 L -24 -70 A 74 74 0 0 1 24 -70 Z"/>
+      <path d="M0 0 L 24 -70 A 74 74 0 0 1 66 -36 Z"/>
+    </g>
+  </g>
+</svg>

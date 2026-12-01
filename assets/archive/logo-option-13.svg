@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Option 13: hex L monogram">
+  <!-- Option 13: Hexagon with bold L cut -->
+  <polygon points="256,28 452,142 452,370 256,484 60,370 60,142" fill="#eab308"/>
+  <polygon points="256,62 422,160 422,352 256,450 90,352 90,160" fill="#facc15"/>
+  <path d="M196 140 V 340 H 340 V 280 H 260 V 140 Z" fill="#1c1917"/>
+</svg>

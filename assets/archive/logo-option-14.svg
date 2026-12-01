@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Option 14: map pin">
+  <!-- Option 14: Yellow map pin with road stripe -->
+  <path d="M256 32 C 150 32 72 112 72 212 C 72 332 256 488 256 488 C 256 488 440 332 440 212 C 440 112 362 32 256 32 Z"
+        fill="#facc15"/>
+  <circle cx="256" cy="208" r="110" fill="#1c1917"/>
+  <path d="M206 300 Q 256 208 306 116" fill="none" stroke="#fde047" stroke-width="34" stroke-linecap="round"/>
+  <path d="M206 300 Q 256 208 306 116" fill="none" stroke="#1c1917" stroke-width="8" stroke-linecap="round" stroke-dasharray="4 30"/>
+</svg>
