@@ -3,6 +3,7 @@
 :root {
   font-family: system-ui, sans-serif;
   color-scheme: light;
+  --topbar-height: 4rem;
   --workspace-gutter: clamp(.875rem, 2vw, 2rem);
   --paper: #eee8de;
   --control: #dcd3c5;
@@ -46,7 +47,7 @@ a:hover { color: var(--accent-hover); }
   display: flex;
   align-items: center;
   gap: 1rem clamp(1rem, 3.1vw, 2.75rem);
-  min-height: 4rem;
+  min-height: var(--topbar-height);
   padding: .55rem max(1.25rem, calc((100% - 64rem) / 2));
   background: var(--nav);
   color: var(--nav-text);
@@ -151,11 +152,12 @@ a:hover { color: var(--accent-hover); }
   font-size: 1.1rem;
 }
 .hub-shell {
+  --workspace-top-gap: 2.75rem;
   display: flex;
   align-items: flex-start;
   gap: clamp(1.25rem, 4vw, 3rem);
   width: calc(100% - 2 * var(--workspace-gutter));
-  margin: 2.75rem auto 5rem;
+  margin: var(--workspace-top-gap) auto 5rem;
 }
 .workspace-main { flex: 1 1 auto; min-width: 0; width: 100%; margin: 0; }
 .workspace-sidebar { flex: 0 0 11rem; }
@@ -313,7 +315,7 @@ form .button, .form-status:not(:empty) { margin-top: .75rem; }
 .landing-list { list-style: none; margin: .875rem 0 0; padding: 0; }
 .landing-list li + li { margin-top: .85rem; }
 
-.hub-shell.testing-shell { margin-top: 1.25rem; }
+.testing-shell { --workspace-top-gap: 1.25rem; }
 .testing-heading, .test-tools, .test-filter {
   display: flex;
   flex-wrap: wrap;
@@ -435,11 +437,30 @@ ls-operations { display: block; margin-bottom: 1.25rem; }
 .deployment-list dt { color: var(--muted); }
 .deployment-list dd { margin: 0; overflow-wrap: anywhere; }
 
+@media (width > 47rem) {
+  .hub-shell { margin-bottom: 1rem; }
+  .workspace-main { padding-bottom: 4rem; }
+  .workspace-sidebar {
+    --sidebar-top: calc(var(--topbar-height) + var(--workspace-top-gap));
+    position: sticky;
+    top: var(--sidebar-top);
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - var(--sidebar-top) - 1rem);
+  }
+  .workspace-sidebar .workspace-nav-toggle { flex: none; align-self: flex-start; margin-top: auto; }
+}
+
+@media (width > 47rem) and (height < 34rem) {
+  .workspace-sidebar nav { overflow: auto; }
+}
+
 @media (max-width: 47rem) {
   .topbar { flex-wrap: wrap; gap: .4rem; }
   .landing-nav { flex: 1 0 100%; margin-inline-start: 0; }
   .workspace-search { flex-basis: 100%; max-width: none; order: 1; }
-  .landing, .hub-shell { margin-top: 1.75rem; }
+  .landing { margin-top: 1.75rem; }
+  .hub-shell:not(.testing-shell) { --workspace-top-gap: 1.75rem; }
   .hub-shell { flex-direction: column; gap: 1.15rem; }
   .sidebar-compact .workspace-sidebar nav { display: none; }
   .workspace-sidebar { flex: none; width: 100%; }

@@ -214,7 +214,7 @@ Seven cases passed in desktop Chrome at 1440 × 900. The full testing row was al
 | Case | Verified behavior | Status | Saved screenshot |
 |---|---|---|---|
 | PW-01 | Public navigation and demo links without API requests, plus the ICO response | Passed | [Landing](evidence/playwright/2026-12-01/hub-landing.png) |
-| PW-02 | Bottom toggle in full and compact sidebar, keyboard controls, workspace search, and catalogue filter | Passed | [Expanded](evidence/playwright/2026-12-01/hub-sidebar-expanded.png) · [Icon rail](evidence/playwright/2026-12-01/hub-sidebar-collapsed.png) · [Workspace search](evidence/playwright/2026-12-01/hub-workspace-search.png) |
+| PW-02 | Toggle stays at the bottom of the visible desktop sidebar in both modes, keyboard controls, workspace search, and catalogue filter | Passed | [Expanded](evidence/playwright/2026-12-01/hub-sidebar-expanded.png) · [Icon rail](evidence/playwright/2026-12-01/hub-sidebar-collapsed.png) · [Workspace search](evidence/playwright/2026-12-01/hub-workspace-search.png) |
 | PW-03 | Compact toolbar and five case columns, status icons and filters, and case evidence in a dialog | Passed | [Dashboard](evidence/playwright/2026-12-01/hub-testing.png) · [Full row](evidence/playwright/2026-12-01/hub-testing-full-row.png) · [Case dialog](evidence/playwright/2026-12-01/hub-testing-case.png) |
 | PW-04 | Service health and deployment revision | Passed | [Operations](evidence/playwright/2026-12-01/hub-operations.png) |
 | PW-05 | Platform request path and independent app release path | Passed | [Architecture](evidence/playwright/2026-12-01/hub-architecture.png) |

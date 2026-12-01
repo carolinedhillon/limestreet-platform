@@ -65,9 +65,9 @@ test('PW-02 workspace sidebar and search find pages and catalogue entries', asyn
   const sidebar = page.getByRole('complementary');
   const collapse = sidebar.getByRole('button', { name: 'Collapse workspace navigation' });
   const expand = sidebar.getByRole('button', { name: 'Expand workspace navigation' });
-  const lastLink = nav.getByRole('link', { name: 'Architecture' });
-  const lastLinkBox = await lastLink.boundingBox();
-  expect((await collapse.boundingBox()).y).toBeGreaterThanOrEqual(lastLinkBox.y + lastLinkBox.height);
+  const collapseBox = await collapse.boundingBox();
+  const viewportBottom = page.viewportSize().height;
+  expect(collapseBox.y + collapseBox.height).toBeCloseTo(viewportBottom - 16, 0);
   await expect(collapse).toHaveAttribute('aria-expanded', 'true');
   await expect(collapse.locator('.material-icons-outlined')).toHaveText('first_page');
   await saveEvidence(page, testInfo, 'hub-sidebar-expanded');
@@ -80,8 +80,8 @@ test('PW-02 workspace sidebar and search find pages and catalogue entries', asyn
   await expect(catalogueLink.getByText('Catalogue')).toBeHidden();
   await expect(expand).toHaveAttribute('aria-expanded', 'false');
   await expect(expand.locator('.material-icons-outlined')).toHaveText('last_page');
-  const railLastLinkBox = await lastLink.boundingBox();
-  expect((await expand.boundingBox()).y).toBeGreaterThanOrEqual(railLastLinkBox.y + railLastLinkBox.height);
+  const expandBox = await expand.boundingBox();
+  expect(expandBox.y + expandBox.height).toBeCloseTo(viewportBottom - 16, 0);
   expect((await main.boundingBox()).width).toBeGreaterThan(expandedWidth);
   await page.mouse.move(0, 0);
   await saveEvidence(page, testInfo, 'hub-sidebar-collapsed');
@@ -206,7 +206,14 @@ test('PW-03 testing dashboard groups cases and filters by execution status', asy
   }
   await filter.selectOption('');
   await expect(cases).toHaveCount(total);
-  await page.getByRole('button', { name: 'Collapse workspace navigation' }).click();
+  await page.setViewportSize({ width: 1440, height: 700 });
+  await page.evaluate(() => window.scrollTo(0, 160));
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  const sidebarToggle = page.getByRole('button', { name: 'Collapse workspace navigation' });
+  const toggleBox = await sidebarToggle.boundingBox();
+  expect(toggleBox.y + toggleBox.height).toBeCloseTo(684, 0);
+  await sidebarToggle.click();
+
   await page.setViewportSize({ width: 1440, height: 1440 });
   await page.mouse.move(0, 0);
   await page.evaluate(() => window.scrollTo(0, 0));
