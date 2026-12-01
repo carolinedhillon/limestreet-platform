@@ -289,6 +289,7 @@ Chrome checked the public menu and expanded content, the workspace sidebar, and 
 | Completion | A credentialed active device can complete only delivered jobs; completion is recorded in device and job audit events. |
 | Revocation | Revocation marks the device revoked and cancels pending, queued and delivered jobs. |
 | Verification | The Node.js 22 build, 21 unit tests and the local-agent PostgreSQL lifecycle test passed. |
+| Live deployment | GitHub run `46769572705` deployed revision `limestreet-staging--c785a454b59fe-r46769572705-1`; health passed and `/api/v1/agents/signing-key` returned the persistent Ed25519 public key. |
 
 ### Desktop Playwright evidence · 1 December 2026
 
