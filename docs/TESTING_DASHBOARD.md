@@ -138,3 +138,7 @@ For subsequent Sprint 1 changes, record the verified commit, dated test evidence
 ### Minimal Hub design · 1 December 2026
 
 Chrome verified the landing page, catalogue, Plan & progress, Testing, Operations and Releases at 1,440 px and 320 px. Checks covered accessible heading names, decorative icons, visible keyboard focus, the status filter, milestone expansion and layout without horizontal overflow.
+
+### Material Icons, tooltips and status colors · 1 December 2026
+
+Chrome verified all six Hub views at 1,440 px and 320 px. The icons loaded from the Hub origin. Icon-only controls had accessible names and tooltips that appeared on hover or focus and dismissed with Escape. Testing, Operations, and registration feedback displayed color alongside text. Each status color exceeded 4.5:1 contrast on the Hub background. Both builds and all 11 automated tests passed locally.

@@ -7,28 +7,28 @@
         Last checked {{ (details()?.checkedAt ?? result.checkedAt) | date:'medium' }}
       }
     </p>
-    <button type="button" class="button" [disabled]="pingLoading() || detailsLoading()" (click)="refresh()">Refresh checks</button>
+    <button type="button" class="button icon-button tooltip-end" [disabled]="pingLoading() || detailsLoading()" (click)="refresh()" hubTooltip="Refresh checks"><span class="material-icons-outlined" aria-hidden="true">refresh</span></button>
   </div>
   <section aria-labelledby="service-health">
-    <div class="section-heading"><h2 id="service-health"><span class="heading-icon" aria-hidden="true">⌁</span><span>Service health</span></h2></div>
+    <div class="section-heading"><h2 id="service-health"><span class="material-icons-outlined heading-icon" aria-hidden="true">monitor_heart</span><span>Service health</span></h2></div>
     <ul class="health-list">
-      <li><span>Angular Hub</span><span class="dashboard-status" data-state="healthy">Loaded</span></li>
+      <li><span>Angular Hub</span><span class="status-label" data-state="healthy">Loaded</span></li>
       <li>
         <span>Control API</span>
-        <span class="dashboard-status" [attr.data-state]="ping()?.status">
+        <span class="status-label" [attr.data-state]="ping()?.status ?? 'in-progress'">
           {{ ping()?.status === 'healthy' ? 'Responding' : ping()?.status === 'unavailable' ? 'Unavailable' : 'Checking' }}
         </span>
       </li>
       @if (canRead()) {
         <li>
           <span>PostgreSQL registry</span>
-          <span class="dashboard-status" [attr.data-state]="details()?.registry">
+          <span class="status-label" [attr.data-state]="details()?.registry ?? (detailsLoading() ? 'in-progress' : 'unknown')">
             {{ details()?.registry === 'healthy' ? 'Healthy' : details()?.registry === 'unavailable' ? 'Unavailable' : detailsLoading() ? 'Checking' : 'Unknown' }}
           </span>
         </li>
         <li>
           <span>Release storage</span>
-          <span class="dashboard-status" [attr.data-state]="details()?.releaseStorage?.status">
+          <span class="status-label" [attr.data-state]="details()?.releaseStorage?.status ?? (detailsLoading() ? 'in-progress' : 'unknown')">
             @switch (details()?.releaseStorage?.status) {
               @case ('healthy') { Reachable }
               @case ('unavailable') { Unavailable }
@@ -48,7 +48,7 @@
     @if (details(); as result) {
       <div class="open-sections">
         <section aria-labelledby="platform-deployment">
-          <div class="section-heading"><h2 id="platform-deployment"><span class="heading-icon" aria-hidden="true">↗</span><span>Platform deployment</span></h2></div>
+          <div class="section-heading"><h2 id="platform-deployment"><span class="material-icons-outlined heading-icon" aria-hidden="true">cloud_upload</span><span>Platform deployment</span></h2></div>
           <dl class="deployment-list">
             <div><dt>Running as</dt><dd>{{ result.deployment.kind === 'checkout' ? 'Local checkout' : result.deployment.kind === 'artifact' ? 'Packaged release' : 'Unrecorded build' }}</dd></div>
             <div><dt>Source commit</dt><dd>
@@ -64,7 +64,7 @@
           </dl>
         </section>
         <section aria-labelledby="app-deployment">
-          <div class="section-heading"><h2 id="app-deployment"><span class="heading-icon" aria-hidden="true">◎</span><span>Discussion Studio deployment</span></h2></div>
+          <div class="section-heading"><h2 id="app-deployment"><span class="material-icons-outlined heading-icon" aria-hidden="true">inventory_2</span><span>Discussion Studio deployment</span></h2></div>
           @if (result.releaseStorage.live; as live) {
             <dl class="deployment-list">
               <div><dt>Live commit</dt><dd><code [title]="live.commit">{{ live.commit.slice(0, 12) }}</code></dd></div>

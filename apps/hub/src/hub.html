@@ -10,35 +10,35 @@
   @if (session()?.mode === 'local') {
     <span class="environment">Local development</span>
   } @else if (session()?.signedIn) {
-    <button type="button" class="button" [disabled]="signingOut()" (click)="signOut()">Sign out</button>
+    <button type="button" class="button icon-button tooltip-end" [disabled]="signingOut()" (click)="signOut()" hubTooltip="Sign out"><span class="material-icons-outlined" aria-hidden="true">logout</span></button>
   }
 </header>
 @if (view === 'home') {
   <main class="landing">
     <section class="landing-intro" aria-labelledby="landing-title">
       <div>
-        <h1 id="landing-title"><span class="heading-icon" aria-hidden="true">↗</span><span>Enterprise apps,<br>from preview to live.</span></h1>
+        <h1 id="landing-title"><span class="material-icons-outlined heading-icon" aria-hidden="true">rocket_launch</span><span>Enterprise apps,<br>from preview to live.</span></h1>
         <p>Organise your application catalogue, review builds and decide what goes live from one workspace.</p>
         <div class="landing-actions">
-          <a class="button primary" href="/?view=catalogue">Open workspace</a>
-          <a class="button" href="/?view=progress">See plan &amp; progress</a>
+          <a class="button icon-button primary" href="/?view=catalogue" hubTooltip="Open workspace"><span class="material-icons-outlined" aria-hidden="true">apps</span></a>
+          <a class="button icon-button" href="/?view=progress" hubTooltip="See plan &amp; progress"><span class="material-icons-outlined" aria-hidden="true">assignment</span></a>
         </div>
       </div>
       <aside class="landing-example" aria-labelledby="example-title">
-        <h2 id="example-title"><span class="heading-icon" aria-hidden="true">◉</span><span>See a live release</span></h2>
+        <h2 id="example-title"><span class="material-icons-outlined heading-icon" aria-hidden="true">open_in_new</span><span>See a live release</span></h2>
         <p>Discussion Studio is a standalone example. Its live page and versioned preview run on a separate origin from the Hub.</p>
         <div class="landing-example-links">
-          <a href="https://stlsreference70cfukw.z35.web.core.windows.net/">Open Discussion Studio</a>
-          <a href="https://stlsreference70cfukw.z35.web.core.windows.net/preview/e7f2ee79cb68c56e91e32e169c2e3beea248a3c6/index.html">View the versioned preview</a>
+          <a href="https://ls.tarundhillon.com/">Open Discussion Studio</a>
+          <a href="https://ls.tarundhillon.com/preview/e7f2ee79cb68c56e91e32e169c2e3beea248a3c6/index.html">View the versioned preview</a>
         </div>
       </aside>
     </section>
     <section class="landing-workflow" aria-labelledby="workflow-title">
-      <h2 id="workflow-title"><span class="heading-icon" aria-hidden="true">↳</span><span>How releases move through Lime Street</span></h2>
+      <h2 id="workflow-title"><span class="material-icons-outlined heading-icon" aria-hidden="true">route</span><span>How releases move through Lime Street</span></h2>
       <ol>
-        <li><h3><span class="heading-icon" aria-hidden="true">+</span><span>Register</span></h3><p>Add the application to the catalogue with its name, ID and profile.</p></li>
-        <li><h3><span class="heading-icon" aria-hidden="true">◎</span><span>Preview</span></h3><p>Review a build at a versioned URL before it reaches the live address.</p></li>
-        <li><h3><span class="heading-icon" aria-hidden="true">↗</span><span>Release</span></h3><p>Promote the verified build or restore the previous release if needed.</p></li>
+        <li><h3><span class="material-icons-outlined heading-icon" aria-hidden="true">add</span><span>Register</span></h3><p>Add the application to the catalogue with its name, ID and profile.</p></li>
+        <li><h3><span class="material-icons-outlined heading-icon" aria-hidden="true">visibility</span><span>Preview</span></h3><p>Review a build at a versioned URL before it reaches the live address.</p></li>
+        <li><h3><span class="material-icons-outlined heading-icon" aria-hidden="true">publish</span><span>Release</span></h3><p>Promote the verified build or restore the previous release if needed.</p></li>
       </ol>
     </section>
   </main>
@@ -47,24 +47,24 @@
   <div class="page-heading">
     <div>
       @if (view === 'progress') {
-        <h1><span class="heading-icon" aria-hidden="true">▤</span><span>Plan &amp; progress</span></h1>
+        <h1><span class="material-icons-outlined heading-icon" aria-hidden="true">assignment</span><span>Plan &amp; progress</span></h1>
         <p>Sprint 1 executive summary, delivery milestones and next steps.</p>
       } @else if (view === 'testing') {
-        <h1><span class="heading-icon" aria-hidden="true">✓</span><span>Testing dashboard</span></h1>
+        <h1><span class="material-icons-outlined heading-icon" aria-hidden="true">fact_check</span><span>Testing dashboard</span></h1>
         <p>Sprint 1 test cases and recorded execution results.</p>
       } @else if (view === 'operations') {
-        <h1><span class="heading-icon" aria-hidden="true">⌁</span><span>Platform operations</span></h1>
+        <h1><span class="material-icons-outlined heading-icon" aria-hidden="true">monitor_heart</span><span>Platform operations</span></h1>
         <p>Check service health and see what is running in this environment.</p>
       } @else if (view === 'releases') {
-        <h1><span class="heading-icon" aria-hidden="true">↗</span><span>Releases</span></h1>
+        <h1><span class="material-icons-outlined heading-icon" aria-hidden="true">publish</span><span>Releases</span></h1>
         <p>Preview builds, check the live version and review changes to Discussion Studio.</p>
       } @else {
-        <h1><span class="heading-icon" aria-hidden="true">≡</span><span>Application catalogue</span></h1>
+        <h1><span class="material-icons-outlined heading-icon" aria-hidden="true">apps</span><span>Application catalogue</span></h1>
         <p>Browse and register applications in your development workspace.</p>
       }
     </div>
     @if (view === 'catalogue' && canRegister()) {
-      <a class="button primary" href="#register">Register application</a>
+      <a class="button icon-button tooltip-end primary" href="#register" hubTooltip="Register application"><span class="material-icons-outlined" aria-hidden="true">add</span></a>
     }
   </div>
   @if (signOutFailed()) {
@@ -75,17 +75,17 @@
   }
   @if (sessionFailed()) {
     <p role="alert">The Hub could not check your access.</p>
-    <button type="button" class="button" (click)="loadSession()">Retry</button>
+    <button type="button" class="button icon-button" (click)="loadSession()" hubTooltip="Retry"><span class="material-icons-outlined" aria-hidden="true">refresh</span></button>
   } @else if (!session()) {
     <p role="status">Checking access…</p>
   } @else if (!session()?.signedIn) {
-    <a class="button primary" [href]="signInUrl">Sign in</a>
+    <a class="button icon-button primary" [href]="signInUrl" hubTooltip="Sign in"><span class="material-icons-outlined" aria-hidden="true">login</span></a>
   } @else if (!canRead()) {
     <p role="status">Your account does not have catalogue access.</p>
   } @else if (view === 'releases') {
     @if (releasesFailed()) {
       <p role="alert">Release storage could not be reached.</p>
-      <button type="button" class="button" (click)="loadReleases()">Retry</button>
+      <button type="button" class="button icon-button" (click)="loadReleases()" hubTooltip="Retry"><span class="material-icons-outlined" aria-hidden="true">refresh</span></button>
     } @else if (releases(); as state) {
       @if (!state.enabled) {
         <p>Release storage is unavailable in this environment.</p>
@@ -93,24 +93,25 @@
         <div class="workspace">
           <section aria-labelledby="previews-heading">
             <div class="section-heading">
-              <h2 id="previews-heading"><span class="heading-icon" aria-hidden="true">◎</span><span>Discussion Studio</span></h2>
+              <h2 id="previews-heading"><span class="material-icons-outlined heading-icon" aria-hidden="true">visibility</span><span>Discussion Studio</span></h2>
               <a [href]="state.liveUrl">Open live app</a>
             </div>
             <div class="release-controls">
               @if (state.pointer; as pointer) {
                 <p>Live release <code [title]="pointer.current">{{ pointer.current.slice(0, 8) }}</code></p>
                 @if (canPublish() && pointer.previous; as previous) {
-                  <button type="button" class="button" [disabled]="updatingRelease()" (click)="requestReleaseChange('rollback', previous, $event)">Roll back</button>
+                  <button type="button" class="button icon-button" [disabled]="updatingRelease()" (click)="requestReleaseChange('rollback', previous, $event)" hubTooltip="Roll back"><span class="material-icons-outlined" aria-hidden="true">undo</span></button>
                 }
               }
               @if (releaseChange(); as change) {
                 <div class="release-confirm" role="group" aria-label="Confirm release change">
                   <p>{{ change.action === 'rollback' ? 'Restore' : 'Publish' }} <code>{{ change.commit.slice(0, 8) }}</code> on the live URL?</p>
-                  <button type="button" class="button primary" #confirmRelease [disabled]="updatingRelease()" (click)="confirmReleaseChange()">{{ updatingRelease() ? 'Updating…' : 'Confirm' }}</button>
-                  <button type="button" class="button" [disabled]="updatingRelease()" (click)="cancelReleaseChange()">Cancel</button>
+                  <button type="button" class="button icon-button primary" #confirmRelease [disabled]="updatingRelease()" (click)="confirmReleaseChange()"
+                [hubTooltip]="updatingRelease() ? 'Updating…' : 'Confirm'"><span class="material-icons-outlined" aria-hidden="true">check</span></button>
+                  <button type="button" class="button icon-button" [disabled]="updatingRelease()" (click)="cancelReleaseChange()" hubTooltip="Cancel"><span class="material-icons-outlined" aria-hidden="true">close</span></button>
                 </div>
               }
-              <p class="form-status" role="status">{{ releaseNotice() }}</p>
+              <p class="form-status" role="status" [attr.data-state]="releaseNotice()?.state">{{ releaseNotice()?.message }}</p>
             </div>
             <ul class="app-list" aria-label="Preview builds">
               @for (preview of state.previews; track preview.commit) {
@@ -120,7 +121,7 @@
                     <small>{{ preview.at | date:'medium' }}</small>
                   </div>
                   @if (canPublish() && preview.commit !== state.pointer?.current) {
-                    <button type="button" class="button" [disabled]="updatingRelease()" (click)="requestReleaseChange('promote', preview.commit, $event)">Promote</button>
+                    <button type="button" class="button icon-button tooltip-end" [disabled]="updatingRelease()" (click)="requestReleaseChange('promote', preview.commit, $event)" hubTooltip="Promote"><span class="material-icons-outlined" aria-hidden="true">publish</span></button>
                   }
                 </li>
               } @empty {
@@ -129,12 +130,12 @@
             </ul>
           </section>
           <section aria-labelledby="history-heading">
-            <div class="section-heading"><h2 id="history-heading"><span class="heading-icon" aria-hidden="true">◷</span><span>Deployment history</span></h2></div>
+            <div class="section-heading"><h2 id="history-heading"><span class="material-icons-outlined heading-icon" aria-hidden="true">history</span><span>Deployment history</span></h2></div>
             <ol class="app-list">
               @for (event of state.history; track event.id) {
                 <li>
                   <div>
-                    <h3><span class="heading-icon" aria-hidden="true">◷</span><span>{{ event.action === 'rollback' ? 'Rolled back to' : event.action === 'promote' ? 'Promoted' : 'Live pointer' }} <code [title]="event.current">{{ event.current.slice(0, 8) }}</code></span></h3>
+                    <h3><span class="material-icons-outlined heading-icon" aria-hidden="true">history</span><span>{{ event.action === 'rollback' ? 'Rolled back to' : event.action === 'promote' ? 'Promoted' : 'Live pointer' }} <code [title]="event.current">{{ event.current.slice(0, 8) }}</code></span></h3>
                     <small>{{ event.at | date:'medium' }}</small>
                   </div>
                 </li>
@@ -156,12 +157,12 @@
       </div>
       <dl class="test-summary" aria-label="Execution status totals">
         @for (item of testSummary; track item.status) {
-          <div><dt>{{ item.status }}</dt><dd>{{ item.count }}</dd></div>
+          <div [attr.data-status]="item.status"><dt>{{ item.status }}</dt><dd>{{ item.count }}</dd></div>
         }
       </dl>
       <div>
         <div class="section-heading">
-          <h2 id="test-cases-heading"><span class="heading-icon" aria-hidden="true">✓</span><span>Test cases</span></h2>
+          <h2 id="test-cases-heading"><span class="material-icons-outlined heading-icon" aria-hidden="true">checklist</span><span>Test cases</span></h2>
           <span class="count" aria-live="polite">{{ visibleTests().length }} of {{ testSnapshot.cases.length }} cases</span>
         </div>
         <div class="catalogue-tools test-tools">
@@ -182,9 +183,9 @@
                 <div class="test-case-heading">
                   <div>
                     <code>{{ testCase.id }} · {{ testCase.environment }}</code>
-                    <h3><span class="heading-icon" aria-hidden="true">◇</span><span>{{ testCase.title }}</span></h3>
+                    <h3><span class="material-icons-outlined heading-icon" aria-hidden="true">assignment</span><span>{{ testCase.title }}</span></h3>
                   </div>
-                  <span class="test-status" [attr.data-status]="testCase.status">{{ testCase.status }}</span>
+                  <span class="status-label" [attr.data-status]="testCase.status">{{ testCase.status }}</span>
                 </div>
                 <p>{{ testCase.result }}</p>
                 <a [href]="testCase.evidence" [attr.aria-label]="'Evidence for ' + testCase.title">View evidence</a>
@@ -200,7 +201,7 @@
     <div class="dashboard">
       <div class="open-sections">
         <section aria-labelledby="executive-summary">
-          <div class="section-heading"><h2 id="executive-summary"><span class="heading-icon" aria-hidden="true">▤</span><span>Executive summary</span></h2></div>
+          <div class="section-heading"><h2 id="executive-summary"><span class="material-icons-outlined heading-icon" aria-hidden="true">summarize</span><span>Executive summary</span></h2></div>
           <div class="dashboard-copy">
             <p class="executive-lead">The local foundation is verified. Shared rollout still has open gates.</p>
             <p>The Hub and API build independently, the catalogue persists in PostgreSQL, and Discussion Studio publishes separately. The current focus is running and verifying those workflows locally before expanding deployment.</p>
@@ -212,8 +213,8 @@
         </section>
         <section aria-labelledby="release-gates">
           <div class="section-heading">
-            <h2 id="release-gates"><span class="heading-icon" aria-hidden="true">◇</span><span>Open release gates</span></h2>
-            <span class="dashboard-status" data-state="attention">{{ releaseGates.length }} open</span>
+            <h2 id="release-gates"><span class="material-icons-outlined heading-icon" aria-hidden="true">lock</span><span>Open release gates</span></h2>
+            <span class="status-label" data-state="blocked">{{ releaseGates.length }} open</span>
           </div>
           <ul class="dashboard-steps">
             @for (gate of releaseGates; track gate) { <li>{{ gate }}</li> }
@@ -221,7 +222,7 @@
         </section>
       </div>
       <section aria-labelledby="next-steps">
-        <div class="section-heading"><h2 id="next-steps"><span class="heading-icon" aria-hidden="true">→</span><span>Next steps</span></h2></div>
+        <div class="section-heading"><h2 id="next-steps"><span class="material-icons-outlined heading-icon" aria-hidden="true">arrow_forward</span><span>Next steps</span></h2></div>
         <ol class="dashboard-steps">
           @for (step of nextSteps; track step.title) {
             <li><strong>{{ step.title }}</strong><p>{{ step.detail }}</p></li>
@@ -230,7 +231,7 @@
       </section>
       <section aria-labelledby="milestones-heading">
         <div class="dashboard-toolbar">
-          <h2 id="milestones-heading"><span class="heading-icon" aria-hidden="true">⚑︎</span><span>Delivery milestones</span></h2>
+          <h2 id="milestones-heading"><span class="material-icons-outlined heading-icon" aria-hidden="true">flag</span><span>Delivery milestones</span></h2>
           <a href="https://github.com/limestreet-platform/platform/blob/sprint-1/foundation/BUILD_PLAN.md">Full build plan</a>
         </div>
         <ol class="milestone-list">
@@ -239,7 +240,7 @@
               <details>
                 <summary>
                   <span>{{ milestone.title }}</span>
-                  <span class="dashboard-status" [attr.data-state]="milestone.status === 'Verified' ? 'healthy' : milestone.status === 'In progress' ? 'attention' : null">{{ milestone.status }}</span>
+                  <span class="status-label" [attr.data-state]="milestone.status === 'Verified' ? 'healthy' : milestone.status === 'In progress' ? 'in-progress' : 'planned'">{{ milestone.status }}</span>
                 </summary>
                 <div class="milestone-content">
                   <p>{{ milestone.outcome }}</p>
@@ -258,7 +259,7 @@
     <div class="workspace">
       <section aria-labelledby="catalogue-heading">
         <div class="section-heading">
-          <h2 id="catalogue-heading"><span class="heading-icon" aria-hidden="true">≡</span><span>Applications</span></h2>
+          <h2 id="catalogue-heading"><span class="material-icons-outlined heading-icon" aria-hidden="true">apps</span><span>Applications</span></h2>
           @if (!loading() && !loadFailed()) {
             <span class="count" aria-live="polite">{{ visibleApps().length }} of {{ apps().length }}</span>
           }
@@ -268,7 +269,7 @@
         } @else if (loadFailed()) {
           <div class="empty">
             <p role="alert">The catalogue could not reach the API.</p>
-            <button type="button" class="button" (click)="load()">Retry</button>
+            <button type="button" class="button icon-button" (click)="load()" hubTooltip="Retry"><span class="material-icons-outlined" aria-hidden="true">refresh</span></button>
           </div>
         } @else if (!apps().length) {
           <p class="empty">There are no registered applications yet.</p>
@@ -290,7 +291,7 @@
           <ul class="app-list">
             @for (app of visibleApps(); track app.id) {
               <li>
-                <div><h3><span class="heading-icon" aria-hidden="true">▱</span><span>{{ app.name }}</span></h3><code>{{ app.id }}</code></div>
+                <div><h3><span class="material-icons-outlined heading-icon" aria-hidden="true">apps</span><span>{{ app.name }}</span></h3><code>{{ app.id }}</code></div>
                 <span class="profile">{{ app.profile }}</span>
               </li>
             } @empty {
@@ -301,7 +302,7 @@
       </section>
       @if (canRegister()) {
         <section id="register" aria-labelledby="register-heading">
-          <div class="section-heading"><h2 id="register-heading"><span class="heading-icon" aria-hidden="true">+</span><span>Register an application</span></h2></div>
+          <div class="section-heading"><h2 id="register-heading"><span class="material-icons-outlined heading-icon" aria-hidden="true">add</span><span>Register an application</span></h2></div>
           <form #registration="ngForm" (ngSubmit)="registration.valid && name.trim() && create()">
             <fieldset [disabled]="saving()">
               <label for="name">Name</label>
@@ -316,11 +317,10 @@
                 <option value="business">Business</option>
                 <option value="intelligent">Intelligent</option>
               </select>
-              <button type="submit" class="button primary" [disabled]="registration.invalid || !name.trim()">
-                {{ saving() ? 'Registering…' : 'Register' }}
-              </button>
+              <button type="submit" class="button icon-button primary" [disabled]="registration.invalid || !name.trim()"
+                [hubTooltip]="saving() ? 'Registering…' : 'Register'"><span class="material-icons-outlined" aria-hidden="true">add</span></button>
             </fieldset>
-            <p class="form-status" role="status">{{ status() }}</p>
+            <p class="form-status" role="status" [attr.data-state]="registrationNotice()?.state">{{ registrationNotice()?.message }}</p>
           </form>
         </section>
       }

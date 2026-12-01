@@ -3,6 +3,7 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import { HttpClient, HttpErrorResponse, provideHttpClient } from '@angular/common/http';
+import { Tooltip } from './tooltip';
 import { Operations } from './operations';
 import { milestones, nextSteps, releaseGates } from './roadmap';
 import { testSnapshot, testStatuses, type TestStatus } from './testing-cases';
@@ -17,6 +18,7 @@ type ReleaseStatus = { enabled: false } | {
   history: { id: string; at: string; current: string; previous: string | null; action: 'promote' | 'rollback' | 'pointer' }[];
 };
 type ReleaseChange = { action: 'promote' | 'rollback'; commit: string; expectedCurrent: string | null };
+type ActionNotice = { message: string; state: 'healthy' | 'unavailable' };
 type Session = {
   mode: 'local' | 'oidc';
   signedIn: boolean;
@@ -25,7 +27,7 @@ type Session = {
 
 @Component({
   selector: 'ls-root',
-  imports: [FormsModule, DatePipe, Operations],
+  imports: [FormsModule, DatePipe, Operations, Tooltip],
   templateUrl: './hub.html',
 })
 class Hub implements OnInit {
@@ -51,7 +53,7 @@ class Hub implements OnInit {
   readonly releasesFailed = signal(false);
   readonly releaseChange = signal<ReleaseChange | null>(null);
   readonly updatingRelease = signal(false);
-  readonly releaseNotice = signal('');
+  readonly releaseNotice = signal<ActionNotice | null>(null);
   readonly session = signal<Session | null>(null);
   readonly sessionFailed = signal(false);
   readonly signOutFailed = signal(false);
@@ -73,7 +75,7 @@ class Hub implements OnInit {
   readonly loading = signal(true);
   readonly loadFailed = signal(false);
   readonly saving = signal(false);
-  readonly status = signal('');
+  readonly registrationNotice = signal<ActionNotice | null>(null);
   id = '';
   name = '';
   profile: Profile = 'experience';
@@ -117,7 +119,7 @@ class Hub implements OnInit {
   requestReleaseChange(action: ReleaseChange['action'], commit: string, event: Event) {
     const releases = this.releases();
     if (!releases?.enabled || this.updatingRelease() || !this.canPublish()) return;
-    this.releaseNotice.set('');
+    this.releaseNotice.set(null);
     this.releaseTrigger = event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
     this.releaseChange.set({ action, commit, expectedCurrent: releases.pointer?.current ?? null });
     afterNextRender(() => this.confirmation()?.nativeElement.focus(), { injector: this.injector });
@@ -140,15 +142,16 @@ class Hub implements OnInit {
       next: () => {
         this.updatingRelease.set(false);
         this.releaseChange.set(null);
-        this.releaseNotice.set('Live release updated.');
+        this.releaseNotice.set({ message: 'Live release updated.', state: 'healthy' });
         this.loadReleases();
       },
       error: (error: HttpErrorResponse) => {
         this.updatingRelease.set(false);
         this.releaseChange.set(null);
-        this.releaseNotice.set(error.status === 409
+        const message = error.status === 409
           ? 'The release changed or failed verification. Review the refreshed list before retrying.'
-          : 'The update could not be confirmed. Check the live release before retrying.');
+          : 'The update could not be confirmed. Check the live release before retrying.';
+        this.releaseNotice.set({ message, state: 'unavailable' });
         this.loadReleases();
       },
     });
@@ -193,7 +196,7 @@ class Hub implements OnInit {
   create() {
     if (this.saving() || !this.canRegister()) return;
     this.saving.set(true);
-    this.status.set('');
+    this.registrationNotice.set(null);
     this.http.post<AppRecord>('/api/v1/apps', {
       id: this.id,
       name: this.name.trim(),
@@ -201,7 +204,7 @@ class Hub implements OnInit {
     }).subscribe({
       next: app => {
         this.saving.set(false);
-        this.status.set(app.name + ' was registered.');
+        this.registrationNotice.set({ message: app.name + ' was registered.', state: 'healthy' });
         this.id = '';
         this.name = '';
         this.load();
@@ -209,15 +212,16 @@ class Hub implements OnInit {
       error: (error: HttpErrorResponse) => {
         this.saving.set(false);
         if (error.status === 401 || error.status === 403) {
-          this.status.set('Your access changed. Check your permissions before retrying.');
+          this.registrationNotice.set({ message: 'Your access changed. Check your permissions before retrying.', state: 'unavailable' });
           this.refreshAccess();
           return;
         }
-        this.status.set(error.status === 409
+        const message = error.status === 409
           ? 'This application ID is already registered.'
           : error.status === 400
             ? 'Check the application name, ID and profile.'
-            : 'Registration could not be completed. Check the catalogue before retrying.');
+            : 'Registration could not be completed. Check the catalogue before retrying.';
+        this.registrationNotice.set({ message, state: 'unavailable' });
       },
     });
   }

@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, input, OnChanges, OnInit, SimpleChanges, signal } from '@angular/core';
+import { Tooltip } from './tooltip';
 
 type Health = 'healthy' | 'unavailable';
 type OperationsStatus = {
@@ -21,7 +22,7 @@ type OperationsStatus = {
 
 @Component({
   selector: 'ls-operations',
-  imports: [DatePipe],
+  imports: [DatePipe, Tooltip],
   templateUrl: './operations.html',
 })
 export class Operations implements OnChanges, OnInit {
