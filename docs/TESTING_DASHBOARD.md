@@ -304,6 +304,17 @@ Chrome checked the public menu and expanded content, the workspace sidebar, and 
 | Verification | 23 unit tests and 5 PostgreSQL integration suites passed under Node.js 22. |
 | Live deployment | GitHub run `46770490695` deployed revision `limestreet-staging--c7e56b3ebd4e5-r46770490695-1`; health passed and anonymous `/api/v1/ai/models` returned 401. |
 
+### Marketplace foundation · 1 December 2026
+
+| Check | Result |
+|---|---|
+| Seeded artifacts | `limestreet-ux`, `static-experience` and `business-notes` are seeded as approved version `1.0.0` artifacts with deterministic SHA-256 metadata digests. |
+| Submission | Artifact IDs, kinds, names, descriptions, semantic versions and 64-character digests are validated. |
+| Approval and revocation | Marketplace managers can approve or revoke artifacts. Revocation denies subsequent installation. |
+| Grants | An approved artifact requires an explicit per-application grant before installation. |
+| Audit | Submission, approval, revocation, grant, denial and install actions write marketplace audit rows. |
+| Verification | 24 unit tests and 6 PostgreSQL integration suites passed under Node.js 22. |
+
 ### Desktop Playwright evidence · 1 December 2026
 
 Eight cases passed in desktop Chrome at 1440 × 900. The full testing row was also captured at 1440 × 1440 with the sidebar in icon-only mode. The Hub cases use synthetic API responses. The Business cases run the generated release over both direct and proxy-terminated HTTPS against the local OIDC provider fixture and isolated PostgreSQL schemas.

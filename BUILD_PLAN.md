@@ -22,7 +22,7 @@ Sprint 1 has locked dependencies, passing Angular and NestJS builds on Node.js 2
 | LS-016 | Execution | Queue, isolated workers and audit | PostgreSQL queue and lease lifecycle, typed reference-release verification tasks, worker completion contract and immutable audit events are verified locally and live in revision `limestreet-staging--c1e1ba7403fce-r46768190277-1` |
 | LS-017 | Local agent | Enrolment, signed jobs, consent, revocation | PostgreSQL device, consent and audit records, one-time credentials, Ed25519-signed jobs, explicit consent and revocation are live in revision `limestreet-staging--c785a454b59fe-r46769572705-1` |
 | LS-018 | AI | Gateway, evaluations, model budgets | Provider-neutral governed gateway, model allowlist, per-application budgets, tool-policy grants and persistent evaluation records are live in revision `limestreet-staging--c7e56b3ebd4e5-r46770490695-1` |
-| LS-019 | Marketplace | Approved versioned skills and templates | Planned |
+| LS-019 | Marketplace | Approved versioned skills and templates | Immutable artifact metadata, approval/revocation lifecycle, per-application grants and install audit are implemented and tested locally |
 | LS-020 | External access | Guest scope, expiry and separate gateway | Planned |
 
 The Hub **Testing** view shows recorded Sprint 1 cases in five columns in a single horizontal row. Desktop checks cover status filters, case details and evidence in a dialog, sidebar controls, and the public landing and signed-in workspace. See the [Sprint 1 execution notes](docs/TESTING_DASHBOARD.md) for verification by objective.
