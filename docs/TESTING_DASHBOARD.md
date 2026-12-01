@@ -326,6 +326,7 @@ Chrome checked the public menu and expanded content, the workspace sidebar, and 
 | Redemption | A pending unexpired invite activates one guest and one short-lived bearer session. Replay of the invite is denied. |
 | Revocation | Revocation marks the guest revoked, revokes sessions and records audit evidence. |
 | Verification | 25 unit tests and 9 PostgreSQL integration suites passed under Node.js 22. |
+| Live deployment | GitHub run `46773071414` deployed revision `limestreet-staging--c1f0aefe4a122-r46773071414-1`; health passed and anonymous external status was denied with HTTP 403. |
 
 ### Desktop Playwright evidence · 1 December 2026
 
