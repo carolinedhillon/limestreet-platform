@@ -61,6 +61,7 @@ test('PW-02 workspace sidebar and search find pages and catalogue entries', asyn
   await expect(page.getByRole('link', { name: 'Open repository for Demo Notes' })).toHaveAttribute('href', app.repositoryUrl);
   const main = page.getByRole('main');
   const expandedWidth = (await main.boundingBox()).width;
+  const expandedNavWidth = (await nav.boundingBox()).width;
   const collapse = page.getByRole('button', { name: 'Collapse workspace navigation' });
   const expand = page.getByRole('button', { name: 'Expand workspace navigation' });
   await expect(collapse).toHaveAttribute('aria-expanded', 'true');
@@ -68,16 +69,23 @@ test('PW-02 workspace sidebar and search find pages and catalogue entries', asyn
   await saveEvidence(page, testInfo, 'hub-sidebar-expanded');
 
   await collapse.click();
-  await expect(nav).toBeHidden();
+  await expect(nav).toBeVisible();
+  expect((await nav.boundingBox()).width).toBeLessThan(expandedNavWidth);
+  const catalogueLink = nav.getByRole('link', { name: 'Catalogue' });
+  await expect(catalogueLink).toHaveAttribute('data-tooltip', 'Catalogue');
+  await expect(catalogueLink.getByText('Catalogue')).toBeHidden();
   await expect(expand).toHaveAttribute('aria-expanded', 'false');
   await expect(expand.locator('.material-icons-outlined')).toHaveText('last_page');
   expect((await main.boundingBox()).width).toBeGreaterThan(expandedWidth);
   await page.mouse.move(0, 0);
   await saveEvidence(page, testInfo, 'hub-sidebar-collapsed');
-  await page.reload();
-  await expect(nav).toBeHidden();
+  await nav.getByRole('link', { name: 'Architecture' }).click();
+  await expect(page.getByRole('heading', { name: 'Architecture', exact: true })).toBeVisible();
+  await expect(expand).toBeVisible();
+  await catalogueLink.click();
+  await expect(catalogueLink).toHaveAttribute('aria-current', 'page');
   await expand.click();
-  await expect(nav).toBeVisible();
+  await expect(catalogueLink.getByText('Catalogue')).toBeVisible();
   await nav.getByRole('link', { name: 'Catalogue' }).press('Escape');
   await expect(expand).toBeFocused();
   await expand.press('Enter');
@@ -98,6 +106,9 @@ test('PW-02 workspace sidebar and search find pages and catalogue entries', asyn
 
 test('PW-03 testing dashboard groups cases and filters by execution status', async ({ page }, testInfo) => {
   await page.goto('/?view=testing');
+  const title = page.getByRole('heading', { name: 'Testing dashboard', level: 1 });
+  await expect(title).toHaveCSS('font-size', '26px');
+  await expect(title.locator('.material-icons-outlined')).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Test cases by area' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Playwright evidence' })).toBeVisible();
 

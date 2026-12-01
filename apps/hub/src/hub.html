@@ -119,15 +119,17 @@
     }
   </main>
 } @else {
-<div class="hub-shell" [class.with-sidebar]="sidebarOpen()">
-    <aside class="workspace-sidebar" [hidden]="!sidebarOpen()" (keydown.escape)="closeSidebar($event)">
+<div class="hub-shell" [class.sidebar-compact]="!sidebarOpen()">
+    <aside class="workspace-sidebar" (keydown.escape)="closeSidebar($event)">
       <nav id="workspace-navigation" aria-label="Workspace navigation">
         @for (group of navGroups; track group.label) {
-          <p class="workspace-nav-label">{{ group.label }}</p>
+          <p class="workspace-nav-label" [hidden]="!sidebarOpen()">{{ group.label }}</p>
           <ul [attr.aria-label]="group.label">
             @for (link of group.links; track link.view) {
-              <li><a [href]="'/?view=' + link.view" [attr.aria-current]="view === link.view ? 'page' : null">
-                <span class="material-icons-outlined" aria-hidden="true">{{ link.icon }}</span>{{ link.label }}
+              <li><a [href]="'/?view=' + link.view" [attr.aria-current]="view === link.view ? 'page' : null"
+                [class.icon-button]="!sidebarOpen()" [hubTooltip]="link.label">
+                <span class="material-icons-outlined" aria-hidden="true">{{ link.icon }}</span>
+                <span [hidden]="!sidebarOpen()">{{ link.label }}</span>
               </a></li>
             }
           </ul>
@@ -135,13 +137,13 @@
       </nav>
     </aside>
 <main class="workspace-main">
-  <div class="page-heading">
+  <div class="page-heading" [class.testing-heading]="view === 'testing'">
     <div>
       @if (view === 'progress') {
         <h1><span class="material-icons-outlined heading-icon" aria-hidden="true">assignment</span><span>Plan &amp; progress</span></h1>
         <p>Sprint 1 executive summary, delivery milestones and next steps.</p>
       } @else if (view === 'testing') {
-        <h1><span class="material-icons-outlined heading-icon" aria-hidden="true">fact_check</span><span>Testing dashboard</span></h1>
+        <h1>Testing dashboard</h1>
         <p>Sprint 1 test cases and recorded execution results.</p>
       } @else if (view === 'operations') {
         <h1><span class="material-icons-outlined heading-icon" aria-hidden="true">monitor_heart</span><span>Platform operations</span></h1>
@@ -307,7 +309,7 @@
         </div>
       </div>
     </section>
-    <dialog #testCaseDialog class="test-case-dialog" aria-labelledby="test-case-dialog-title" (close)="selectedTestCase.set(null)">
+    <dialog #testCaseDialog class="test-case-dialog" aria-labelledby="test-case-dialog-title">
       @if (selectedTestCase(); as testCase) {
         <div class="test-case-dialog-heading">
           <h2 id="test-case-dialog-title"><span class="material-icons-outlined heading-icon" aria-hidden="true">fact_check</span><span>{{ testCase.title }}</span></h2>

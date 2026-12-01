@@ -209,12 +209,12 @@ Chrome checked the public menu and expanded content, the workspace sidebar, and 
 
 ### Desktop Playwright evidence · 1 December 2026
 
-Seven cases passed in desktop Chrome at 1440 × 900. The full testing row was also captured at 1440 × 1440 with the sidebar collapsed. The Hub cases use synthetic API responses. The Business case runs a generated application against the local OIDC provider fixture and an isolated PostgreSQL schema.
+Seven cases passed in desktop Chrome at 1440 × 900. The full testing row was also captured at 1440 × 1440 with the sidebar in icon-only mode. The Hub cases use synthetic API responses. The Business case runs a generated application against the local OIDC provider fixture and an isolated PostgreSQL schema.
 
 | Case | Verified behavior | Status | Saved screenshot |
 |---|---|---|---|
 | PW-01 | Public navigation and demo links without API requests, plus the ICO response | Passed | [Landing](evidence/playwright/2026-12-01/hub-landing.png) |
-| PW-02 | Directional sidebar toggle, keyboard dismissal, workspace search, and catalogue filter | Passed | [Expanded](evidence/playwright/2026-12-01/hub-sidebar-expanded.png) · [Collapsed](evidence/playwright/2026-12-01/hub-sidebar-collapsed.png) · [Workspace search](evidence/playwright/2026-12-01/hub-workspace-search.png) |
+| PW-02 | Full sidebar and icon-only navigation, keyboard controls, workspace search, and catalogue filter | Passed | [Expanded](evidence/playwright/2026-12-01/hub-sidebar-expanded.png) · [Icon rail](evidence/playwright/2026-12-01/hub-sidebar-collapsed.png) · [Workspace search](evidence/playwright/2026-12-01/hub-workspace-search.png) |
 | PW-03 | Five columns in one row, status icons and legend, status filters, and case details and evidence in a dialog | Passed | [Dashboard](evidence/playwright/2026-12-01/hub-testing.png) · [Full row](evidence/playwright/2026-12-01/hub-testing-full-row.png) · [Case dialog](evidence/playwright/2026-12-01/hub-testing-case.png) |
 | PW-04 | Service health and deployment revision | Passed | [Operations](evidence/playwright/2026-12-01/hub-operations.png) |
 | PW-05 | Platform request path and independent app release path | Passed | [Architecture](evidence/playwright/2026-12-01/hub-architecture.png) |

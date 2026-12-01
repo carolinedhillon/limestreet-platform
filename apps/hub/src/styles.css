@@ -159,6 +159,14 @@ a:hover { color: var(--accent-hover); }
 }
 .workspace-main { flex: 1 1 auto; min-width: 0; width: 100%; margin: 0; }
 .workspace-sidebar { flex: 0 0 11rem; }
+.sidebar-compact { gap: 1.25rem; }
+.sidebar-compact .workspace-sidebar { flex-basis: 2.75rem; }
+.sidebar-compact .workspace-sidebar nav a { position: relative; justify-content: center; width: 2.75rem; padding-inline: 0; }
+.sidebar-compact .workspace-sidebar .icon-button::after {
+  top: 50%;
+  inset-inline-start: calc(100% + .3rem);
+  transform: translateY(-50%);
+}
 .workspace-sidebar nav ul { list-style: none; padding: 0; margin: .45rem 0 1.25rem; }
 .workspace-nav-label { padding-inline: .65rem; color: var(--muted); font-size: .75rem; font-weight: 700; }
 .topbar .workspace-nav-toggle, .topbar-account .button {
@@ -185,6 +193,9 @@ a:hover { color: var(--accent-hover); }
   margin-bottom: 2.25rem;
 }
 .page-heading p { margin-top: .55rem; color: var(--muted); }
+.testing-heading { margin-bottom: 1.35rem; }
+.testing-heading h1 { font-size: 1.625rem; font-weight: 650; letter-spacing: -.025em; }
+.testing-heading p { margin-top: .3rem; font-size: .875rem; }
 .workspace, .dashboard, .open-sections { display: flex; flex-direction: column; gap: 2.25rem; }
 .dashboard { max-width: 48rem; }
 .section-heading, .dashboard-toolbar {
@@ -421,7 +432,8 @@ ls-operations { display: block; margin-bottom: 1.25rem; }
   .landing-nav { flex: 1 0 100%; margin-inline-start: 0; }
   .workspace-search { flex-basis: 100%; max-width: none; order: 1; }
   .landing, .hub-shell { margin-top: 1.75rem; }
-  .hub-shell.with-sidebar { flex-direction: column; gap: 1.15rem; }
+  .hub-shell { flex-direction: column; gap: 1.15rem; }
+  .sidebar-compact .workspace-sidebar { display: none; }
   .workspace-sidebar { flex: none; width: 100%; }
 }
 
