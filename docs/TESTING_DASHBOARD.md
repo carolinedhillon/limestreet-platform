@@ -266,6 +266,17 @@ Chrome checked the public menu and expanded content, the workspace sidebar, and 
 | Persistence | PostgreSQL migration `004_connector_grants.sql` stores per-application scoped grants and cascade-deletes them with the application. |
 | Verification | 20 unit tests and 3 PostgreSQL integration suites passed under Node.js 22 after the connector foundation was added. |
 
+### Controlled execution foundation · 1 December 2026
+
+| Check | Result |
+|---|---|
+| Typed contract | `reference-release.verify` version 1 accepts only an HTTPS preview URL and a 64-character SHA-256. Unsupported task types and shell/input contracts are rejected. |
+| Queue lifecycle | PostgreSQL stores queued, leased, succeeded, failed and cancelled states. Queue leases use `FOR UPDATE SKIP LOCKED`, a two-minute expiry and worker identity checks. |
+| Worker isolation | `scripts/execution-worker.mjs` performs only the allowlisted digest verification; it cannot execute shell commands or arbitrary code. |
+| Audit | Submission, lease and completion events are stored transactionally in `execution_audit`. |
+| Authorization | Publishers receive submission and audit permissions; the separate `worker` role may lease and complete tasks. |
+| Verification | 21 unit and foundation tests plus 4 PostgreSQL integration suites passed under Node.js 22. |
+
 ### Desktop Playwright evidence · 1 December 2026
 
 Eight cases passed in desktop Chrome at 1440 × 900. The full testing row was also captured at 1440 × 1440 with the sidebar in icon-only mode. The Hub cases use synthetic API responses. The Business cases run the generated release over both direct and proxy-terminated HTTPS against the local OIDC provider fixture and isolated PostgreSQL schemas.

@@ -19,7 +19,7 @@ Sprint 1 has locked dependencies, passing Angular and NestJS builds on Node.js 2
 | LS-013 | Studio | VS Code workspace and portable agent instructions | Experience and Business workspaces verified in generated repositories |
 | LS-014 | Business runtime | Backend, database, storage, roles | Live HTTPS Container App, PostgreSQL, database login and confidential OIDC client verified in staging. Live anonymous denial, Reader, Editor and ungranted role behavior are verified |
 | LS-015 | Connect | Scoped credentials and connector contracts | Local typed GitHub and Azure Storage contracts verified. Secret references and scoped grants are stored in PostgreSQL; Publisher-only management and Reader listing are enforced |
-| LS-016 | Execution | Queue, isolated workers and audit | Planned |
+| LS-016 | Execution | Queue, isolated workers and audit | PostgreSQL queue and lease lifecycle, typed reference-release verification tasks, worker completion contract and immutable audit events are implemented and tested locally |
 | LS-017 | Local agent | Enrolment, signed jobs, consent, revocation | Planned |
 | LS-018 | AI | Gateway, evaluations, model budgets | Planned |
 | LS-019 | Marketplace | Approved versioned skills and templates | Planned |

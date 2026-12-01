@@ -10,7 +10,9 @@ import * as oidc from 'openid-client';
 import type { Pool } from 'pg';
 import { createPool } from './database';
 
-type Permission = 'catalogue:read' | 'catalogue:register' | 'release:publish' | 'connector:manage';
+type Permission =
+  'catalogue:read' | 'catalogue:register' | 'release:publish' |
+  'connector:manage' | 'execution:submit' | 'execution:worker' | 'execution:audit';
 type Access = Permission | 'public';
 type ReturnView = 'progress' | 'releases' | 'testing' | 'operations' | 'architecture';
 type PendingLogin = { state: string; nonce: string; verifier: string; expiresAt: number; progress?: boolean; view?: ReturnView };
@@ -29,7 +31,10 @@ function isReturnView(view: unknown): view is ReturnView {
 
 const policy = Symbol('route-access');
 export const access = (rule: Access) => SetMetadata(policy, rule);
-const permissions: Permission[] = ['catalogue:read', 'catalogue:register'];
+const permissions: Permission[] = [
+  'catalogue:read', 'catalogue:register', 'release:publish',
+  'connector:manage', 'execution:submit', 'execution:worker', 'execution:audit',
+];
 const lifetime = 60 * 60 * 1_000;
 const callbackPath = '/api/v1/auth/callback';
 const loopback = new Set(['127.0.0.1', 'localhost', '[::1]']);
@@ -57,7 +62,10 @@ function rolePermissions(roles: unknown): Permission[] {
   if (roles.includes('publisher')) {
     granted.push('release:publish');
     granted.push('connector:manage');
+    granted.push('execution:submit');
+    granted.push('execution:audit');
   }
+  if (roles.includes('worker')) granted.push('execution:worker');
   return granted;
 }
 
