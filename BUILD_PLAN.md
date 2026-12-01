@@ -13,11 +13,11 @@ Sprint 1 has locked dependencies, passing Angular and NestJS builds on Node.js 2
 | LS-007 | Creation | Validated form and registration | API validation, registration and duplicate handling verified |
 | LS-008 | Reference SPA | Independently hosted static experience | Standalone artifact, local preview and separate Azure origin verified |
 | LS-009 | Embedded viewer | Isolated origins and verified messaging | Planned |
-| LS-010 | CI | Locked dependency install, builds, tests, scan | GitHub CI and staging package verified. Azure CD awaits the scoped workload identity |
+| LS-010 | CI | Locked dependency install, builds, tests, scan | GitHub CI and staging package are verified. A dedicated GitHub workload identity is scoped to the foundation branch, staging registry and staging Container App. The live push rerun is currently blocked by the existing npm audit gate before packaging/deployment |
 | LS-011 | GitHub provisioning | Scoped GitHub App creates repo from template | Verified with the scoped GitHub App in limestreet-platform. The private rehearsal repository built offline and was registered in the local catalogue |
-| LS-012 | Deployment | Build immutable artifact, preview, promote, rollback | Reference app preview, promotion and rollback verified live on Azure. Hub controls and history tested with a fixture. Live adapter access pending |
+| LS-012 | Deployment | Build immutable artifact, preview, promote, rollback | Live Azure storage status, digest verification, promotion and rollback are verified. The staging Hub is configured with managed-identity storage access and Blob versioning. Signed Publisher verification in the live Hub requires an interactive Entra sign-in; the anonymous release endpoint correctly returns 401 |
 | LS-013 | Studio | VS Code workspace and portable agent instructions | Experience and Business workspaces verified in generated repositories |
-| LS-014 | Business runtime | Backend, database, storage, roles | Standalone HTTPS package, PostgreSQL, and OIDC Reader and Editor access verified locally. Live staging role checks and production storage pending |
+| LS-014 | Business runtime | Backend, database, storage, roles | Live HTTPS Container App, PostgreSQL, database login and confidential OIDC client verified in staging. Live anonymous denial, Reader, Editor and ungranted role behavior are verified |
 | LS-015 | Connect | Scoped credentials and connector contracts | Planned |
 | LS-016 | Execution | Queue, isolated workers and audit | Planned |
 | LS-017 | Local agent | Enrolment, signed jobs, consent, revocation | Planned |
@@ -41,12 +41,12 @@ The executive view in **Plan & progress** summarizes the milestone outcomes, ste
 
 ## Next Business runtime step (LS-014)
 
-The standalone Business package passed the local HTTPS rehearsal with PostgreSQL migrations, secure cookies and anonymous, ungranted, Reader and Editor checks. Azure preflight created the Business database and Entra registration and published the ingress-ready image to the private registry. The Business-only PostgreSQL login has been verified in Azure. The next gate is to configure the runtime secrets and deploy the separate Container App, then repeat the checks with staging accounts. See the [Business HTTPS rehearsal](docs/TESTING_DASHBOARD.md#business-https-package-rehearsal--1-december-2026).
+The standalone Business package passed the local HTTPS rehearsal with PostgreSQL migrations, secure cookies and anonymous, ungranted, Reader and Editor checks. Azure preflight created the Business database and Entra registration and published the ingress-ready image to the private registry. The Business-only PostgreSQL login is verified in Azure, and the separate Container App is deployed and healthy at `https://limestreet-business-notes.bluecliff-2c6413b1.ukwest.azurecontainerapps.io/`. Live `/api/health` is 200, anonymous `/api/notes` is 401, and Reader, Editor and ungranted role behavior are all verified live for the staging identity; Tarun Dhilon has both `business_reader` and `business_editor` staging roles. See the [Business HTTPS rehearsal](docs/TESTING_DASHBOARD.md#business-https-package-rehearsal--1-december-2026).
 
 ## Release gates
 
 - For shared access, complete live Entra reader and ungranted role checks. Retain the results with the HTTPS sign-in evidence.
-- For live Hub publishing, configure the runtime storage grant and verify a publisher can promote and roll back with the resulting history.
+- For live Hub publishing, the staging runtime grant is configured and live CLI promotion and rollback are verified. Complete the interactive signed-in Publisher check in the Hub before treating the final UI control as pass.
 - For Azure pipeline deployment, configure the scoped federated identity and verify the running revision and health against the tested artifact.
 
 ## Release sequence

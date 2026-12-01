@@ -105,7 +105,7 @@ The local Hub uses navy navigation, white panels and slate text. Chrome checks p
 |---|---|
 | CI build and package | GitHub Actions passed both builds, 11 tests and the high-severity audit gate. The staging ZIP was downloaded and passed an archive integrity check. [Pipeline run](https://github.com/limestreet-platform/platform/actions/runs/46531312562) |
 | Deployment script | A local command fixture verified superseded-commit skipping, digest-based image selection, template preservation and readiness checks. Azure returned a registry token through the documented exchange using the existing operator session. |
-| Live pipeline deployment | The deployment job was skipped. Automatic approval review blocked creating the federated CI identity and its scoped Azure roles. The existing staging revision returned healthy OIDC status. |
+| Live pipeline deployment | The dedicated GitHub OIDC identity is configured for `limestreet-platform/platform` only on `refs/heads/sprint-1/foundation`, with `AcrPush` on the staging registry and `Container Apps Contributor` only on `limestreet-staging`. The repository is carrying the exact Azure client, tenant, subscription, resource-group, registry and app variables. The latest push rerun passed build and tests but remained blocked by the existing high-severity npm audit gate before packaging/deployment. |
 
 For subsequent Sprint 1 changes, record the verified commit, dated test evidence, and any checks still pending.
 
@@ -144,6 +144,15 @@ For subsequent Sprint 1 changes, record the verified commit, dated test evidence
 | Artifact and independent origin | The hosted preview for `8c836fa` matched its packaged SHA-256. Chrome opened it from a separate loopback origin at 320 px, accepted a synthetic note and made no requests to the Hub or Control API. Release metadata remained outside the served routes. |
 | Stable URL | The local pointer fixture moved from `813627f` to `8c836fa` and back. Chrome followed the stable URL to the expected build after each transition. |
 | Release and publisher tests | Both reference release tests and the PostgreSQL-backed OIDC publishing suite passed. They covered artifact integrity, idempotency, publisher grants and promotion and rollback history. |
+
+### Live Hub publishing configuration · 1 December 2026
+
+| Check | Result |
+|---|---|
+| Managed identity | Staging Container App `limestreet-staging` uses user-assigned identity client ID `6ccafa7a-f94b-443a-9cb9-b4916ad9f279` and has `Storage Blob Data Contributor` on storage account `stlsreference70cfukw`. |
+| Runtime configuration | Revision `limestreet-staging--0000006` has `REFERENCE_STORAGE_ACCOUNT=stlsreference70cfukw`, `REFERENCE_SITE_ORIGIN=https://stlsreference70cfukw.z35.web.core.windows.net/`, and `REFERENCE_IDENTITY_CLIENT_ID=6ccafa7a-f94b-443a-9cb9-b4916ad9f279`. The revision is active and healthy. |
+| Storage and preview | Blob versioning is enabled. The live and versioned preview digests match their hosted content SHA-256. The live pointer was restored to preview `e7f2ee79cb68c56e91e32e169c2e3beea248a3c6`; the previous preview is `e480d17f33a290f443b6973b99ffb991240b6db6`. |
+| Status and controls | Live CLI status, a rollback, and a restored promotion passed using `deploy-reference-release.mjs`; the stable URL followed each pointer. The signed Hub API and UI controls remain an interactive verification blocker because the browser session has no Publisher sign-in. The anonymous `GET /api/v1/releases` correctly returned HTTP 401. |
 
 ### Minimal Hub design · 1 December 2026
 
@@ -232,10 +241,10 @@ Chrome checked the public menu and expanded content, the workspace sidebar, and 
 | Check | Result |
 |---|---|
 | Private image | Built the Linux AMD64 container image and uploaded `acrlimestreet70cfukw.azurecr.io/business-notes:ingress-20261201`. Azure reported digest `sha256:ee31bb6a9a338289aa0cd6a8ebf58fd2e6738a387e8ed362eb811c3322e7c2fa`. |
-| Database | Created the empty `business_notes_staging` database on the existing private UK West PostgreSQL server. Password and Microsoft Entra authentication are enabled. The Business-only password login passed a private-network connection and schema-permission check. The Container App secret is pending. |
+| Database | Created the empty `business_notes_staging` database on the existing private UK West PostgreSQL server. Password and Microsoft Entra authentication are enabled. The Business-only password login passed a private-network connection and schema-permission check. Runtime database secrets are configured on the deployed Container App. |
 | Identity | Created the single-tenant **Limestreet Business Notes Staging** registration and corresponding enterprise application with `business_reader` and `business_editor`. The registered callback is `https://limestreet-business-notes.bluecliff-2c6413b1.ukwest.azurecontainerapps.io/api/auth/callback`. |
 | Ingress rehearsal | The local HTTPS proxy run verified the private listener's scheme check, secure cookies, Reader and Editor access, an ungranted account, anonymous denial, restart and sign-out. Both builds and all 29 automated tests passed. [Reader](evidence/playwright/2026-12-01/business-ingress-reader.png) · [Editor](evidence/playwright/2026-12-01/business-ingress-editor.png) |
-| Live verification | Pending Container App runtime secrets, deployment and role checks with staging accounts. |
+| Live verification | Deployed revision `limestreet-business-notes--0000001` is healthy at `https://limestreet-business-notes.bluecliff-2c6413b1.ukwest.azurecontainerapps.io/`. `/api/health` returned 200 and `/api/notes` returned 401 anonymously. Tarun Dhilon is assigned both `business_reader` and `business_editor`; live browser checks verified the Reader view, Editor note-form view and the no-role denial state. The account roles were restored after the temporary ungranted test. |
 
 ### Azure staging PostgreSQL authentication · 1 December 2026
 
@@ -243,7 +252,7 @@ Chrome checked the public menu and expanded content, the workspace sidebar, and 
 |---|---|
 | Authentication and restart | Enabled Microsoft Entra alongside password authentication on the shared private PostgreSQL server after approval. Azure reported Ready with both methods enabled. |
 | Hub health | The staging Hub's public health endpoint returned HTTP 200 with OIDC mode after the change. |
-| Business login | After explicit approval of the temporary Entra grant, a one-shot private Azure job created the `business_notes_staging_app` password login and verified TLS, Business schema DDL and the absence of server-admin, database-creation and role-creation privileges. The connection is recorded in the ignored local environment file. The Container App secret is pending. |
+| Business login | After explicit approval of the temporary Entra grant, a one-shot private Azure job created the `business_notes_staging_app` password login and verified TLS, Business schema DDL and the absence of server-admin, database-creation and role-creation privileges. The connection is recorded in the ignored local environment file. The confidential runtime secret is configured on the deployed Container App. |
 | Cleanup | Revoked the temporary PostgreSQL administrator grant and confirmed that the bootstrap job and managed identity had been removed. The Hub health endpoint remained available. |
 
 ### Desktop Playwright evidence · 1 December 2026
