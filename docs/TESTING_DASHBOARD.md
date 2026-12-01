@@ -276,6 +276,7 @@ Chrome checked the public menu and expanded content, the workspace sidebar, and 
 | Audit | Submission, lease and completion events are stored transactionally in `execution_audit`. |
 | Authorization | Publishers receive submission and audit permissions; the separate `worker` role may lease and complete tasks. |
 | Verification | 21 unit and foundation tests plus 4 PostgreSQL integration suites passed under Node.js 22. |
+| Live deployment | GitHub run `46768190277` deployed revision `limestreet-staging--c1e1ba7403fce-r46768190277-1`; `/api/v1/health` returned `{"status":"ok","mode":"oidc"}`. |
 
 ### Desktop Playwright evidence · 1 December 2026
 
