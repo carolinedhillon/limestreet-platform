@@ -150,3 +150,7 @@ Chrome verified the primary links and More menu at 1,440 px and 320 px. The menu
 ### Transparent branding and revised navigation · 1 December 2026
 
 Chrome verified the transparent header mark and the alpha channel of all three ICO sizes. The Hub served the favicon as an ICO, and the production build included it. Navigation passed at five widths from 320 px to 1,440 px, including current-page indication, keyboard opening, Escape, and focus return. Both local builds and all nine unit and foundation tests passed.
+
+### Public landing and workspace navigation · 1 December 2026
+
+Chrome checked the public menu and expanded content, the workspace sidebar, and top search at 1,440, 768, 375, and 320 px. Search opened a matching workspace page and applied an application name filter in the catalogue. The mobile sidebar and search suggestions supported Escape and focus return. Signed-out and ungranted session fixtures retained the existing access restrictions. Both builds and all 11 automated tests passed locally.

@@ -38,18 +38,30 @@ class Hub implements OnInit {
   private releaseTrigger: HTMLElement | null = null;
   readonly view = this.getView();
   readonly primaryLinks = [
-    { view: 'catalogue', label: 'Catalogue', icon: 'apps' },
-    { view: 'progress', label: 'Plan & progress', icon: 'assignment' },
-    { view: 'operations', label: 'Operations', icon: 'monitor_heart' },
+    { view: 'catalogue', label: 'Catalogue', icon: 'apps', keywords: 'applications registry register' },
+    { view: 'progress', label: 'Plan & progress', icon: 'assignment', keywords: 'roadmap milestones executive next steps' },
+    { view: 'operations', label: 'Operations', icon: 'monitor_heart', keywords: 'health database cockpit deployment' },
   ];
   readonly secondaryLinks = [
-    { view: 'testing', label: 'Testing', icon: 'fact_check' },
-    { view: 'releases', label: 'Releases', icon: 'publish' },
-    { view: 'architecture', label: 'Architecture', icon: 'account_tree' },
+    { view: 'testing', label: 'Testing', icon: 'fact_check', keywords: 'test cases results evidence' },
+    { view: 'releases', label: 'Releases', icon: 'publish', keywords: 'preview publish promotion rollback history' },
+    { view: 'architecture', label: 'Architecture', icon: 'account_tree', keywords: 'diagram design platform topology' },
   ];
-  readonly menuLinks = [...this.primaryLinks, ...this.secondaryLinks];
-  readonly moreOpen = signal(false);
-  readonly inSecondaryView = this.secondaryLinks.some(link => link.view === this.view);
+  readonly navGroups = [
+    { label: 'Workspace', links: this.primaryLinks },
+    { label: 'Platform', links: this.secondaryLinks },
+  ];
+  readonly sidebarOpen = signal(false);
+  readonly workspaceQuery = signal('');
+  readonly searchOpen = signal(false);
+  readonly matchingPages = computed(() => {
+    const query = this.workspaceQuery().trim().toLowerCase();
+    if (!query) return [];
+    return this.navGroups.flatMap(group => group.links.filter(link =>
+      (link.label.toLowerCase() + ' ' + link.keywords).includes(query),
+    ));
+  });
+  readonly catalogueSearchUrl = computed(() => '/?view=catalogue&q=' + encodeURIComponent(this.workspaceQuery().trim()));
   readonly signInUrl = '/api/v1/auth/login?view=' + this.view;
   readonly milestones = milestones;
   readonly nextSteps = nextSteps;
@@ -76,7 +88,7 @@ class Hub implements OnInit {
   readonly canPublish = computed(() => this.session()?.permissions.includes('release:publish') ?? false);
   readonly canRegister = computed(() => this.session()?.permissions.includes('catalogue:register') ?? false);
   readonly apps = signal<AppRecord[]>([]);
-  readonly query = signal('');
+  readonly query = signal(new URLSearchParams(window.location.search).get('q')?.slice(0, 120) ?? '');
   readonly profileFilter = signal<Profile | ''>('');
   readonly visibleApps = computed(() => {
     const query = this.query().trim().toLowerCase();
@@ -99,19 +111,30 @@ class Hub implements OnInit {
     return view === 'catalogue' || view === 'progress' || view === 'releases' || view === 'testing' || view === 'operations' || view === 'architecture' ? view : 'home';
   }
 
-  toggleMore() {
-    this.moreOpen.update(open => !open);
-  }
-
-  closeMore(trigger: HTMLButtonElement, event: Event) {
-    if (!this.moreOpen()) return;
+  closeSidebar(trigger: HTMLButtonElement, event: Event) {
+    if (!this.sidebarOpen()) return;
     event.stopPropagation();
-    this.moreOpen.set(false);
+    this.sidebarOpen.set(false);
     trigger.focus();
   }
 
-  closeMoreOutside(nav: HTMLElement, target: EventTarget | null) {
-    if (this.moreOpen() && (!(target instanceof Node) || !nav.contains(target))) this.moreOpen.set(false);
+  dismissSearch(input: HTMLInputElement, event: Event) {
+    if (!this.searchOpen() || !this.workspaceQuery().trim()) return;
+    event.preventDefault();
+    event.stopPropagation();
+    input.focus();
+    this.searchOpen.set(false);
+  }
+
+  closeSearchOnBlur(search: HTMLElement, target: EventTarget | null) {
+    if (!(target instanceof Node) || !search.contains(target)) this.searchOpen.set(false);
+  }
+
+  submitWorkspaceSearch() {
+    const query = this.workspaceQuery().trim().toLowerCase();
+    if (!query) return;
+    const page = this.matchingPages().find(link => link.label.toLowerCase() === query);
+    window.location.assign(page ? '/?view=' + page.view : this.catalogueSearchUrl());
   }
 
   ngOnInit() {
