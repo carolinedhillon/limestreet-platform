@@ -333,23 +333,38 @@ form .button, .form-status:not(:empty) { margin-top: .75rem; }
 .test-group-summary, .test-list { padding: 0; list-style: none; }
 .test-group-summary { display: flex; flex-wrap: wrap; gap: .25rem .65rem; margin: .4rem 0 .6rem; }
 .test-list { margin: 0; }
-.test-case summary {
+.test-case {
   display: flex;
   align-items: baseline;
   gap: .4rem;
+  width: 100%;
   min-height: 2.75rem;
   padding: .5rem .3rem .5rem 0;
+  border: 0;
   border-radius: .25rem;
-  list-style: none;
+  background: transparent;
+  color: var(--ink);
+  text-align: start;
+  font: inherit;
   cursor: pointer;
 }
-.test-case summary::-webkit-details-marker { display: none; }
-.test-case summary:hover { background: var(--paper); }
-.test-case .test-expand { flex: none; color: var(--accent); font-size: 1rem; }
-.test-case[open] .test-expand { transform: rotate(180deg); }
-.test-case-title { flex: 1; min-width: 0; font-size: .875rem; font-weight: 550; overflow-wrap: anywhere; }
-.test-case-detail { margin: 0 0 .65rem 1.4rem; font-size: .875rem; }
-.test-case-detail p { margin: .3rem 0; color: var(--muted); }
+.test-case:hover { background: var(--paper); }
+.test-case-title { min-width: 0; font-size: .875rem; font-weight: 550; overflow-wrap: anywhere; }
+.test-case-dialog {
+  width: min(32rem, calc(100% - 2.5rem));
+  padding: 1.25rem 1.5rem 1.5rem;
+  border: 0;
+  border-radius: .5rem;
+  background: var(--paper);
+  color: var(--ink);
+}
+.test-case-dialog::backdrop { background: rgb(21 34 56 / 54%); }
+.test-case-dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.test-case-dialog-heading .button { flex: none; background: transparent; }
+.test-case-dialog-heading .button:hover { background: var(--control); }
+.test-case-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .9rem; margin-top: .5rem; color: var(--muted); font-size: .875rem; }
+.test-case-meta .test-status { font-weight: 650; }
+.test-case-dialog p { margin-block: 1rem; }
 .status-label {
   display: inline-flex;
   align-items: baseline;

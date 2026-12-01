@@ -290,20 +290,13 @@
               <ul class="test-list" aria-label="Cases">
                 @for (testCase of group.visibleCases; track testCase.id) {
                   <li>
-                    <details class="test-case">
-                      <summary>
-                        <span class="test-status" [attr.data-status]="testCase.status" role="img" [attr.aria-label]="testCase.status" [title]="testCase.status">
-                          <span class="material-icons-outlined" aria-hidden="true">{{ testStatusIcons[testCase.status] }}</span>
-                        </span>
-                        <span class="test-case-title">{{ testCase.title }}</span>
-                        <span class="material-icons-outlined test-expand" aria-hidden="true">expand_more</span>
-                      </summary>
-                      <div class="test-case-detail">
-                        <code>{{ testCase.id }} · {{ testCase.environment }}</code>
-                        <p>{{ testCase.result }}</p>
-                        <a [href]="testCase.evidence" [attr.aria-label]="'Evidence for ' + testCase.title">View evidence</a>
-                      </div>
-                    </details>
+                    <button type="button" #caseTrigger class="test-case" aria-haspopup="dialog"
+                      (click)="openTestCase(testCase, testCaseDialog, caseTrigger)">
+                      <span class="test-status" [attr.data-status]="testCase.status" role="img" [attr.aria-label]="testCase.status" [title]="testCase.status">
+                        <span class="material-icons-outlined" aria-hidden="true">{{ testStatusIcons[testCase.status] }}</span>
+                      </span>
+                      <span class="test-case-title">{{ testCase.title }}</span>
+                    </button>
                   </li>
                 }
               </ul>
@@ -314,6 +307,23 @@
         </div>
       </div>
     </section>
+    <dialog #testCaseDialog class="test-case-dialog" aria-labelledby="test-case-dialog-title" (close)="selectedTestCase.set(null)">
+      @if (selectedTestCase(); as testCase) {
+        <div class="test-case-dialog-heading">
+          <h2 id="test-case-dialog-title"><span class="material-icons-outlined heading-icon" aria-hidden="true">fact_check</span><span>{{ testCase.title }}</span></h2>
+          <button type="button" class="button icon-button tooltip-end" hubTooltip="Close test case" (click)="testCaseDialog.close()" autofocus>
+            <span class="material-icons-outlined" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <div class="test-case-meta">
+          <span class="test-status" [attr.data-status]="testCase.status"><span class="material-icons-outlined" aria-hidden="true">{{ testStatusIcons[testCase.status] }}</span> {{ testCase.status }}</span>
+          <code>{{ testCase.id }}</code>
+          <span>{{ testCase.environment }}</span>
+        </div>
+        <p>{{ testCase.result }}</p>
+        <a [href]="testCase.evidence" [attr.aria-label]="'Evidence for ' + testCase.title">View evidence</a>
+      }
+    </dialog>
   } @else if (view === 'progress') {
     <div class="dashboard">
       <div class="open-sections">

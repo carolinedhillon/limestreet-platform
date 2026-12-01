@@ -25,7 +25,7 @@ Sprint 1 has locked dependencies, passing Angular and NestJS builds on Node.js 2
 | LS-019 | Marketplace | Approved versioned skills and templates | Planned |
 | LS-020 | External access | Guest scope, expiry and separate gateway | Planned |
 
-The Hub **Testing** view shows recorded Sprint 1 cases in five columns in a single horizontal row. Desktop checks cover status filters, expandable case evidence, sidebar controls, and the public landing and signed-in workspace. See the [Sprint 1 execution notes](docs/TESTING_DASHBOARD.md) for verification by objective.
+The Hub **Testing** view shows recorded Sprint 1 cases in five columns in a single horizontal row. Desktop checks cover status filters, case details and evidence in a dialog, sidebar controls, and the public landing and signed-in workspace. See the [Sprint 1 execution notes](docs/TESTING_DASHBOARD.md) for verification by objective.
 
 ## Sprint 1 local execution plan
 

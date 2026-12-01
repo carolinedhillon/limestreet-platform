@@ -7,7 +7,7 @@ import { Tooltip } from './tooltip';
 import { Architecture } from './architecture';
 import { Operations } from './operations';
 import { milestones, nextSteps, releaseGates } from './roadmap';
-import { summarizeTests, testGroups, testSnapshot, testStatusIcons, type TestStatus } from './testing-cases';
+import { summarizeTests, testGroups, testSnapshot, testStatusIcons, type TestCase, type TestStatus } from './testing-cases';
 
 type Profile = 'experience' | 'business' | 'intelligent';
 type AppRecord = { id: string; name: string; profile: Profile; repositoryUrl?: string };
@@ -71,6 +71,7 @@ class Hub implements OnInit {
   readonly testSnapshot = testSnapshot;
   readonly testStatusFilter = signal<TestStatus | ''>('');
   readonly testStatusIcons = testStatusIcons;
+  readonly selectedTestCase = signal<TestCase | null>(null);
   readonly testSummary = summarizeTests(testSnapshot.cases);
   readonly visibleTestGroups = computed(() => {
     const status = this.testStatusFilter();
@@ -165,6 +166,12 @@ class Hub implements OnInit {
       },
       error: () => this.sessionFailed.set(true),
     });
+  }
+
+  openTestCase(testCase: TestCase, dialog: HTMLDialogElement, trigger: HTMLButtonElement) {
+    trigger.focus({ preventScroll: true });
+    this.selectedTestCase.set(testCase);
+    afterNextRender(() => dialog.showModal(), { injector: this.injector });
   }
 
   loadReleases() {

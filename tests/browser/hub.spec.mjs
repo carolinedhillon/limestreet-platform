@@ -109,7 +109,7 @@ test('PW-03 testing dashboard groups cases and filters by execution status', asy
   ]);
   const totals = legend.locator('dl');
   const total = (await totals.locator('dd').allTextContents()).reduce((sum, count) => sum + Number(count), 0);
-  const cases = groups.locator('summary');
+  const cases = groups.getByRole('button');
   const headings = groups.getByRole('heading', { level: 3 });
   const areas = [
     'Build & delivery', 'Catalogue & Hub', 'Identity & access',
@@ -149,15 +149,30 @@ test('PW-03 testing dashboard groups cases and filters by execution status', asy
   });
   await page.setViewportSize({ width: 1440, height: 900 });
 
-  const buildCase = buildGroup.locator('summary').filter({ hasText: 'Install locked dependencies' });
-  const evidence = buildGroup.getByRole('link', { name: 'Evidence for Install locked dependencies' });
+  const buildCase = buildGroup.getByRole('button', { name: /Install locked dependencies/ });
+  const dialog = page.getByRole('dialog', { name: 'Install locked dependencies' });
+  const evidence = dialog.getByRole('link', { name: 'Evidence for Install locked dependencies' });
   await expect(evidence).toBeHidden();
   await expect(buildCase.getByRole('img', { name: 'Passed' })).toHaveText('check_circle');
   await expect(buildCase).not.toContainText('Passed');
-  await buildCase.press('Enter');
+  await buildCase.click();
+  await expect(dialog).toBeVisible();
   await expect(evidence).toBeVisible();
-  await expect(buildGroup.getByText('BUILD-01 · GitHub Actions')).toBeVisible();
+  await expect(dialog.getByText('BUILD-01', { exact: true })).toBeVisible();
+  await expect(dialog.getByText('GitHub Actions', { exact: true })).toBeVisible();
+  await expect(dialog.getByText('Clean npm ci completed', { exact: false })).toBeVisible();
   await saveEvidence(page, testInfo, 'hub-testing-case');
+
+  const close = dialog.getByRole('button', { name: 'Close test case' });
+  await close.click();
+  await expect(dialog).toBeHidden();
+  await expect(buildCase).toBeFocused();
+
+  await buildCase.press('Enter');
+  await expect(close).toBeFocused();
+  await close.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(buildCase).toBeFocused();
 
   const filter = page.getByRole('combobox', { name: 'Execution status' });
   for (const status of ['Passed', 'Failed', 'Pending', 'Blocked']) {

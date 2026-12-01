@@ -1,6 +1,6 @@
 export type TestStatus = 'Passed' | 'Failed' | 'Pending' | 'Blocked';
 
-type TestCase = {
+export type TestCase = {
   id: string;
   title: string;
   environment: string;
