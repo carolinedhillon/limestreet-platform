@@ -154,3 +154,11 @@ Chrome verified the transparent header mark and the alpha channel of all three I
 ### Public landing and workspace navigation · 1 December 2026
 
 Chrome checked the public menu and expanded content, the workspace sidebar, and top search at 1,440, 768, 375, and 320 px. Search opened a matching workspace page and applied an application name filter in the catalogue. The mobile sidebar and search suggestions supported Escape and focus return. Signed-out and ungranted session fixtures retained the existing access restrictions. Both builds and all 11 automated tests passed locally.
+
+### Local repository provisioning · 1 December 2026
+
+| Check | Result |
+|---|---|
+| Template contract | Automated tests verified Git initialization, manifest schema validation, safe display name rendering, invalid input rejection, and collision handling that preserves the existing repository. |
+| Independent build | Team Notes passed an offline locked install and built its own `dist/index.html`. Chrome loaded it on a separate local origin at 320 px and confirmed that the manifest was outside the served site. |
+| Platform verification | Both builds and all 11 unit and foundation tests passed locally. |

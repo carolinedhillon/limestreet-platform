@@ -31,6 +31,22 @@ To use an existing PostgreSQL server, configure `DATABASE_URL` or the standard `
 
 Operations shows the local API checkout commit captured at startup, working tree status, and the process start time. The local checkout is a development run. Release archives include a build timestamp and source commit when available. To surface deployment metadata for a packaged release, supply `LIMESTREET_REVISION` and `LIMESTREET_DEPLOYED_AT` at deployment time. Use a UTC ISO timestamp, for example `2026-12-01T09:00:00Z`. The cockpit reports unrecorded fields and keeps the runtime start time separate.
 
+## Provision a local app repository
+
+From the platform checkout, run the following commands on Node.js 22 after installing the platform dependencies.
+
+```sh
+node scripts/provision-app.mjs team-notes "Team Notes"
+cd dist/provisioned/team-notes
+npm ci --offline
+npm run build
+python3 -m http.server 4301 --bind 127.0.0.1 --directory dist
+```
+
+The optional third argument selects a different parent directory. The generator uses the application ID as the repository directory name and requires a new directory. It creates a Git repository on `main` with a validated `limestreet.yaml`, a lockfile, and a dependency-free static site template. Serve only the generated `dist/` directory.
+
+The template supports standalone Experience apps with no requested capabilities. GitHub repository creation and catalogue registration are separate follow-up work. See [ADR 0007](docs/adr/0007-local-repository-provisioning.md).
+
 ## OIDC sign-in
 
 1. Register a confidential OpenID Connect web client with the provider. Enable Authorization Code with S256 PKCE and `client_secret_basic`. Register the exact callback URI `http://127.0.0.1:4200/api/v1/auth/callback` for local development.

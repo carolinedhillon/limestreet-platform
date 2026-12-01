@@ -226,5 +226,13 @@ export const testSnapshot = {
       result: 'Chrome followed the stable URL to the verified preview and back to the baseline. The publisher suite confirmed release history.',
       evidence: notes + '#local-discussion-studio-release-rehearsal--1-december-2026',
     },
+    {
+      id: 'PROV-01',
+      title: 'Generate and build a standalone app repository',
+      environment: 'Local Git, offline npm and Chrome',
+      status: 'Passed',
+      result: 'The generated repository produced a valid manifest and built offline. Chrome loaded it on a separate origin. Invalid inputs and duplicate destinations were rejected.',
+      evidence: notes + '#local-repository-provisioning--1-december-2026',
+    },
   ] satisfies readonly TestCase[],
 };

@@ -54,10 +54,10 @@ export const milestones: readonly Milestone[] = [
   },
   {
     title: 'Repository provisioning and Studio',
-    status: 'Planned',
+    status: 'In progress',
     outcome: 'Start an independently deployable app from a repeatable template.',
     steps: [
-      'Define the template inputs, manifest validation and app repository naming rules.',
+      'Verified the local template contract, manifest validation and an independent offline build.',
       'Implement provisioning through a scoped GitHub App and register the created repository.',
       'Package a portable VS Code workspace, agent instructions and a full-stack template.',
     ],
@@ -67,7 +67,7 @@ export const milestones: readonly Milestone[] = [
 
 export const nextSteps = [
   { title: 'Verify the local platform', detail: 'Check the cockpit after restarting the Hub and Control API. Run the build, unit and PostgreSQL integration checks before changing the roadmap status.' },
-  { title: 'Prepare the provisioning workflow', detail: 'Define the repository template contract and expected manifest output. Start with a local fixture for the GitHub App boundary.' },
+  { title: 'Prepare the GitHub App adapter', detail: 'Use the verified template contract to define repository creation, name conflicts and catalogue registration for the scoped GitHub App.' },
 ];
 
 export const releaseGates = [

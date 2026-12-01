@@ -14,7 +14,7 @@ Sprint 1 has locked dependencies, passing Angular and NestJS builds on Node.js 2
 | LS-008 | Reference SPA | Independently hosted static experience | Standalone artifact, local preview and separate Azure origin verified |
 | LS-009 | Embedded viewer | Isolated origins and verified messaging | Planned |
 | LS-010 | CI | Locked dependency install, builds, tests, scan | GitHub CI and staging package verified. Azure CD awaits the scoped workload identity |
-| LS-011 | GitHub provisioning | Scoped GitHub App creates repo from template | Planned |
+| LS-011 | GitHub provisioning | Scoped GitHub App creates repo from template | Local template contract and independent build verified. GitHub App adapter and catalogue registration pending |
 | LS-012 | Deployment | Build immutable artifact, preview, promote, rollback | Reference app preview, promotion and rollback verified live on Azure. Hub controls and history tested with a fixture. Live adapter access pending |
 | LS-013 | Studio | VS Code workspace and portable agent skills | Planned |
 | LS-014 | Business runtime | Backend, database, storage, roles | Planned |
@@ -35,7 +35,7 @@ The Hub **Testing** view shows recorded Sprint 1 case outcomes, environments and
 | 2 | Build on Node.js 22 and run the unit and PostgreSQL integration suites. Exercise registration, duplicate handling, OIDC grants, and the degraded and recovered registry states. | Hub Testing and the execution notes |
 | 3 | Build the standalone Discussion Studio artifact. Serve it on a separate loopback origin and verify the digest, promotion and rollback fixture, and live pointer history. | Verified locally in Chrome and with the publisher integration fixture. See the [execution notes](docs/TESTING_DASHBOARD.md#local-discussion-studio-release-rehearsal--1-december-2026). |
 | 4 | Package the platform and validate the archive and its build metadata. Confirm Operations distinguishes the packaged artifact, the API process start and any recorded deployment timestamp. | Release ZIP and Operations API |
-| 5 | Define the repository template inputs and manifest output. Use a local fixture before connecting a scoped GitHub App. | Template contract and a repeatable provisioning check |
+| 5 | Define the repository template inputs and manifest output. Use a local fixture before connecting a scoped GitHub App. | Verified with the [local provisioning contract](docs/adr/0007-local-repository-provisioning.md), automated tests, and the Team Notes browser check. |
 
 The executive view in **Plan & progress** summarizes the milestone outcomes, steps, acceptance criteria and shared rollout gates. Local work can proceed while staging verification is on hold.
 
