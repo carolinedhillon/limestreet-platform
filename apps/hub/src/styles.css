@@ -244,3 +244,39 @@ form .button { margin-top: 1rem; }
 @media (max-width: 23rem) {
   .topbar .nav-link { padding-inline: .5rem; }
 }
+
+.test-snapshot { justify-content: space-between; color: var(--muted); font-size: .875rem; }
+.test-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .75rem;
+  margin: .75rem 0 1.5rem;
+}
+.test-summary > div {
+  padding: .65rem .875rem;
+  border: 1px solid var(--border);
+  border-radius: .5rem;
+  background: var(--surface);
+}
+.test-summary dt { color: var(--muted); font-size: .875rem; }
+.test-summary dd { margin: 0; font-size: 1.5rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.test-tools { grid-template-columns: minmax(0, 13rem); }
+.test-case { width: 100%; }
+.test-case-heading { display: flex; align-items: start; justify-content: space-between; gap: .75rem; }
+.test-case-heading h3, .test-case p { margin-top: .25rem; }
+.test-case p, .test-case a { font-size: .875rem; }
+.test-case p { margin-bottom: .25rem; color: var(--muted); }
+.test-status {
+  padding: .125rem .625rem;
+  border-radius: 1rem;
+  font-size: .75rem;
+  font-weight: 650;
+}
+.test-status[data-status="Passed"] { background: #e6f1fc; color: #173e72; }
+.test-status[data-status="Failed"] { background: #fce7e7; color: #932b2b; }
+.test-status[data-status="Pending"] { background: var(--surface-muted); color: var(--muted); }
+.test-status[data-status="Blocked"] { background: #fff0d8; color: #79470b; }
+
+@media (max-width: 30rem) {
+  .test-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

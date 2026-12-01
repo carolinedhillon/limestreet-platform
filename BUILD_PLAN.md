@@ -25,7 +25,7 @@ Sprint 1 has locked dependencies, passing Angular and NestJS builds on Node.js 2
 | LS-019 | Marketplace | Approved versioned skills and templates | Planned |
 | LS-020 | External access | Guest scope, expiry and separate gateway | Planned |
 
-See the [Sprint 1 testing dashboard](docs/TESTING_DASHBOARD.md) for verification by objective.
+The Hub **Testing** view shows recorded Sprint 1 case outcomes, environments and evidence. See the [Sprint 1 execution notes](docs/TESTING_DASHBOARD.md) for verification by objective.
 
 ## Release gates
 v0.1: local registry, tested builds and persistence. Verify OIDC and authorization against the target identity provider and HTTPS proxy before allowing shared access.

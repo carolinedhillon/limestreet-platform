@@ -1,5 +1,7 @@
 # Sprint 1 testing dashboard
 
+In the Hub, open **Testing** from the navigation or **Plan & progress**. The view reads a versioned results snapshot. Update the [case records](../apps/hub/src/testing-cases.ts) with the new execution date, outcome and evidence after each verification round.
+
 **Initial baseline** · 30 November 2026 · `sprint-1/foundation` · `a8912e9`
 
 **Baseline CI passed** · 4/4 unit and foundation tests · 1/1 PostgreSQL integration test · Chrome smoke checks passed. [GitHub Actions evidence](https://github.com/limestreet-platform/platform/actions/runs/46515786613)
@@ -106,3 +108,11 @@ The local Hub uses navy navigation, white panels and slate text. Chrome checks p
 | Live pipeline deployment | The deployment job was skipped. Automatic approval review blocked creating the federated CI identity and its scoped Azure roles. The existing staging revision returned healthy OIDC status. |
 
 For subsequent Sprint 1 changes, record the verified commit, dated test evidence, and any checks still pending.
+
+### Hub Testing view · 1 December 2026
+
+| Check | Result |
+|---|---|
+| Test list and filters | Local Chrome at 1,440 px and 320 px confirmed navigation from Plan & progress, all 20 cases, correct totals, all status filters, the empty state, evidence links and no horizontal overflow. |
+| Hub access and sign-in return | Chrome session fixtures confirmed that signed-out and ungranted users receive the appropriate access prompts. The OIDC integration suite verified return to Testing after sign-in and fallback to the catalogue for an unrecognized destination. |
+| Local builds and automated tests | Both Node.js 22 builds, 9 unit and foundation tests, and 2 PostgreSQL integration tests passed. |

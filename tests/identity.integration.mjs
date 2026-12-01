@@ -159,6 +159,14 @@ test('OIDC enforces catalogue and publishing grants, validates releases and keep
   assert.equal((await request('/apps', { headers: { cookie: readerCookie } })).status, 200);
   assert.equal((await register(readerCookie)).status, 403);
 
+  const testing = await signIn('reader', undefined, '?view=testing');
+  assert.equal(testing.response.status, 302);
+  assert.equal(testing.response.headers.get('location'), '/?view=testing');
+
+  const unknownView = await signIn('reader', undefined, '?view=https://wrong.example');
+  assert.equal(unknownView.response.status, 302);
+  assert.equal(unknownView.response.headers.get('location'), '/?view=catalogue');
+
   const registrar = await signIn('registrar');
   assert.equal(registrar.response.status, 302);
   const registrarCookie = cookieOf(registrar.response);

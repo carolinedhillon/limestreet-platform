@@ -3,6 +3,7 @@
   <nav aria-label="Hub">
     <a class="nav-link" href="/?view=catalogue" [attr.aria-current]="view === 'catalogue' ? 'page' : null">Catalogue</a>
     <a class="nav-link" href="/?view=progress" [attr.aria-current]="view === 'progress' ? 'page' : null">Plan &amp; progress</a>
+    <a class="nav-link" href="/?view=testing" [attr.aria-current]="view === 'testing' ? 'page' : null">Testing</a>
     <a class="nav-link" href="/?view=releases" [attr.aria-current]="view === 'releases' ? 'page' : null">Releases</a>
   </nav>
   @if (session()?.mode === 'local') {
@@ -47,6 +48,9 @@
       @if (view === 'progress') {
         <h1>Plan &amp; progress</h1>
         <p>Lime Street milestones, verified progress and the work ahead.</p>
+      } @else if (view === 'testing') {
+        <h1>Testing dashboard</h1>
+        <p>Sprint 1 test cases and recorded execution results.</p>
       } @else if (view === 'releases') {
         <h1>Releases</h1>
         <p>Preview builds, check the live version and review changes to Discussion Studio.</p>
@@ -137,6 +141,54 @@
     } @else {
       <p role="status">Loading releases…</p>
     }
+  } @else if (view === 'testing') {
+    <section aria-labelledby="test-cases-heading">
+      <div class="test-snapshot progress-links">
+        <p>Results snapshot · <time [attr.datetime]="testSnapshot.date">{{ testSnapshot.date | date:'d MMMM yyyy' }}</time></p>
+        <a [href]="testSnapshot.notes">Full execution notes</a>
+      </div>
+      <dl class="test-summary" aria-label="Execution status totals">
+        @for (item of testSummary; track item.status) {
+          <div><dt>{{ item.status }}</dt><dd>{{ item.count }}</dd></div>
+        }
+      </dl>
+      <div class="panel">
+        <div class="panel-heading">
+          <h2 id="test-cases-heading">Test cases</h2>
+          <span class="count" aria-live="polite">{{ visibleTests().length }} of {{ testSnapshot.cases.length }} cases</span>
+        </div>
+        <div class="catalogue-tools test-tools">
+          <div>
+            <label for="test-status">Execution status</label>
+            <select id="test-status" [ngModel]="testStatusFilter()" (ngModelChange)="testStatusFilter.set($event)">
+              <option value="">All statuses</option>
+              @for (item of testSummary; track item.status) {
+                <option [value]="item.status">{{ item.status }}</option>
+              }
+            </select>
+          </div>
+        </div>
+        <ul class="app-list test-list">
+          @for (testCase of visibleTests(); track testCase.id) {
+            <li>
+              <div class="test-case">
+                <div class="test-case-heading">
+                  <div>
+                    <code>{{ testCase.id }} · {{ testCase.environment }}</code>
+                    <h3>{{ testCase.title }}</h3>
+                  </div>
+                  <span class="test-status" [attr.data-status]="testCase.status">{{ testCase.status }}</span>
+                </div>
+                <p>{{ testCase.result }}</p>
+                <a [href]="testCase.evidence" [attr.aria-label]="'Evidence for ' + testCase.title">View evidence</a>
+              </div>
+            </li>
+          } @empty {
+            <li class="empty">No test cases match this status.</li>
+          }
+        </ul>
+      </div>
+    </section>
   } @else if (view === 'progress') {
     <section class="progress-section" aria-labelledby="milestones-heading">
       <h2 id="milestones-heading">Milestones</h2>
@@ -166,7 +218,7 @@
       </ol>
       <div class="progress-links">
         <a href="https://github.com/limestreet-platform/platform/blob/sprint-1/foundation/BUILD_PLAN.md">Full build plan</a>
-        <a href="https://github.com/limestreet-platform/platform/blob/sprint-1/foundation/docs/TESTING_DASHBOARD.md">Testing dashboard</a>
+        <a href="/?view=testing">Testing dashboard</a>
       </div>
     </section>
   } @else {

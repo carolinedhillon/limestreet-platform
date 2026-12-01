@@ -1,0 +1,188 @@
+export type TestStatus = 'Passed' | 'Failed' | 'Pending' | 'Blocked';
+
+type TestCase = {
+  id: string;
+  title: string;
+  environment: string;
+  status: TestStatus;
+  result: string;
+  evidence: string;
+};
+
+export const testStatuses: readonly TestStatus[] = ['Passed', 'Failed', 'Pending', 'Blocked'];
+
+const repository = 'https://github.com/limestreet-platform/platform';
+const notes = repository + '/blob/sprint-1/foundation/docs/TESTING_DASHBOARD.md';
+const ci = repository + '/actions/runs/46531312562';
+const identity = notes + '#identity-and-access-ls-005';
+const staging = notes + '#azure-staging--30-november-2026';
+const releases = notes + '#hub-progress-and-reference-release-controls--30-november-2026';
+const publisher = notes + '#landing-page-and-hub-publishing-controls--30-november-2026';
+const delivery = notes + '#azure-cicd--30-november-2026';
+
+export const testSnapshot = {
+  date: '2026-11-30',
+  notes,
+  cases: [
+    {
+      id: 'BUILD-01',
+      title: 'Install locked dependencies',
+      environment: 'GitHub Actions',
+      status: 'Passed',
+      result: 'Clean npm ci completed on Node.js 22.',
+      evidence: ci,
+    },
+    {
+      id: 'BUILD-02',
+      title: 'Build the Angular Hub',
+      environment: 'GitHub Actions',
+      status: 'Passed',
+      result: 'The Angular production bundle compiled.',
+      evidence: ci,
+    },
+    {
+      id: 'BUILD-03',
+      title: 'Build the NestJS Control API',
+      environment: 'GitHub Actions',
+      status: 'Passed',
+      result: 'The NestJS TypeScript build completed.',
+      evidence: ci,
+    },
+    {
+      id: 'BUILD-04',
+      title: 'Check dependency audit and staging package',
+      environment: 'GitHub Actions',
+      status: 'Passed',
+      result: 'The high-severity audit gate passed and the downloaded staging ZIP passed its integrity check.',
+      evidence: delivery,
+    },
+    {
+      id: 'REG-01',
+      title: 'Run migrations and seed data repeatedly',
+      environment: 'PostgreSQL 17 integration',
+      status: 'Passed',
+      result: 'Concurrent migration runs succeeded and repeated seeding produced one sample record.',
+      evidence: ci,
+    },
+    {
+      id: 'REG-02',
+      title: 'Register an application and handle duplicate IDs',
+      environment: 'PostgreSQL 17 integration',
+      status: 'Passed',
+      result: 'Concurrent registrations returned HTTP 201 and 409. The record survived an API restart.',
+      evidence: ci,
+    },
+    {
+      id: 'REG-03',
+      title: 'Validate registration input',
+      environment: 'GitHub Actions',
+      status: 'Passed',
+      result: 'Valid input was normalized. Invalid names, IDs, profiles and bodies were rejected.',
+      evidence: ci,
+    },
+    {
+      id: 'HUB-01',
+      title: 'Search and filter the catalogue',
+      environment: 'Local Chrome',
+      status: 'Passed',
+      result: 'Case-insensitive search, profile filters and the empty state worked at mobile width.',
+      evidence: notes + '#hub-catalogue-and-static-reference-release--30-november-2026',
+    },
+    {
+      id: 'HUB-02',
+      title: 'Open the landing page',
+      environment: 'Azure staging',
+      status: 'Passed',
+      result: 'Chrome checked the deployed landing page at 1,440 px and 320 px.',
+      evidence: publisher,
+    },
+    {
+      id: 'AUTH-01',
+      title: 'Deny anonymous catalogue access',
+      environment: 'Azure staging',
+      status: 'Passed',
+      result: 'Anonymous listing and registration both returned HTTP 401.',
+      evidence: staging,
+    },
+    {
+      id: 'AUTH-02',
+      title: 'Sign in with Microsoft Entra',
+      environment: 'Azure staging',
+      status: 'Passed',
+      result: 'Interactive sign-in was confirmed on staging.',
+      evidence: staging,
+    },
+    {
+      id: 'AUTH-03',
+      title: 'Enforce catalogue roles and session checks',
+      environment: 'Local OIDC integration',
+      status: 'Passed',
+      result: 'The role matrix, token validation, session rotation and sign-out passed.',
+      evidence: identity,
+    },
+    {
+      id: 'AUTH-04',
+      title: 'Verify reader-only access with Entra',
+      environment: 'Azure staging',
+      status: 'Pending',
+      result: 'The interactive staging role check is awaiting execution.',
+      evidence: staging,
+    },
+    {
+      id: 'AUTH-05',
+      title: 'Verify denial for an ungranted Entra account',
+      environment: 'Azure staging',
+      status: 'Pending',
+      result: 'The interactive staging role check is awaiting execution.',
+      evidence: staging,
+    },
+    {
+      id: 'REL-01',
+      title: 'Validate the standalone app manifest',
+      environment: 'GitHub Actions',
+      status: 'Passed',
+      result: 'The Discussion Studio manifest passed schema validation. Invalid fields and duplicate YAML keys were rejected.',
+      evidence: ci,
+    },
+    {
+      id: 'REL-02',
+      title: 'Package and verify a standalone preview',
+      environment: 'GitHub Actions',
+      status: 'Passed',
+      result: 'Artifact tests verified the source commit, page digest and overwrite protection.',
+      evidence: ci,
+    },
+    {
+      id: 'REL-03',
+      title: 'Promote and roll back a standalone release',
+      environment: 'Azure static hosting',
+      status: 'Passed',
+      result: 'Operator promotion and rollback succeeded. Chrome opened the expected release at the stable URL.',
+      evidence: releases,
+    },
+    {
+      id: 'REL-04',
+      title: 'Enforce publisher permissions and validate release changes',
+      environment: 'Local OIDC integration',
+      status: 'Passed',
+      result: 'Only publishers could promote and roll back. The API rejected cross-origin, stale and altered releases.',
+      evidence: publisher,
+    },
+    {
+      id: 'REL-05',
+      title: 'Promote and roll back through the live Hub',
+      environment: 'Azure staging',
+      status: 'Blocked',
+      result: 'The Hub managed identity needs the container-scoped release storage role.',
+      evidence: publisher,
+    },
+    {
+      id: 'CD-01',
+      title: 'Deploy the Hub through GitHub Actions',
+      environment: 'Azure staging',
+      status: 'Blocked',
+      result: 'The deployment job was skipped pending the federated CI identity and scoped Azure roles.',
+      evidence: delivery,
+    },
+  ] satisfies readonly TestCase[],
+};

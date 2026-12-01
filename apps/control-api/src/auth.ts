@@ -12,7 +12,8 @@ import { createPool } from './database';
 
 type Permission = 'catalogue:read' | 'catalogue:register' | 'release:publish';
 type Access = Permission | 'public';
-type PendingLogin = { state: string; nonce: string; verifier: string; expiresAt: number; progress?: boolean; view?: 'progress' | 'releases' };
+type ReturnView = 'progress' | 'releases' | 'testing';
+type PendingLogin = { state: string; nonce: string; verifier: string; expiresAt: number; progress?: boolean; view?: ReturnView };
 type Member = { permissions: Permission[]; expiresAt: number };
 
 declare module 'express-session' {
@@ -20,6 +21,10 @@ declare module 'express-session' {
     login?: PendingLogin;
     member?: Member;
   }
+}
+
+function isReturnView(view: unknown): view is ReturnView {
+  return view === 'progress' || view === 'releases' || view === 'testing';
 }
 
 const policy = Symbol('route-access');
@@ -152,7 +157,7 @@ export class Identity implements OnModuleDestroy {
     const view = request.query.view;
     const login: PendingLogin = {
       state: oidc.randomState(), nonce: oidc.randomNonce(), verifier, expiresAt: Date.now() + 300_000,
-      view: view === 'progress' || view === 'releases' ? view : undefined,
+      view: isReturnView(view) ? view : undefined,
     };
     const url = oidc.buildAuthorizationUrl(this.provider, {
       redirect_uri: new URL(callbackPath, this.origin).href,
@@ -193,7 +198,7 @@ export class Identity implements OnModuleDestroy {
     };
     await sessionOperation(done => request.session.save(done));
     const view = login.view ?? (login.progress ? 'progress' : undefined);
-    response.redirect(view === 'progress' || view === 'releases' ? '/?view=' + view : '/?view=catalogue');
+    response.redirect(isReturnView(view) ? '/?view=' + view : '/?view=catalogue');
   }
 
   async signOut(request: Request, response: Response) {

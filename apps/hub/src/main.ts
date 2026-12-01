@@ -3,6 +3,7 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import { HttpClient, HttpErrorResponse, provideHttpClient } from '@angular/common/http';
+import { testSnapshot, testStatuses, type TestStatus } from './testing-cases';
 
 type Profile = 'experience' | 'business' | 'intelligent';
 type AppRecord = { id: string; name: string; profile: Profile };
@@ -32,6 +33,15 @@ class Hub implements OnInit {
   private releaseTrigger: HTMLElement | null = null;
   readonly view = this.getView();
   readonly signInUrl = '/api/v1/auth/login?view=' + this.view;
+  readonly testSnapshot = testSnapshot;
+  readonly testStatusFilter = signal<TestStatus | ''>('');
+  readonly testSummary = testStatuses.map(status => ({
+    status, count: testSnapshot.cases.filter(testCase => testCase.status === status).length,
+  }));
+  readonly visibleTests = computed(() => {
+    const status = this.testStatusFilter();
+    return testSnapshot.cases.filter(testCase => !status || testCase.status === status);
+  });
   readonly releases = signal<ReleaseStatus | null>(null);
   readonly releasesFailed = signal(false);
   readonly releaseChange = signal<ReleaseChange | null>(null);
@@ -65,7 +75,7 @@ class Hub implements OnInit {
 
   private getView() {
     const view = new URLSearchParams(window.location.search).get('view');
-    return view === 'catalogue' || view === 'progress' || view === 'releases' ? view : 'home';
+    return view === 'catalogue' || view === 'progress' || view === 'releases' || view === 'testing' ? view : 'home';
   }
 
   ngOnInit() {
