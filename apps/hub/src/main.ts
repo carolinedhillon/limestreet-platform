@@ -80,7 +80,6 @@ class Hub implements OnInit {
       visibleCases: status ? group.cases.filter(testCase => testCase.status === status) : group.cases,
     })).filter(group => group.visibleCases.length > 0);
   });
-  readonly visibleTestCount = computed(() => this.visibleTestGroups().reduce((total, group) => total + group.visibleCases.length, 0));
   readonly releases = signal<ReleaseStatus | null>(null);
   readonly releasesFailed = signal(false);
   readonly releaseChange = signal<ReleaseChange | null>(null);

@@ -321,7 +321,7 @@ form .button, .form-status:not(:empty) { margin-top: .75rem; }
   gap: .4rem 1rem;
 }
 .testing-heading h1 { font-size: 1.625rem; font-weight: 650; letter-spacing: -.025em; }
-.testing-heading p, .testing-heading .progress-links, .test-filter .count { color: var(--muted); font-size: .8125rem; }
+.testing-heading p, .testing-heading .progress-links { color: var(--muted); font-size: .8125rem; }
 .testing-heading .progress-links, .test-legend { margin-inline-start: auto; }
 .test-tools { padding-block: .65rem; margin-top: .65rem; border-block: 1px solid #cfcdc9; }
 .test-filter h2 { font-size: .9375rem; }
