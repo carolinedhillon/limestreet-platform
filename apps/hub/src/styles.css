@@ -162,24 +162,26 @@ a:hover { color: var(--accent-hover); }
 .sidebar-compact { gap: 1.25rem; }
 .sidebar-compact .workspace-sidebar { flex-basis: 2.75rem; }
 .sidebar-compact .workspace-sidebar nav a { position: relative; justify-content: center; width: 2.75rem; padding-inline: 0; }
-.sidebar-compact .workspace-sidebar .icon-button::after {
+.workspace-sidebar .icon-button::after {
   top: 50%;
   inset-inline-start: calc(100% + .3rem);
   transform: translateY(-50%);
 }
 .workspace-sidebar nav ul { list-style: none; padding: 0; margin: .45rem 0 1.25rem; }
 .workspace-nav-label { padding-inline: .65rem; color: var(--muted); font-size: .75rem; font-weight: 700; }
-.topbar .workspace-nav-toggle, .topbar-account .button {
+.topbar-account .button {
   margin-inline-start: 0;
   border-radius: .5rem;
   background: transparent;
   color: var(--nav-muted);
 }
-.topbar .workspace-nav-toggle:hover, .topbar .workspace-nav-toggle:focus-visible,
 .topbar-account .button:hover, .topbar-account .button:focus-visible {
   background: var(--nav-current);
   color: var(--nav-text);
 }
+.workspace-sidebar nav ul:last-child { margin-block-end: .4rem; }
+.workspace-sidebar .workspace-nav-toggle { border-radius: .375rem; background: transparent; color: var(--accent); }
+.workspace-sidebar .workspace-nav-toggle:hover, .workspace-sidebar .workspace-nav-toggle:focus-visible { background: var(--control); color: var(--accent-hover); }
 .workspace-nav-toggle .material-icons-outlined { font-size: 1.5rem; }
 
 .landing { width: min(64rem, calc(100% - 2.5rem)); margin: 3rem auto 5rem; }
@@ -439,7 +441,7 @@ ls-operations { display: block; margin-bottom: 1.25rem; }
   .workspace-search { flex-basis: 100%; max-width: none; order: 1; }
   .landing, .hub-shell { margin-top: 1.75rem; }
   .hub-shell { flex-direction: column; gap: 1.15rem; }
-  .sidebar-compact .workspace-sidebar { display: none; }
+  .sidebar-compact .workspace-sidebar nav { display: none; }
   .workspace-sidebar { flex: none; width: 100%; }
 }
 

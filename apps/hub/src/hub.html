@@ -12,11 +12,6 @@
     </nav>
   } @else {
     @if (canRead()) {
-      <button type="button" #sidebarToggle class="button icon-button workspace-nav-toggle"
-        [attr.aria-expanded]="sidebarOpen()" aria-controls="workspace-navigation" (click)="toggleSidebar()"
-        [hubTooltip]="sidebarOpen() ? 'Collapse workspace navigation' : 'Expand workspace navigation'">
-        <span class="material-icons-outlined" aria-hidden="true">{{ sidebarOpen() ? 'first_page' : 'last_page' }}</span>
-      </button>
       <form class="workspace-search" role="search" #searchBox aria-label="Workspace"
         (ngSubmit)="submitWorkspaceSearch()" (keydown.escape)="dismissSearch(searchInput, $event)"
         (focusout)="closeSearchOnBlur(searchBox, $event.relatedTarget)">
@@ -135,6 +130,11 @@
           </ul>
         }
       </nav>
+      <button type="button" #sidebarToggle class="button icon-button workspace-nav-toggle"
+        [attr.aria-expanded]="sidebarOpen()" aria-controls="workspace-navigation" (click)="toggleSidebar()"
+        [hubTooltip]="sidebarOpen() ? 'Collapse workspace navigation' : 'Expand workspace navigation'">
+        <span class="material-icons-outlined" aria-hidden="true">{{ sidebarOpen() ? 'first_page' : 'last_page' }}</span>
+      </button>
     </aside>
 <main class="workspace-main">
   @if (view !== 'testing') {

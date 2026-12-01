@@ -62,8 +62,12 @@ test('PW-02 workspace sidebar and search find pages and catalogue entries', asyn
   const main = page.getByRole('main');
   const expandedWidth = (await main.boundingBox()).width;
   const expandedNavWidth = (await nav.boundingBox()).width;
-  const collapse = page.getByRole('button', { name: 'Collapse workspace navigation' });
-  const expand = page.getByRole('button', { name: 'Expand workspace navigation' });
+  const sidebar = page.getByRole('complementary');
+  const collapse = sidebar.getByRole('button', { name: 'Collapse workspace navigation' });
+  const expand = sidebar.getByRole('button', { name: 'Expand workspace navigation' });
+  const lastLink = nav.getByRole('link', { name: 'Architecture' });
+  const lastLinkBox = await lastLink.boundingBox();
+  expect((await collapse.boundingBox()).y).toBeGreaterThanOrEqual(lastLinkBox.y + lastLinkBox.height);
   await expect(collapse).toHaveAttribute('aria-expanded', 'true');
   await expect(collapse.locator('.material-icons-outlined')).toHaveText('first_page');
   await saveEvidence(page, testInfo, 'hub-sidebar-expanded');
@@ -76,6 +80,8 @@ test('PW-02 workspace sidebar and search find pages and catalogue entries', asyn
   await expect(catalogueLink.getByText('Catalogue')).toBeHidden();
   await expect(expand).toHaveAttribute('aria-expanded', 'false');
   await expect(expand.locator('.material-icons-outlined')).toHaveText('last_page');
+  const railLastLinkBox = await lastLink.boundingBox();
+  expect((await expand.boundingBox()).y).toBeGreaterThanOrEqual(railLastLinkBox.y + railLastLinkBox.height);
   expect((await main.boundingBox()).width).toBeGreaterThan(expandedWidth);
   await page.mouse.move(0, 0);
   await saveEvidence(page, testInfo, 'hub-sidebar-collapsed');
