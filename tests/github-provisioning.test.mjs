@@ -50,7 +50,7 @@ async function fixture(t) {
         assert.equal(method, 'POST');
         const [header, payload, signature] = incoming.headers.authorization.slice(7).split('.');
         assert.equal(JSON.parse(Buffer.from(header, 'base64url')).alg, 'RS256');
-        assert.equal(JSON.parse(Buffer.from(payload, 'base64url')).iss, 'Iv1_fixture');
+        assert.equal(JSON.parse(Buffer.from(payload, 'base64url')).iss, 'Iv1.fixture');
         assert.ok(verify('RSA-SHA256', Buffer.from(header + '.' + payload), publicKey, Buffer.from(signature, 'base64url')));
         return reply(201, { token });
       }
@@ -114,7 +114,7 @@ async function fixture(t) {
     state,
     config: {
       id: 'team-notes', name: 'Team Notes', owner: 'Example', templateOwner: 'Example', templateRepository: 'templates',
-      clientId: 'Iv1_fixture', installationId: '42', privateKey, stateDirectory,
+      clientId: 'Iv1.fixture', installationId: '42', privateKey, stateDirectory,
       githubOrigin: origin, catalogueOrigin: origin,
     },
   };

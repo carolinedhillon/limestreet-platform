@@ -85,7 +85,7 @@ function matches(record, expected) {
 export async function provisionGithubApp({ id, name, owner, templateOwner, templateRepository, stateDirectory,
   catalogueOrigin, clientId, installationId, privateKey, githubOrigin = 'https://api.github.com' }) {
   if (!accountPattern.test(owner ?? '') || !accountPattern.test(templateOwner ?? '') ||
-      !repositoryPattern.test(templateRepository ?? '') || !/^[a-z0-9_]+$/i.test(clientId ?? '') ||
+      !repositoryPattern.test(templateRepository ?? '') || !/^[a-z0-9_.]+$/i.test(clientId ?? '') ||
       !/^\d+$/.test(installationId ?? '')) {
     throw new Error('Provide a GitHub App client ID, installation ID, destination owner, and template repository');
   }
