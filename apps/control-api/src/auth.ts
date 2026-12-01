@@ -10,7 +10,7 @@ import * as oidc from 'openid-client';
 import type { Pool } from 'pg';
 import { createPool } from './database';
 
-type Permission = 'catalogue:read' | 'catalogue:register' | 'release:publish';
+type Permission = 'catalogue:read' | 'catalogue:register' | 'release:publish' | 'connector:manage';
 type Access = Permission | 'public';
 type ReturnView = 'progress' | 'releases' | 'testing' | 'operations' | 'architecture';
 type PendingLogin = { state: string; nonce: string; verifier: string; expiresAt: number; progress?: boolean; view?: ReturnView };
@@ -54,7 +54,10 @@ function rolePermissions(roles: unknown): Permission[] {
   const granted: Permission[] = [];
   if (roles.includes('reader') || roles.includes('registrar') || roles.includes('publisher')) granted.push('catalogue:read');
   if (roles.includes('registrar')) granted.push('catalogue:register');
-  if (roles.includes('publisher')) granted.push('release:publish');
+  if (roles.includes('publisher')) {
+    granted.push('release:publish');
+    granted.push('connector:manage');
+  }
   return granted;
 }
 

@@ -255,6 +255,17 @@ Chrome checked the public menu and expanded content, the workspace sidebar, and 
 | Business login | After explicit approval of the temporary Entra grant, a one-shot private Azure job created the `business_notes_staging_app` password login and verified TLS, Business schema DDL and the absence of server-admin, database-creation and role-creation privileges. The connection is recorded in the ignored local environment file. The confidential runtime secret is configured on the deployed Container App. |
 | Cleanup | Revoked the temporary PostgreSQL administrator grant and confirmed that the bootstrap job and managed identity had been removed. The Hub health endpoint remained available. |
 
+### Connector foundation · 1 December 2026
+
+| Check | Result |
+|---|---|
+| Contracts | The API exposes GitHub repository and Azure Storage contracts with explicit credential types and approved scopes. |
+| Secret handling | The API accepts secret references only for GitHub grants and stores no credential values. Azure Storage grants use managed identity and reject secret references. |
+| Grant validation | Invalid connector IDs, applications, scopes and secret references are rejected; expiry values are normalized to ISO timestamps. |
+| Authorization | Publishers receive `connector:manage`; readers and registrars do not. Catalogue readers can list grants for an application. |
+| Persistence | PostgreSQL migration `004_connector_grants.sql` stores per-application scoped grants and cascade-deletes them with the application. |
+| Verification | 20 unit tests and 3 PostgreSQL integration suites passed under Node.js 22 after the connector foundation was added. |
+
 ### Desktop Playwright evidence · 1 December 2026
 
 Eight cases passed in desktop Chrome at 1440 × 900. The full testing row was also captured at 1440 × 1440 with the sidebar in icon-only mode. The Hub cases use synthetic API responses. The Business cases run the generated release over both direct and proxy-terminated HTTPS against the local OIDC provider fixture and isolated PostgreSQL schemas.
