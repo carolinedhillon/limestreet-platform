@@ -23,6 +23,7 @@ type ActionNotice = { message: string; state: 'healthy' | 'unavailable' };
 type Session = {
   mode: 'local' | 'oidc';
   signedIn: boolean;
+  displayName?: string;
   permissions: ('catalogue:read' | 'catalogue:register' | 'release:publish')[];
 };
 

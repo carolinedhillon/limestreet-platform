@@ -14,7 +14,7 @@ type Permission = 'catalogue:read' | 'catalogue:register' | 'release:publish';
 type Access = Permission | 'public';
 type ReturnView = 'progress' | 'releases' | 'testing' | 'operations' | 'architecture';
 type PendingLogin = { state: string; nonce: string; verifier: string; expiresAt: number; progress?: boolean; view?: ReturnView };
-type Member = { permissions: Permission[]; expiresAt: number };
+type Member = { permissions: Permission[]; expiresAt: number; displayName?: string };
 
 declare module 'express-session' {
   interface SessionData {
@@ -142,6 +142,7 @@ export class Identity implements OnModuleDestroy {
       mode: this.mode,
       signedIn: this.local || signedIn,
       permissions: this.local ? permissions : signedIn ? member.permissions : [],
+      ...(signedIn && member.displayName ? { displayName: member.displayName } : {}),
     };
   }
 
@@ -159,9 +160,11 @@ export class Identity implements OnModuleDestroy {
       state: oidc.randomState(), nonce: oidc.randomNonce(), verifier, expiresAt: Date.now() + 300_000,
       view: isReturnView(view) ? view : undefined,
     };
+    const supportedScopes = this.provider.serverMetadata().scopes_supported;
+    const scope = !supportedScopes || supportedScopes.includes('profile') ? 'openid profile' : 'openid';
     const url = oidc.buildAuthorizationUrl(this.provider, {
       redirect_uri: new URL(callbackPath, this.origin).href,
-      scope: 'openid',
+      scope,
       state: login.state,
       nonce: login.nonce,
       code_challenge: await oidc.calculatePKCECodeChallenge(verifier),
@@ -191,10 +194,12 @@ export class Identity implements OnModuleDestroy {
       throw new UnauthorizedException('Could not verify sign-in. Start again from the Hub.');
     }
     if (!claims?.sub) throw new UnauthorizedException('Sign-in returned no identity');
+    const displayName = typeof claims.name === 'string' ? claims.name.trim() : '';
     await sessionOperation(done => request.session.regenerate(done));
     request.session.member = {
       permissions: rolePermissions(claims[this.rolesClaim]),
       expiresAt: Date.now() + lifetime,
+      ...(displayName ? { displayName } : {}),
     };
     await sessionOperation(done => request.session.save(done));
     const view = login.view ?? (login.progress ? 'progress' : undefined);

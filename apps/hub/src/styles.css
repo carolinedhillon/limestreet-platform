@@ -67,7 +67,7 @@ a:hover { color: var(--accent-hover); }
 }
 .brand img { flex: none; }
 .brand:hover { color: inherit; }
-.brand-context, .environment { color: var(--nav-muted); font-weight: 500; }
+.brand-context { color: var(--nav-muted); font-weight: 500; }
 .landing-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem; margin-inline-start: auto; }
 .nav-link {
   display: inline-flex;
@@ -83,8 +83,17 @@ a:hover { color: var(--accent-hover); }
 }
 .nav-link:hover { background: var(--nav-current); color: var(--nav-text); }
 .landing-nav-workspace { color: var(--nav-text); font-weight: 700; }
-.environment { flex: none; margin-inline-start: auto; color: var(--nav-muted); font-size: .75rem; }
-.topbar > .button { flex: none; margin-inline-start: auto; }
+.topbar-account {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  min-width: 0;
+  margin-inline-start: auto;
+  font-size: .875rem;
+}
+.topbar-account .account-icon { flex: none; color: var(--nav-muted); font-size: 1.25rem; }
+.account-name { overflow: hidden; max-width: min(16rem, 24vw); text-overflow: ellipsis; white-space: nowrap; }
+.topbar-account .button { flex: none; }
 
 .workspace-search { position: relative; flex: 1 1 24rem; max-width: 32rem; min-width: 0; }
 .workspace-search-field {
@@ -152,13 +161,14 @@ a:hover { color: var(--accent-hover); }
 .workspace-sidebar { flex: 0 0 11rem; }
 .workspace-sidebar nav ul { list-style: none; padding: 0; margin: .45rem 0 1.25rem; }
 .workspace-nav-label { padding-inline: .65rem; color: var(--muted); font-size: .75rem; font-weight: 700; }
-.topbar .workspace-nav-toggle {
+.topbar .workspace-nav-toggle, .topbar-account .button {
   margin-inline-start: 0;
   border-radius: .5rem;
   background: transparent;
   color: var(--nav-muted);
 }
-.topbar .workspace-nav-toggle:hover, .topbar .workspace-nav-toggle:focus-visible {
+.topbar .workspace-nav-toggle:hover, .topbar .workspace-nav-toggle:focus-visible,
+.topbar-account .button:hover, .topbar-account .button:focus-visible {
   background: var(--nav-current);
   color: var(--nav-text);
 }
@@ -394,7 +404,6 @@ ls-operations { display: block; margin-bottom: 1.25rem; }
 
 @media (max-width: 47rem) {
   .topbar { flex-wrap: wrap; gap: .4rem; }
-  .topbar .environment { display: none; }
   .landing-nav { flex: 1 0 100%; margin-inline-start: 0; }
   .workspace-search { flex-basis: 100%; max-width: none; order: 1; }
   .landing, .hub-shell { margin-top: 1.75rem; }

@@ -39,10 +39,18 @@
         }
       </form>
     }
-    @if (session()?.mode === 'local') {
-      <span class="environment">Local development</span>
-    } @else if (session()?.signedIn) {
-      <button type="button" class="button icon-button tooltip-end" [disabled]="signingOut()" (click)="signOut()" hubTooltip="Sign out"><span class="material-icons-outlined" aria-hidden="true">logout</span></button>
+    @if (session(); as account) {
+      @if (account.signedIn) {
+        <div class="topbar-account">
+          <span class="material-icons-outlined account-icon" aria-hidden="true">account_circle</span>
+          @if (account.mode === 'local') {
+            <span class="account-name">Local development</span>
+          } @else {
+            <bdi class="account-name" [title]="account.displayName || 'Signed-in user'">{{ account.displayName || 'Signed-in user' }}</bdi>
+            <button type="button" class="button icon-button tooltip-end" [disabled]="signingOut()" (click)="signOut()" hubTooltip="Sign out"><span class="material-icons-outlined" aria-hidden="true">logout</span></button>
+          }
+        </div>
+      }
     }
   }
 </header>

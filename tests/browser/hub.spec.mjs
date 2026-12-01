@@ -56,6 +56,7 @@ test('PW-01 public landing exposes its menu and demo links', async ({ page }, te
 test('PW-02 workspace sidebar and search find pages and catalogue entries', async ({ page }, testInfo) => {
   await page.goto('/?view=catalogue');
   const nav = page.getByRole('navigation', { name: 'Workspace navigation' });
+  await expect(page.getByRole('banner').getByText('Local development')).toBeVisible();
   await expect(nav.getByRole('link', { name: 'Catalogue' })).toHaveAttribute('aria-current', 'page');
   await expect(page.getByRole('link', { name: 'Open repository for Demo Notes' })).toHaveAttribute('href', app.repositoryUrl);
   const main = page.getByRole('main');
@@ -196,13 +197,18 @@ test('PW-05 architecture shows platform and independent release flows', async ({
 });
 
 test('PW-07 workspace requires a session and catalogue access', async ({ page }, testInfo) => {
-  let signedIn = false;
+  const anonymous = { mode: 'oidc', signedIn: false, permissions: [] };
+  let session = anonymous;
   const apiRequests = [];
   await page.route('**/api/v1/**', route => {
     const path = new URL(route.request().url()).pathname;
     apiRequests.push(path);
     if (path === '/api/v1/auth/session') {
-      return route.fulfill({ json: { mode: 'oidc', signedIn, permissions: [] } });
+      return route.fulfill({ json: session });
+    }
+    if (path === '/api/v1/auth/logout' && route.request().method() === 'POST') {
+      session = anonymous;
+      return route.fulfill({ status: 204 });
     }
     return route.abort();
   });
@@ -218,12 +224,28 @@ test('PW-07 workspace requires a session and catalogue access', async ({ page },
     await expect(page.getByRole('navigation', { name: 'Workspace navigation' })).toBeHidden();
     await expect(page.getByRole('search')).toBeHidden();
   }
+  const topbar = page.getByRole('banner');
+  await expect(topbar.locator('.account-name')).toHaveCount(0);
   expect(new Set(apiRequests)).toEqual(new Set(['/api/v1/auth/session']));
   await saveEvidence(page, testInfo, 'hub-sign-in');
 
-  signedIn = true;
+  session = { ...anonymous, signedIn: true };
   await page.reload();
   await expect(page.getByText('Your account does not have catalogue access.')).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Workspace navigation' })).toBeHidden();
   await expect(page.getByRole('search')).toBeHidden();
+
+  await expect(topbar.getByText('Signed-in user')).toBeVisible();
+
+  session = { ...anonymous, signedIn: true, displayName: 'Morgan Lee', permissions: ['catalogue:read'] };
+  await page.goto('/?view=testing');
+  await expect(topbar.getByText('Morgan Lee')).toBeVisible();
+  const signOut = topbar.getByRole('button', { name: 'Sign out' });
+  await expect(signOut).toBeVisible();
+  await saveEvidence(page, testInfo, 'hub-signed-in-user');
+
+  await signOut.click();
+  await expect(page).toHaveURL('/');
+  await expect(topbar.getByText('Morgan Lee')).toHaveCount(0);
+  await expect(signOut).toHaveCount(0);
 });

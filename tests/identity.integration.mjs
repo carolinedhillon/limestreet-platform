@@ -129,6 +129,8 @@ test('OIDC enforces catalogue and publishing grants, validates releases and keep
     });
   }
 
+  const anonymous = { mode: 'oidc', signedIn: false, permissions: [] };
+  assert.deepEqual(await (await request('/auth/session')).json(), anonymous);
   assert.equal((await request('/health')).status, 200);
   assert.equal((await request('/apps')).status, 401);
   assert.equal((await register('')).status, 401);
@@ -156,7 +158,7 @@ test('OIDC enforces catalogue and publishing grants, validates releases and keep
   assert.notEqual(readerCookie, reader.pendingCookie);
   assert.equal((await request('/apps', { headers: { cookie: reader.pendingCookie } })).status, 401);
   assert.deepEqual(await (await request('/auth/session', { headers: { cookie: readerCookie } })).json(), {
-    mode: 'oidc', signedIn: true, permissions: ['catalogue:read'],
+    mode: 'oidc', signedIn: true, permissions: ['catalogue:read'], displayName: 'Morgan Lee',
   });
   assert.equal((await request('/apps', { headers: { cookie: readerCookie } })).status, 200);
   assert.equal((await register(readerCookie)).status, 403);
@@ -222,5 +224,6 @@ test('OIDC enforces catalogue and publishing grants, validates releases and keep
     method: 'POST', headers: { origin, cookie: registrarCookie },
   });
   assert.equal(logout.status, 204);
+  assert.deepEqual(await (await request('/auth/session', { headers: { cookie: registrarCookie } })).json(), anonymous);
   assert.equal((await request('/apps', { headers: { cookie: registrarCookie } })).status, 401);
 });

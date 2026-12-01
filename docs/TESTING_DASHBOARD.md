@@ -219,6 +219,6 @@ Seven cases passed in desktop Chrome at 1440 × 900. The full testing row was al
 | PW-04 | Service health and deployment revision | Passed | [Operations](evidence/playwright/2026-12-01/hub-operations.png) |
 | PW-05 | Platform request path and independent app release path | Passed | [Architecture](evidence/playwright/2026-12-01/hub-architecture.png) |
 | PW-06 | Anonymous denial, Reader controls, Editor save, reload, and sign-out | Passed | [Reader](evidence/playwright/2026-12-01/business-reader.png) · [Editor](evidence/playwright/2026-12-01/business-editor.png) |
-| PW-07 | Workspace deep links require OIDC sign-in and a catalogue read grant | Passed | [Workspace sign-in](evidence/playwright/2026-12-01/hub-sign-in.png) |
+| PW-07 | Workspace sign-in and catalogue access, signed-in name in the top bar, and sign-out | Passed | [Workspace sign-in](evidence/playwright/2026-12-01/hub-sign-in.png) · [Signed-in top bar](evidence/playwright/2026-12-01/hub-signed-in-user.png) |
 
 The [Hub cases](../tests/browser/hub.spec.mjs) and [Business case](../tests/browser/business.spec.mjs) run with `npm run test:browser`. Each run saves and attaches screenshots to the local HTML report. Open it with `npx playwright show-report dist/playwright-report`. See the [setup instructions](../README.md#desktop-browser-evidence).

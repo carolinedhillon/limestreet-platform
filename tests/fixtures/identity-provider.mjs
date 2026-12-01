@@ -21,6 +21,7 @@ export async function startProvider({ callbackPath = '/api/v1/auth/callback' } =
         token_endpoint: issuer + '/token',
         jwks_uri: issuer + '/jwks',
         response_types_supported: ['code'],
+        scopes_supported: ['openid', 'profile'],
         subject_types_supported: ['public'],
         id_token_signing_alg_values_supported: ['RS256'],
         token_endpoint_auth_methods_supported: ['client_secret_basic'],
@@ -42,6 +43,7 @@ export async function startProvider({ callbackPath = '/api/v1/auth/callback' } =
         challenge: query.get('code_challenge'),
         redirectUri: target.href,
         role,
+        scope: query.get('scope'),
       });
       target.searchParams.set('code', code);
       target.searchParams.set('state', query.get('state'));
@@ -64,6 +66,7 @@ export async function startProvider({ callbackPath = '/api/v1/auth/callback' } =
       const claims = {
         iss: grant.role === 'wrong-issuer' ? issuer + '/another-tenant' : issuer,
         sub: 'fixture-user',
+        ...(grant.scope?.split(' ').includes('profile') ? { name: ' Morgan Lee ' } : {}),
         aud: grant.role === 'wrong-audience' ? 'another-client' : clientId,
         nonce: grant.role === 'wrong-nonce' ? 'wrong-nonce' : grant.nonce,
         exp: now + (grant.role === 'expired' ? -3600 : 300),
