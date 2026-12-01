@@ -119,7 +119,7 @@
     }
   </main>
 } @else {
-<div class="hub-shell" [class.sidebar-compact]="!sidebarOpen()">
+<div class="hub-shell" [class.sidebar-compact]="!sidebarOpen()" [class.testing-shell]="view === 'testing'">
     <aside class="workspace-sidebar" (keydown.escape)="closeSidebar($event)">
       <nav id="workspace-navigation" aria-label="Workspace navigation">
         @for (group of navGroups; track group.label) {
@@ -137,32 +137,31 @@
       </nav>
     </aside>
 <main class="workspace-main">
-  <div class="page-heading" [class.testing-heading]="view === 'testing'">
-    <div>
-      @if (view === 'progress') {
-        <h1><span class="material-icons-outlined heading-icon" aria-hidden="true">assignment</span><span>Plan &amp; progress</span></h1>
-        <p>Sprint 1 executive summary, delivery milestones and next steps.</p>
-      } @else if (view === 'testing') {
-        <h1>Testing dashboard</h1>
-        <p>Sprint 1 test cases and recorded execution results.</p>
-      } @else if (view === 'operations') {
-        <h1><span class="material-icons-outlined heading-icon" aria-hidden="true">monitor_heart</span><span>Platform operations</span></h1>
-        <p>Check service health and see what is running in this environment.</p>
-      } @else if (view === 'architecture') {
-        <h1><span class="material-icons-outlined heading-icon" aria-hidden="true">account_tree</span><span>Architecture</span></h1>
-        <p>How the platform serves users and how applications ship independently.</p>
-      } @else if (view === 'releases') {
-        <h1><span class="material-icons-outlined heading-icon" aria-hidden="true">publish</span><span>Releases</span></h1>
-        <p>Preview builds, check the live version and review changes to Discussion Studio.</p>
-      } @else {
-        <h1><span class="material-icons-outlined heading-icon" aria-hidden="true">apps</span><span>Application catalogue</span></h1>
-        <p>Browse and register applications in your development workspace.</p>
+  @if (view !== 'testing') {
+    <div class="page-heading">
+      <div>
+        @if (view === 'progress') {
+          <h1><span class="material-icons-outlined heading-icon" aria-hidden="true">assignment</span><span>Plan &amp; progress</span></h1>
+          <p>Sprint 1 executive summary, delivery milestones and next steps.</p>
+        } @else if (view === 'operations') {
+          <h1><span class="material-icons-outlined heading-icon" aria-hidden="true">monitor_heart</span><span>Platform operations</span></h1>
+          <p>Check service health and see what is running in this environment.</p>
+        } @else if (view === 'architecture') {
+          <h1><span class="material-icons-outlined heading-icon" aria-hidden="true">account_tree</span><span>Architecture</span></h1>
+          <p>How the platform serves users and how applications ship independently.</p>
+        } @else if (view === 'releases') {
+          <h1><span class="material-icons-outlined heading-icon" aria-hidden="true">publish</span><span>Releases</span></h1>
+          <p>Preview builds, check the live version and review changes to Discussion Studio.</p>
+        } @else {
+          <h1><span class="material-icons-outlined heading-icon" aria-hidden="true">apps</span><span>Application catalogue</span></h1>
+          <p>Browse and register applications in your development workspace.</p>
+        }
+      </div>
+      @if (view === 'catalogue' && canRegister()) {
+        <a class="button icon-button tooltip-end primary" href="#register" hubTooltip="Register application"><span class="material-icons-outlined" aria-hidden="true">add</span></a>
       }
     </div>
-    @if (view === 'catalogue' && canRegister()) {
-      <a class="button icon-button tooltip-end primary" href="#register" hubTooltip="Register application"><span class="material-icons-outlined" aria-hidden="true">add</span></a>
-    }
-  </div>
+  }
   @if (signOutFailed()) {
     <p role="alert">Sign-out failed. Try again.</p>
   }
@@ -239,74 +238,70 @@
     }
   } @else if (view === 'testing') {
     <section aria-labelledby="test-cases-heading">
-      <div class="test-snapshot progress-links">
-        <p>Results snapshot · <time [attr.datetime]="testSnapshot.date">{{ testSnapshot.date | date:'d MMMM yyyy' }}</time></p>
+      <header class="testing-heading">
+        <h1>Testing dashboard</h1>
+        <p>Sprint 1 · <time [attr.datetime]="testSnapshot.date">{{ testSnapshot.date | date:'d MMMM yyyy' }}</time></p>
         <div class="progress-links">
           <a [href]="testSnapshot.notes + '#desktop-playwright-evidence--1-december-2026'">Playwright evidence</a>
           <a [href]="testSnapshot.notes">Full execution notes</a>
         </div>
-      </div>
-      <div>
-        <div class="section-heading">
-          <h2 id="test-cases-heading"><span class="material-icons-outlined heading-icon" aria-hidden="true">checklist</span><span>Test cases by area</span></h2>
+      </header>
+      <div class="test-tools">
+        <div class="test-filter">
+          <h2 id="test-cases-heading">Test cases by area</h2>
+          <select aria-label="Execution status" [ngModel]="testStatusFilter()" (ngModelChange)="testStatusFilter.set($event)">
+            <option value="">All statuses</option>
+            @for (item of testSummary; track item.status) {
+              <option [value]="item.status">{{ item.status }}</option>
+            }
+          </select>
           <span class="count" aria-live="polite">{{ visibleTestCount() }} of {{ testSnapshot.cases.length }} cases</span>
         </div>
-        <div class="catalogue-tools test-tools">
-          <div>
-            <label for="test-status">Execution status</label>
-            <select id="test-status" [ngModel]="testStatusFilter()" (ngModelChange)="testStatusFilter.set($event)">
-              <option value="">All statuses</option>
-              @for (item of testSummary; track item.status) {
-                <option [value]="item.status">{{ item.status }}</option>
+        <section class="test-legend" aria-labelledby="test-legend-heading">
+          <h3 id="test-legend-heading"><span class="material-icons-outlined heading-icon" aria-hidden="true">info</span><span>Status legend</span></h3>
+          <dl class="test-summary" aria-label="Execution status totals">
+            @for (item of testSummary; track item.status) {
+              <div class="test-status" [attr.data-status]="item.status">
+                <dt><span class="material-icons-outlined" aria-hidden="true">{{ testStatusIcons[item.status] }}</span>{{ item.status }}</dt>
+                <dd>{{ item.count }}</dd>
+              </div>
+            }
+          </dl>
+        </section>
+      </div>
+      <div class="test-groups" role="region" aria-label="Test areas" tabindex="0">
+        @for (group of visibleTestGroups(); track group.id) {
+          <section class="test-group" [attr.aria-labelledby]="'test-group-' + group.id">
+            <h3 [id]="'test-group-' + group.id">
+              <span class="material-icons-outlined heading-icon" aria-hidden="true">{{ group.icon }}</span><span>{{ group.label }}</span>
+            </h3>
+            <ul class="test-group-summary" aria-label="Area status totals">
+              @for (item of group.summary; track item.status) {
+                <li class="test-status" [attr.data-status]="item.status">
+                  <span class="test-status-count" role="img" [attr.aria-label]="item.count + ' ' + item.status.toLowerCase()" [title]="item.count + ' ' + item.status.toLowerCase()">
+                    <span class="material-icons-outlined" aria-hidden="true">{{ testStatusIcons[item.status] }}</span>
+                    <span aria-hidden="true">{{ item.count }}</span>
+                  </span>
+                </li>
               }
-            </select>
-          </div>
-          <section class="test-legend" aria-labelledby="test-legend-heading">
-            <h3 id="test-legend-heading"><span class="material-icons-outlined heading-icon" aria-hidden="true">info</span><span>Status legend</span></h3>
-            <dl class="test-summary" aria-label="Execution status totals">
-              @for (item of testSummary; track item.status) {
-                <div class="test-status" [attr.data-status]="item.status">
-                  <dt><span class="material-icons-outlined" aria-hidden="true">{{ testStatusIcons[item.status] }}</span>{{ item.status }}</dt>
-                  <dd>{{ item.count }}</dd>
-                </div>
-              }
-            </dl>
-          </section>
-        </div>
-        <div class="test-groups" role="region" aria-label="Test areas" tabindex="0">
-          @for (group of visibleTestGroups(); track group.id) {
-            <section class="test-group" [attr.aria-labelledby]="'test-group-' + group.id">
-              <h3 [id]="'test-group-' + group.id">
-                <span class="material-icons-outlined heading-icon" aria-hidden="true">{{ group.icon }}</span><span>{{ group.label }}</span>
-              </h3>
-              <ul class="test-group-summary" aria-label="Area status totals">
-                @for (item of group.summary; track item.status) {
-                  <li class="test-status" [attr.data-status]="item.status">
-                    <span class="test-status-count" role="img" [attr.aria-label]="item.count + ' ' + item.status.toLowerCase()" [title]="item.count + ' ' + item.status.toLowerCase()">
-                      <span class="material-icons-outlined" aria-hidden="true">{{ testStatusIcons[item.status] }}</span>
-                      <span aria-hidden="true">{{ item.count }}</span>
+            </ul>
+            <ul class="test-list" aria-label="Cases">
+              @for (testCase of group.visibleCases; track testCase.id) {
+                <li>
+                  <button type="button" #caseTrigger class="test-case" aria-haspopup="dialog"
+                    (click)="openTestCase(testCase, testCaseDialog, caseTrigger)">
+                    <span class="test-status" [attr.data-status]="testCase.status" role="img" [attr.aria-label]="testCase.status" [title]="testCase.status">
+                      <span class="material-icons-outlined" aria-hidden="true">{{ testStatusIcons[testCase.status] }}</span>
                     </span>
-                  </li>
-                }
-              </ul>
-              <ul class="test-list" aria-label="Cases">
-                @for (testCase of group.visibleCases; track testCase.id) {
-                  <li>
-                    <button type="button" #caseTrigger class="test-case" aria-haspopup="dialog"
-                      (click)="openTestCase(testCase, testCaseDialog, caseTrigger)">
-                      <span class="test-status" [attr.data-status]="testCase.status" role="img" [attr.aria-label]="testCase.status" [title]="testCase.status">
-                        <span class="material-icons-outlined" aria-hidden="true">{{ testStatusIcons[testCase.status] }}</span>
-                      </span>
-                      <span class="test-case-title">{{ testCase.title }}</span>
-                    </button>
-                  </li>
-                }
-              </ul>
-            </section>
-          } @empty {
-            <p class="empty">No test cases match this status.</p>
-          }
-        </div>
+                    <span class="test-case-title">{{ testCase.title }}</span>
+                  </button>
+                </li>
+              }
+            </ul>
+          </section>
+        } @empty {
+          <p class="empty">No test cases match this status.</p>
+        }
       </div>
     </section>
     <dialog #testCaseDialog class="test-case-dialog" aria-labelledby="test-case-dialog-title">
