@@ -42,7 +42,10 @@ test('PostgreSQL registry serves seeded records, handles conflicts and persists 
       });
     }
     assert.equal((await register({ id: 'Bad' })).status, 400);
-    const record = { id: 'test-app', name: 'Registry test', profile: 'business' };
+    assert.equal((await register({ id: 'bad-url', name: 'Bad URL', profile: 'experience', repositoryUrl: 'http://example.test/app' })).status, 400);
+    const record = {
+      id: 'test-app', name: 'Registry test', profile: 'business', repositoryUrl: 'https://github.com/example/test-app',
+    };
     const results = await Promise.all([register(record), register(record)]);
     assert.deepEqual(results.map(result => result.status).sort(), [201, 409]);
     assert.deepEqual(await results.find(result => result.status === 201).json(), record);

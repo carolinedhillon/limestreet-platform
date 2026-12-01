@@ -234,5 +234,21 @@ export const testSnapshot = {
       result: 'The generated repository produced a valid manifest and built offline. Chrome loaded it on a separate origin. Invalid inputs and duplicate destinations were rejected.',
       evidence: notes + '#local-repository-provisioning--1-december-2026',
     },
+    {
+      id: 'PROV-02',
+      title: 'Recover private repository provisioning and catalogue registration',
+      environment: 'Local GitHub App fixture and PostgreSQL integration',
+      status: 'Passed',
+      result: 'The adapter recovered from a lost creation response and a catalogue outage. PostgreSQL retained repository links across restart.',
+      evidence: notes + '#github-app-provisioning-fixture--1-december-2026',
+    },
+    {
+      id: 'PROV-03',
+      title: 'Provision a private repository with a live GitHub App',
+      environment: 'Designated GitHub test organization',
+      status: 'Pending',
+      result: 'The live rehearsal awaits the dedicated test installation and template repository.',
+      evidence: notes + '#github-app-provisioning-fixture--1-december-2026',
+    },
   ] satisfies readonly TestCase[],
 };

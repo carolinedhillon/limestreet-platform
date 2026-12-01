@@ -47,6 +47,31 @@ The optional third argument selects a different parent directory. The generator 
 
 The template supports standalone Experience apps with no requested capabilities. GitHub repository creation and catalogue registration are separate follow-up work. See [ADR 0007](docs/adr/0007-local-repository-provisioning.md).
 
+### Provision through a GitHub App
+
+The operator command creates a private repository from a GitHub template and registers its URL with the local catalogue. Apply the database migration and leave the loopback Control API running in local development mode.
+
+Prepare the template with `node scripts/provision-app.mjs template-experience "Limestreet Experience Template"`. In the designated test organization, publish that generated tree on `main` and enable GitHub's template repository setting. Use a dedicated GitHub App installation with access to the template and the newly created repositories. GitHub documents the Repository creation write and Contents permission combination for template creation. The adapter also needs Contents write to initialize the generated app files. [GitHub template creation permissions](https://docs.github.com/en/rest/repos/repos#create-a-repository-using-a-template)
+
+Set these environment variables for the operator process.
+
+| Variable | Value |
+|---|---|
+| `LIMESTREET_GITHUB_CLIENT_ID` | GitHub App client ID |
+| `LIMESTREET_GITHUB_INSTALLATION_ID` | Test installation ID |
+| `LIMESTREET_GITHUB_PRIVATE_KEY_FILE` | Path to the App private key outside the checkout |
+| `LIMESTREET_GITHUB_OWNER` | Destination test organization |
+| `LIMESTREET_GITHUB_TEMPLATE_OWNER` | Template repository owner |
+| `LIMESTREET_GITHUB_TEMPLATE_REPO` | Template repository name |
+| `LIMESTREET_CATALOGUE_ORIGIN` | Optional loopback API origin. Defaults to `http://127.0.0.1:3000` |
+| `LIMESTREET_GITHUB_PROVISION_STATE` | Optional operation state directory. Defaults to the ignored `.limestreet/provisioning/` |
+
+```sh
+node scripts/provision-github-app.mjs team-notes "Team Notes"
+```
+
+If a request fails after GitHub creates the repository, keep the operation state and rerun the same command with the same configuration. The adapter checks the saved marker, confirms the repository is private, and either resumes initialization or retries catalogue registration. A conflicting repository or catalogue entry requires operator review. See [ADR 0008](docs/adr/0008-github-app-provisioning.md).
+
 ## OIDC sign-in
 
 1. Register a confidential OpenID Connect web client with the provider. Enable Authorization Code with S256 PKCE and `client_secret_basic`. Register the exact callback URI `http://127.0.0.1:4200/api/v1/auth/callback` for local development.

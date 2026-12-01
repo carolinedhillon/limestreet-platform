@@ -10,7 +10,7 @@ import { milestones, nextSteps, releaseGates } from './roadmap';
 import { testSnapshot, testStatuses, type TestStatus } from './testing-cases';
 
 type Profile = 'experience' | 'business' | 'intelligent';
-type AppRecord = { id: string; name: string; profile: Profile };
+type AppRecord = { id: string; name: string; profile: Profile; repositoryUrl?: string };
 type ReleaseStatus = { enabled: false } | {
   enabled: true;
   liveUrl: string;

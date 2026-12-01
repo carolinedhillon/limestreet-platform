@@ -360,7 +360,13 @@
           <ul class="app-list">
             @for (app of visibleApps(); track app.id) {
               <li>
-                <div><h3><span class="material-icons-outlined heading-icon" aria-hidden="true">apps</span><span>{{ app.name }}</span></h3><code>{{ app.id }}</code></div>
+                <div>
+                  <h3><span class="material-icons-outlined heading-icon" aria-hidden="true">apps</span><span>{{ app.name }}</span></h3>
+                  <code>{{ app.id }}</code>
+                  @if (app.repositoryUrl; as url) {
+                    <small><a [href]="url" [attr.aria-label]="'Open repository for ' + app.name">Open repository</a></small>
+                  }
+                </div>
                 <span class="profile">{{ app.profile }}</span>
               </li>
             } @empty {

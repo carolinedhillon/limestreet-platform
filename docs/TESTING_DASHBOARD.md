@@ -162,3 +162,13 @@ Chrome checked the public menu and expanded content, the workspace sidebar, and 
 | Template contract | Automated tests verified Git initialization, manifest schema validation, safe display name rendering, invalid input rejection, and collision handling that preserves the existing repository. |
 | Independent build | Team Notes passed an offline locked install and built its own `dist/index.html`. Chrome loaded it on a separate local origin at 320 px and confirmed that the manifest was outside the served site. |
 | Platform verification | Both builds and all 11 unit and foundation tests passed locally. |
+
+### GitHub App provisioning fixture · 1 December 2026
+
+| Check | Result |
+|---|---|
+| Private creation and recovery | The local GitHub fixture verified the signed App JWT, private template request, non-forced initialization commit, and recovery after a lost creation response and a catalogue outage. One repository was created and initialized. |
+| Conflicts | The adapter refused an unrelated repository, a conflicting catalogue entry, and an unexpected template snapshot. |
+| Catalogue link | PostgreSQL integration verified validation and persistence across restart. Chrome showed the repository link on its catalogue record. |
+| Builds and automated tests | Both platform builds, 14 unit and foundation tests, and 2 PostgreSQL integration tests passed locally. |
+| Live GitHub App | Pending. The dedicated test installation and template settings are absent from the local environment. |
