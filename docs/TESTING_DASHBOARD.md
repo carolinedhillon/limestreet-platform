@@ -227,9 +227,19 @@ Chrome checked the public menu and expanded content, the workspace sidebar, and 
 | Restart and tests | The Editor session and note persisted after restart and migration replay. Signing out removed note access. Both platform builds passed, with 17 unit and foundation tests, 4 PostgreSQL integration tests and 7 desktop Playwright tests. |
 | Live staging | Pending a dedicated HTTPS host, PostgreSQL database, confidential OIDC client, and role verification with staging accounts. |
 
+### Business Azure staging preflight · 1 December 2026
+
+| Check | Result |
+|---|---|
+| Private image | Built the Linux AMD64 container image and uploaded `acrlimestreet70cfukw.azurecr.io/business-notes:ingress-20261201`. Azure reported digest `sha256:ee31bb6a9a338289aa0cd6a8ebf58fd2e6738a387e8ed362eb811c3322e7c2fa`. |
+| Database | Created the empty `business_notes_staging` database on the existing private UK West PostgreSQL server. Password authentication is enabled. A Business-only login and a secure deployment reference are still required. |
+| Identity | Created the single-tenant **Limestreet Business Notes Staging** registration and corresponding enterprise application with `business_reader` and `business_editor`. The registered callback is `https://limestreet-business-notes.bluecliff-2c6413b1.ukwest.azurecontainerapps.io/api/auth/callback`. |
+| Ingress rehearsal | The local HTTPS proxy run verified the private listener's scheme check, secure cookies, Reader and Editor access, an ungranted account, anonymous denial, restart and sign-out. Both builds and all 29 automated tests passed. [Reader](evidence/playwright/2026-12-01/business-ingress-reader.png) · [Editor](evidence/playwright/2026-12-01/business-ingress-editor.png) |
+| Live verification | Pending the scoped database login, confidential client secret, Container App deployment and approved staging accounts. |
+
 ### Desktop Playwright evidence · 1 December 2026
 
-Seven cases passed in desktop Chrome at 1440 × 900. The full testing row was also captured at 1440 × 1440 with the sidebar in icon-only mode. The Hub cases use synthetic API responses. The Business case runs the generated release over HTTPS against the local OIDC provider fixture and an isolated PostgreSQL schema.
+Eight cases passed in desktop Chrome at 1440 × 900. The full testing row was also captured at 1440 × 1440 with the sidebar in icon-only mode. The Hub cases use synthetic API responses. The Business cases run the generated release over both direct and proxy-terminated HTTPS against the local OIDC provider fixture and isolated PostgreSQL schemas.
 
 | Case | Verified behavior | Status | Saved screenshot |
 |---|---|---|---|
@@ -240,5 +250,6 @@ Seven cases passed in desktop Chrome at 1440 × 900. The full testing row was al
 | PW-05 | Platform request path and independent app release path | Passed | [Architecture](evidence/playwright/2026-12-01/hub-architecture.png) |
 | PW-06 | Packaged HTTPS startup, secure cookies, role checks, persistence after restart, and sign-out | Passed | [Reader](evidence/playwright/2026-12-01/business-https-reader.png) · [Editor](evidence/playwright/2026-12-01/business-https-editor.png) |
 | PW-07 | Workspace sign-in and catalogue access, signed-in name in the top bar, and sign-out | Passed | [Workspace sign-in](evidence/playwright/2026-12-01/hub-sign-in.png) · [Signed-in top bar](evidence/playwright/2026-12-01/hub-signed-in-user.png) |
+| PW-08 | Packaged Business app behind HTTPS ingress, secure cookies, role checks and restart | Passed | [Reader](evidence/playwright/2026-12-01/business-ingress-reader.png) · [Editor](evidence/playwright/2026-12-01/business-ingress-editor.png) |
 
 The [Hub cases](../tests/browser/hub.spec.mjs) and [Business case](../tests/browser/business.spec.mjs) run with `npm run test:browser`. Each run saves and attaches screenshots to the local HTML report. Open it with `npx playwright show-report dist/playwright-report`. See the [setup instructions](../README.md#desktop-browser-evidence).

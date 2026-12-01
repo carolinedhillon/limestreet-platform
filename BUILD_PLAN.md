@@ -41,7 +41,7 @@ The executive view in **Plan & progress** summarizes the milestone outcomes, ste
 
 ## Next Business runtime step (LS-014)
 
-The standalone Business package passed the local HTTPS rehearsal with PostgreSQL migrations, secure cookies and anonymous, ungranted, Reader and Editor checks. The next gate is to configure a dedicated staging hostname, database and confidential OIDC app registration, then repeat those checks with staging accounts. See the [Business HTTPS rehearsal](docs/TESTING_DASHBOARD.md#business-https-package-rehearsal--1-december-2026).
+The standalone Business package passed the local HTTPS rehearsal with PostgreSQL migrations, secure cookies and anonymous, ungranted, Reader and Editor checks. Azure preflight created the Business database and Entra registration and published the ingress-ready image to the private registry. The next gate is to provision a Business-only PostgreSQL login, configure the runtime secrets and deploy the separate Container App, then repeat the checks with staging accounts. See the [Business HTTPS rehearsal](docs/TESTING_DASHBOARD.md#business-https-package-rehearsal--1-december-2026).
 
 ## Release gates
 

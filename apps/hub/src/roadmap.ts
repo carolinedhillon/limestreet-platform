@@ -66,7 +66,7 @@ export const milestones: readonly Milestone[] = [
 ];
 
 export const nextSteps = [
-  { title: 'Verify Business roles in staging', detail: 'Configure the standalone package with its staging hostname, database and OIDC client, then check anonymous and ungranted denial, Reader access and Editor writes.' },
+  { title: 'Verify Business roles in staging', detail: 'Use the staged image, Business database and Entra registration. Configure the Business-only database login and runtime secrets, then deploy and check anonymous, ungranted, Reader and Editor access.' },
 ];
 
 export const releaseGates = [

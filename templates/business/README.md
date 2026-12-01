@@ -34,9 +34,10 @@ Install the locked dependencies inside the release directory with `npm ci --omit
 | `NODE_ENV=production`, `AUTH_MODE=oidc` | Enable the HTTPS runtime with sign-in and app roles. |
 | `APP_ORIGIN=https://business.example` | Use the app's dedicated HTTPS hostname. Include a port if users connect on a non-default port. |
 | `PORT`, `BIND_ADDRESS` | The listener defaults to `127.0.0.1:4302`. Set an explicit bind address only when the app is ready for network traffic. |
-| `TLS_CERT_FILE`, `TLS_KEY_FILE` | Paths to the TLS certificate chain and private key. The app terminates TLS. |
+| `TLS_MODE` | Defaults to `direct`. Set `ingress` behind a trusted proxy that terminates HTTPS, preserves the app host, and overwrites `X-Forwarded-Proto`. |
+| `TLS_CERT_FILE`, `TLS_KEY_FILE` | Paths to the TLS certificate chain and private key in direct mode. Omit both in ingress mode. |
 | `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | Use an HTTPS issuer and a dedicated confidential client. Register the exact `APP_ORIGIN` plus `/api/auth/callback`. |
 | `OIDC_ROLES_CLAIM` | Defaults to `roles`. The staging provider must issue the app-specific Reader and Editor role values. |
 | `DATABASE_URL` | Use PostgreSQL dedicated to this app. Require certificate verification when connecting to a remote database. |
 
-Run `npm run db:migrate` and then `npm start`. Check `/api/health` over HTTPS and prove anonymous and ungranted denial, Reader read-only access, Editor writes, and sign-out with staging accounts. Use an HTTPS listener or TCP passthrough when routing traffic to this runtime. Keep application names on separate hostnames.
+Run `npm run db:migrate` and then `npm start`. Check `/api/health` over HTTPS and prove anonymous and ungranted denial, Reader read-only access, Editor writes, and sign-out with staging accounts. With ingress mode, keep the plaintext listener reachable only through the trusted ingress. With direct mode, route through an HTTPS listener or TCP passthrough. Keep application names on separate hostnames.

@@ -102,11 +102,17 @@ For an HTTPS setup, serve the built Hub and proxy `/api/**` under the same HTTPS
 
 ### Desktop browser evidence
 
-With the local PostgreSQL service running, install the Playwright Chromium binary with `npx playwright install chromium` and run `npm run test:browser`. Set `PLAYWRIGHT_CHANNEL=chrome` to use an installed desktop Chrome. The suite starts its own loopback Hub on port 4210 and uses synthetic Hub responses. The packaged Business case uses OpenSSL on the local path to create a temporary HTTPS certificate for the app and the OIDC provider fixture. It also uses an isolated PostgreSQL schema.
+With the local PostgreSQL service running, install the Playwright Chromium binary with `npx playwright install chromium` and run `npm run test:browser`. Set `PLAYWRIGHT_CHANNEL=chrome` to use an installed desktop Chrome. The suite starts its own loopback Hub on port 4210 and uses synthetic Hub responses. The packaged Business cases use OpenSSL on the local path to create a temporary HTTPS certificate for the app and the OIDC provider fixture. It also uses an isolated PostgreSQL schema.
 
 Playwright saves the report to `dist/playwright-report/` and screenshots to `dist/playwright-results/`. Open the report with `npx playwright show-report dist/playwright-report`. See [the desktop cases and saved screenshots](docs/TESTING_DASHBOARD.md#desktop-playwright-evidence--1-december-2026).
 
 See [architecture](ARCHITECTURE.md), [build plan](BUILD_PLAN.md), and [coding agent instructions](AGENTS.md).
+
+## Business Notes staging deployment
+
+Package the generated Business app and put the release directory at `release/` in a clean Docker build context. Build the Linux AMD64 image with `docker build --platform linux/amd64 -f deploy/business.Dockerfile -t business-notes <build-context>`. The image runs database migrations on startup and serves port 8080 through trusted HTTPS ingress. The generated Business README documents the application environment.
+
+Use the dedicated Business Notes hostname and Entra callback, a Business-only database login and the app's confidential client. Set the database URL and client credential through deployment secrets. Enable HTTPS ingress and configure a TCP readiness probe for the private listener. Verify public readiness separately on the HTTPS origin at `/api/health`. See the [staging preflight](docs/TESTING_DASHBOARD.md#business-azure-staging-preflight--1-december-2026).
 
 ## Staging deployment
 

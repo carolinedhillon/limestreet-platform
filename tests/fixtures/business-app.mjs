@@ -3,6 +3,8 @@ import { execFileSync, spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
 import { mkdtemp, readFile, readdir, rm, symlink } from 'node:fs/promises';
+import { request } from 'node:http';
+import { createServer as createHttpsServer } from 'node:https';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -49,11 +51,12 @@ async function applyLegacyMigration(admin, schema, cwd) {
   }
 }
 
-export async function createBusinessAppFixture({ name = 'Business Runtime', legacy = false, packaged = false } = {}) {
+export async function createBusinessAppFixture({ name = 'Business Runtime', legacy = false, packaged = false, ingress = false } = {}) {
   const parent = await mkdtemp(join(tmpdir(), 'limestreet-business-test-'));
   const admin = database.createPool();
   const schema = 'business_test_' + randomBytes(8).toString('hex');
   let worker;
+  let proxy;
   let schemaCreated = false;
 
   async function stop() {
@@ -66,6 +69,7 @@ export async function createBusinessAppFixture({ name = 'Business Runtime', lega
   async function close() {
     try {
       await stop();
+      if (proxy?.listening) await new Promise(resolve => proxy.close(resolve));
       if (schemaCreated) await admin.query('DROP SCHEMA ' + schema + ' CASCADE');
     } finally {
       await admin.end();
@@ -79,12 +83,12 @@ export async function createBusinessAppFixture({ name = 'Business Runtime', lega
     execFileSync(process.execPath, ['scripts/provision-app.mjs', '--profile', 'business', 'business-runtime', name, parent], { cwd: root });
     const source = join(parent, 'business-runtime');
     const port = await freePort();
-    const origin = (packaged ? 'https' : 'http') + '://127.0.0.1:' + port;
+    const origin = new URL((packaged ? 'https' : 'http') + '://127.0.0.1:' + port);
     const env = {
       ...process.env, DATABASE_URL: databaseUrl(schema), PORT: String(port),
       AUTH_MODE: 'local', NODE_ENV: 'development', BIND_ADDRESS: '127.0.0.1',
     };
-    for (const key of ['APP_ORIGIN', 'TLS_CERT_FILE', 'TLS_KEY_FILE']) delete env[key];
+    for (const key of ['APP_ORIGIN', 'TLS_CERT_FILE', 'TLS_KEY_FILE', 'TLS_MODE']) delete env[key];
     let cwd = source;
     let tls;
     if (packaged) {
@@ -101,10 +105,27 @@ export async function createBusinessAppFixture({ name = 'Business Runtime', lega
         '-addext', 'subjectAltName=IP:127.0.0.1',
       ], { stdio: 'ignore' });
       tls = { key: await readFile(keyFile), cert: await readFile(certFile) };
-      Object.assign(env, {
-        NODE_ENV: 'production', AUTH_MODE: 'oidc', APP_ORIGIN: origin,
-        TLS_CERT_FILE: certFile, TLS_KEY_FILE: keyFile, NODE_EXTRA_CA_CERTS: certFile,
-      });
+      Object.assign(env, { NODE_ENV: 'production', AUTH_MODE: 'oidc', NODE_EXTRA_CA_CERTS: certFile });
+      if (ingress) {
+        proxy = createHttpsServer(tls, (incoming, outgoing) => {
+          const upstream = request({
+            host: '127.0.0.1', port, path: incoming.url, method: incoming.method,
+            headers: { ...incoming.headers, 'x-forwarded-proto': 'https' },
+          }, response => {
+            outgoing.writeHead(response.statusCode, response.headers);
+            response.pipe(outgoing);
+          });
+          upstream.on('error', () => { outgoing.writeHead(502); outgoing.end(); });
+          incoming.pipe(upstream);
+        });
+        await new Promise((resolve, reject) => proxy.listen(0, '127.0.0.1', resolve).once('error', reject));
+        origin.port = String(proxy.address().port);
+        env.TLS_MODE = 'ingress';
+      } else {
+        env.TLS_CERT_FILE = certFile;
+        env.TLS_KEY_FILE = keyFile;
+      }
+      env.APP_ORIGIN = origin.origin;
     } else {
       // Reuse the already-installed dependencies for the source checkout fixture.
       await symlink(fileURLToPath(new URL('node_modules/', root)), join(cwd, 'node_modules'), 'junction');
@@ -122,7 +143,7 @@ export async function createBusinessAppFixture({ name = 'Business Runtime', lega
         delay(6000, undefined, { ref: false }).then(() => { throw new Error('Business app did not start'); }),
       ]);
     }
-    return { origin, tls, migrate, start, stop, close };
+    return { origin: origin.origin, port, tls, migrate, start, stop, close };
   } catch (error) {
     await close();
     throw error;

@@ -7,7 +7,9 @@ import { createIdentity } from './identity.mjs';
 
 const port = Number(process.env.PORT ?? '4302');
 if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Set PORT to an integer between 1 and 65535.');
-const { APP_ORIGIN, AUTH_MODE, TLS_CERT_FILE, TLS_KEY_FILE } = process.env;
+const { APP_ORIGIN, AUTH_MODE, TLS_CERT_FILE, TLS_KEY_FILE, TLS_MODE = 'direct' } = process.env;
+if (TLS_MODE !== 'direct' && TLS_MODE !== 'ingress') throw new Error('Set TLS_MODE to direct or ingress.');
+const ingress = TLS_MODE === 'ingress';
 const bindAddress = process.env.BIND_ADDRESS ?? '127.0.0.1';
 const origin = new URL(APP_ORIGIN ?? ('http://127.0.0.1:' + port));
 const secure = origin.protocol === 'https:';
@@ -15,13 +17,13 @@ if (APP_ORIGIN !== undefined && (!secure || origin.href !== origin.origin + '/')
   throw new Error('APP_ORIGIN must be an HTTPS origin without credentials, a path, query, or fragment.');
 }
 if (secure) {
-  if (AUTH_MODE !== 'oidc' || !TLS_CERT_FILE || !TLS_KEY_FILE) {
-    throw new Error('HTTPS requires OIDC and both TLS certificate files.');
-  }
-} else if (process.env.NODE_ENV === 'production' || bindAddress !== '127.0.0.1' || TLS_CERT_FILE || TLS_KEY_FILE) {
+  if (AUTH_MODE !== 'oidc') throw new Error('HTTPS requires OIDC.');
+  if (ingress && (TLS_CERT_FILE || TLS_KEY_FILE)) throw new Error('Remove the TLS files when using ingress termination.');
+  if (!ingress && (!TLS_CERT_FILE || !TLS_KEY_FILE)) throw new Error('Direct HTTPS requires both TLS certificate files.');
+} else if (ingress || process.env.NODE_ENV === 'production' || bindAddress !== '127.0.0.1' || TLS_CERT_FILE || TLS_KEY_FILE) {
   throw new Error('Production and non-loopback listeners require HTTPS and OIDC.');
 }
-const tls = secure ? { cert: await readFile(TLS_CERT_FILE), key: await readFile(TLS_KEY_FILE) } : null;
+const tls = secure && !ingress ? { cert: await readFile(TLS_CERT_FILE), key: await readFile(TLS_KEY_FILE) } : null;
 const assets = new Map(await Promise.all([
   ['/', 'index.html', 'text/html; charset=utf-8'],
   ['/app.js', 'app.js', 'text/javascript; charset=utf-8'],
@@ -79,6 +81,9 @@ async function authorize(request, response, writing) {
 
 async function handle(request, response) {
   if (request.headers.host !== origin.host) return json(response, 400, { message: 'Use the configured application address.' });
+  if (ingress && request.headers['x-forwarded-proto'] !== 'https') {
+    return json(response, 400, { message: 'Use the HTTPS ingress.' });
+  }
   const path = request.url.split('?')[0];
   if (request.method === 'GET') {
     if (path === '/api/health') {

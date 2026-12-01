@@ -285,8 +285,8 @@ export const testSnapshot = {
       title: 'Verify Business app access on its own HTTPS origin',
       environment: 'Staging',
       status: 'Pending',
-      result: 'The local HTTPS package passed. Live staging needs a dedicated origin, database and OIDC client before role verification.',
-      evidence: notes + '#business-https-package-rehearsal--1-december-2026',
+      result: 'The Business image, private database and Entra registration are prepared in Azure. Deploy with a Business-only database login and runtime secrets before checking staging roles.',
+      evidence: notes + '#business-azure-staging-preflight--1-december-2026',
     },
     {
       id: 'BUS-04',
@@ -295,6 +295,14 @@ export const testSnapshot = {
       status: 'Passed',
       result: 'The independently packaged app verified secure sign-in, anonymous and ungranted denial, Reader access, Editor writes and persistence after restart.',
       evidence: notes + '#business-https-package-rehearsal--1-december-2026',
+    },
+    {
+      id: 'BUS-05',
+      title: 'Verify the Business app behind HTTPS ingress',
+      environment: 'Local HTTPS ingress, OIDC fixture, isolated PostgreSQL and desktop Chrome',
+      status: 'Passed',
+      result: 'The packaged app rejected a direct plain HTTP request and passed role, secure-cookie, sign-out and restart checks through HTTPS ingress.',
+      evidence: notes + '#business-azure-staging-preflight--1-december-2026',
     },
   ] satisfies readonly TestCase[],
 };

@@ -7,7 +7,16 @@ import { saveEvidence } from './evidence.mjs';
 test.use({ ignoreHTTPSErrors: true });
 
 test('PW-06 packaged Business app serves HTTPS and enforces Reader and Editor access', async ({ page }, testInfo) => {
-  const app = await createBusinessAppFixture({ name: 'Business Notes', packaged: true });
+  await verifyBusinessRelease(page, testInfo, false);
+});
+
+test('PW-08 packaged Business app works behind HTTPS ingress', async ({ page }, testInfo) => {
+  await verifyBusinessRelease(page, testInfo, true);
+});
+
+async function verifyBusinessRelease(page, testInfo, ingress) {
+  const app = await createBusinessAppFixture({ name: 'Business Notes', packaged: true, ingress });
+  const evidencePrefix = ingress ? 'business-ingress' : 'business';
   let provider;
   try {
     provider = await startProvider({ callbackPath: '/api/auth/callback', tls: app.tls });
@@ -16,6 +25,10 @@ test('PW-06 packaged Business app serves HTTPS and enforces Reader and Editor ac
       OIDC_CLIENT_SECRET: randomBytes(24).toString('hex'), OIDC_ROLES_CLAIM: 'roles',
     };
     await app.start(oidcEnv);
+    if (ingress) {
+      const direct = await fetch('http://127.0.0.1:' + app.port + '/api/health', { headers: { host: new URL(app.origin).host } });
+      expect(direct.status).toBe(400);
+    }
     await page.goto(app.origin);
     const signIn = page.getByRole('link', { name: 'Sign in' });
     const signOut = page.getByRole('button', { name: 'Sign out' });
@@ -44,7 +57,7 @@ test('PW-06 packaged Business app serves HTTPS and enforces Reader and Editor ac
     expect((await page.request.post(app.origin + '/api/notes', {
       headers: { origin: app.origin }, data: { body: 'Reader cannot write' },
     })).status()).toBe(403);
-    await saveEvidence(page, testInfo, 'business-reader');
+    await saveEvidence(page, testInfo, evidencePrefix + '-reader');
     await signOut.click();
     await expect(signIn).toBeVisible();
 
@@ -55,7 +68,7 @@ test('PW-06 packaged Business app serves HTTPS and enforces Reader and Editor ac
     await page.getByRole('button', { name: 'Save note' }).click();
     await expect(page.getByText('Note saved.', { exact: true })).toBeVisible();
     await expect(page.getByText('Synthetic Playwright verification note', { exact: true })).toBeVisible();
-    await saveEvidence(page, testInfo, 'business-editor');
+    await saveEvidence(page, testInfo, evidencePrefix + '-editor');
     await app.stop();
     app.migrate();
     await app.start(oidcEnv);
@@ -72,4 +85,4 @@ test('PW-06 packaged Business app serves HTTPS and enforces Reader and Editor ac
       await provider?.close();
     }
   }
-});
+}
