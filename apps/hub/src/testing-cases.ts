@@ -250,5 +250,13 @@ export const testSnapshot = {
       result: 'The scoped App generated one private repository. Its cloned app built offline and the repository was registered in the local catalogue.',
       evidence: notes + '#live-github-app-rehearsal--1-december-2026',
     },
+    {
+      id: 'STUDIO-01',
+      title: 'Generate an Experience Studio workspace and build offline',
+      environment: 'Local Git, Node.js and GitHub App fixture',
+      status: 'Passed',
+      result: 'The generated workspace tasks installed and built the app independently. The GitHub fixture added missing Studio files and refused to overwrite custom instructions.',
+      evidence: notes + '#experience-studio-workspace--1-december-2026',
+    },
   ] satisfies readonly TestCase[],
 };

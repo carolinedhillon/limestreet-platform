@@ -5,7 +5,7 @@ import { createServer } from 'node:http';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import test from 'node:test';
-import { renderAppTemplate } from '../scripts/app-template.mjs';
+import { renderAppTemplate, studioPaths } from '../scripts/app-template.mjs';
 import { provisionGithubApp } from '../scripts/github-provisioning.mjs';
 
 const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
@@ -15,8 +15,9 @@ const tree = 'c'.repeat(40);
 const commit = 'd'.repeat(40);
 const token = 'synthetic-installation-token';
 
-async function fixture(t) {
+async function fixture(t, { includeStudio = false } = {}) {
   const { files: seed } = await renderAppTemplate('template-experience', 'Limestreet Experience Template');
+  if (!includeStudio) for (const path of studioPaths) delete seed[path];
   const state = {
     repository: null, record: null, files: seed, pendingFiles: null, ref: head,
     registrations: 0, creations: 0, updates: 0, loseCreateResponse: false, failRegistration: false,
@@ -83,6 +84,7 @@ async function fixture(t) {
       }
       if (route.startsWith('/contents/')) {
         const content = state.files[route.slice('/contents/'.length)];
+        if (content === undefined) return reply(404, {});
         return reply(200, { type: 'file', encoding: 'base64', content: Buffer.from(content).toString('base64') });
       }
       if (route === '/git/commits/' + head) return reply(200, { tree: { sha: baseTree } });
@@ -100,7 +102,7 @@ async function fixture(t) {
         assert.deepEqual(body, { sha: commit, force: false });
         state.updates++;
         state.ref = commit;
-        state.files = state.pendingFiles;
+        state.files = { ...state.files, ...state.pendingFiles };
         return reply(200, {});
       }
       throw new Error('Unexpected fixture route ' + method + ' ' + path);
@@ -163,11 +165,20 @@ test('GitHub provisioning rejects an unexpected template snapshot before writing
 });
 
 test('GitHub provisioning waits for the template main branch without creating another repository', async t => {
-  const { state, config } = await fixture(t);
+  const { state, config } = await fixture(t, { includeStudio: true });
   state.branchConflicts = 2;
   const record = await provisionGithubApp(config);
   assert.equal(state.branchConflicts, 0);
   assert.equal(state.creations, 1);
   assert.equal(state.updates, 1);
   assert.deepEqual(state.record, record);
+});
+
+test('GitHub provisioning preserves customized Studio instructions', async t => {
+  const { state, config } = await fixture(t);
+  const custom = '# Project-specific agent instructions';
+  state.files['AGENTS.md'] = custom;
+  await assert.rejects(provisionGithubApp(config), /customized Studio file: AGENTS\.md/);
+  assert.equal(state.files['AGENTS.md'], custom);
+  assert.equal(state.updates + state.registrations, 0);
 });

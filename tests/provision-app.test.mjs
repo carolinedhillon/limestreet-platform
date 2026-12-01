@@ -28,10 +28,23 @@ test('local provisioning creates a Git repository with a valid manifest and inde
   assert.deepEqual(manifest.metadata, { id: 'team-notes', name });
   assert.deepEqual(manifest.spec, { profile: 'experience', presentation: ['standalone'], requestedCapabilities: [] });
 
+  const workspace = JSON.parse(await readFile(join(repository, 'studio.code-workspace'), 'utf8'));
+  assert.deepEqual(workspace.folders, [{ path: '.' }]);
+  const { tasks } = JSON.parse(await readFile(join(repository, '.vscode/tasks.json'), 'utf8'));
+  assert.deepEqual(tasks.map(task => task.args), [
+    ['ci', '--offline', '--no-audit', '--ignore-scripts'], ['run', 'build'],
+  ]);
+  assert.ok(tasks.every(task => task.command === 'npm' && task.options.cwd === '${workspaceFolder}' && !task.runOptions));
+  const agents = await readFile(join(repository, 'AGENTS.md'), 'utf8');
+  assert.match(agents, /npm run build/);
+  assert.match(await readFile(join(repository, 'CLAUDE.md'), 'utf8'), /^@AGENTS\.md\s*$/);
+  assert.match(await readFile(join(repository, '.github/copilot-instructions.md'), 'utf8'), /\.\.\/AGENTS\.md/);
+
   const npm = process.env.npm_execpath;
   if (npm) {
-    execFileSync(process.execPath, [npm, 'ci', '--offline', '--ignore-scripts', '--no-audit'], { cwd: repository });
-    execFileSync(process.execPath, [npm, 'run', 'build'], { cwd: repository });
+    for (const task of tasks) {
+      execFileSync(process.execPath, [npm, ...task.args], { cwd: repository });
+    }
   } else {
     execFileSync(process.execPath, ['scripts/build.mjs'], { cwd: repository });
   }

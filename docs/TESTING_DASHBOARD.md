@@ -181,3 +181,11 @@ Chrome checked the public menu and expanded content, the workspace sidebar, and 
 | Private repository and recovery | GitHub created a private repository from the Experience template. The first run encountered HTTP 409 during initialization. Rerunning the saved operation initialized the same repository and registered it in the local catalogue. Replaying the completed operation left the branch and catalogue record unchanged. [Rehearsal repository](https://github.com/limestreet-platform/ls-provisioning-rehearsal) |
 | Independent build | The cloned repository at `9e60398` passed `npm ci --offline --no-audit` and `npm run build` from its own working directory. |
 | Delayed branch regression | The local fixture reproduces transient HTTP 409 responses on the default branch read and verifies that the command waits and creates one repository. |
+
+### Experience Studio workspace · 1 December 2026
+
+| Check | Result |
+|---|---|
+| Generated Studio workspace | A fresh Studio Notes repository included a relative workspace, on-demand offline install and build tasks, and instruction files for Codex, Claude Code, and Copilot. The tasks' npm commands ran from the generated repository and produced `dist/index.html`. |
+| GitHub template compatibility | The local fixture checked both a template without Studio files and a current template. It also verified that an existing customized `AGENTS.md` survives a conflict. |
+| Platform verification | Both builds and all 16 unit and foundation tests passed locally. |

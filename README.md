@@ -47,6 +47,12 @@ The optional third argument selects a different parent directory. The generator 
 
 The template supports standalone Experience apps with no requested capabilities. GitHub repository creation and catalogue registration are separate follow-up work. See [ADR 0007](docs/adr/0007-local-repository-provisioning.md).
 
+### Open the app in Studio
+
+Open `studio.code-workspace` from a generated application repository in VS Code. Run **Tasks: Run Task** and select **Install dependencies offline**, then use **Tasks: Run Build Task** to build the app. These tasks run on demand from the application folder. They require Node.js 22 on the local path.
+
+The generated `AGENTS.md` is the shared source of coding-agent instructions. `CLAUDE.md` imports it and the Copilot instructions point to it. Read the [Studio workspace decision](docs/adr/0009-studio-experience-workspace.md) for the template behavior.
+
 ### Provision through a GitHub App
 
 The operator command creates a private repository from a GitHub template and registers its URL with the local catalogue. Apply the database migration and leave the loopback Control API running in local development mode.

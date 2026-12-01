@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, rm, writeFile, link } from 'node:fs/promises';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { renderAppTemplate } from './app-template.mjs';
+import { renderAppTemplate, studioPaths } from './app-template.mjs';
 import { HttpFailure, installationClient, jsonClient } from './github-app.mjs';
 
 const accountPattern = /^[a-z0-9][a-z0-9-]{0,38}$/i;
@@ -69,22 +69,38 @@ async function readMain(github, repo) {
 
 async function personalize(github, repo, desiredFiles, seedFiles) {
   const head = await readMain(github, repo);
-  const entries = Object.entries(desiredFiles);
-  const existing = await Promise.all(entries.map(async ([path]) => {
-    const file = await github(repo + '/contents/' + path + '?ref=' + head);
+  const baseFiles = [];
+  const missingStudio = [];
+  const paths = Object.keys(desiredFiles);
+  const existing = await Promise.all(paths.map(async path => {
+    const url = repo + '/contents/' + path + '?ref=' + head;
+    const file = studioPaths.includes(path) ? await lookup(github, url) : await github(url);
+    if (file === null) return null;
     if (file?.type !== 'file' || file.encoding !== 'base64' || typeof file.content !== 'string') {
       throw new Error('GitHub returned an invalid template file');
     }
     return Buffer.from(file.content, 'base64').toString('utf8');
   }));
-  if (entries.every(([, content], index) => content === existing[index])) return;
-  if (entries.some(([path], index) => seedFiles[path] !== existing[index])) {
+  for (const [index, path] of paths.entries()) {
+    const current = existing[index];
+    if (studioPaths.includes(path)) {
+      if (current === null) missingStudio.push(path);
+      else if (current !== desiredFiles[path]) throw new Error('Repository contains customized Studio file: ' + path);
+    } else {
+      baseFiles.push({ path, current });
+    }
+  }
+
+  const initialized = baseFiles.every(({ path, current }) => current === desiredFiles[path]);
+  if (!initialized && baseFiles.some(({ path, current }) => seedFiles[path] !== current)) {
     throw new Error('Repository files differ from the expected Limestreet template');
   }
+  const updates = initialized ? missingStudio : [...baseFiles.map(({ path }) => path), ...missingStudio];
+  if (!updates.length) return;
   const baseTree = checkedSha((await github(repo + '/git/commits/' + head)).tree?.sha);
   const tree = checkedSha((await github(repo + '/git/trees', 'POST', {
     base_tree: baseTree,
-    tree: entries.map(([path, content]) => ({ path, content, mode: '100644', type: 'blob' })),
+    tree: updates.map(path => ({ path, content: desiredFiles[path], mode: '100644', type: 'blob' })),
   })).sha);
   const commit = checkedSha((await github(repo + '/git/commits', 'POST', {
     message: 'Initialize Limestreet application', tree, parents: [head],

@@ -59,7 +59,7 @@ export const milestones: readonly Milestone[] = [
     steps: [
       'Verified the local template contract, manifest validation and an independent offline build.',
       'Verified private repository creation with the scoped GitHub App and confirmed its local catalogue entry.',
-      'Package a portable VS Code workspace, agent instructions and a full-stack template.',
+      'Verified the Experience workspace and portable agent instructions. Extend the pattern to a full-stack template.',
     ],
     acceptance: 'A new app can be provisioned, opened in Studio and built independently of the platform.',
   },
@@ -67,7 +67,7 @@ export const milestones: readonly Milestone[] = [
 
 export const nextSteps = [
   { title: 'Verify the local platform', detail: 'Check the cockpit after restarting the Hub and Control API. Run the build, unit and PostgreSQL integration checks before changing the roadmap status.' },
-  { title: 'Prepare the Studio template', detail: 'Add a portable VS Code workspace and coding-agent instructions to the independently buildable app template.' },
+  { title: 'Define the full-stack template', detail: 'Specify a Business app template with its own backend and database. Carry over the verified Studio workspace and independent build conventions.' },
 ];
 
 export const releaseGates = [

@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { renderAppTemplate, staticTemplate } from './app-template.mjs';
 
 async function provision(args) {
@@ -20,11 +20,14 @@ async function provision(args) {
   }
 
   try {
-    await mkdir(join(destination, 'src'));
     await cp(new URL('scripts/', staticTemplate), join(destination, 'scripts'), { recursive: true });
     await cp(new URL('README.md', staticTemplate), join(destination, 'README.md'));
     await cp(new URL('gitignore', staticTemplate), join(destination, '.gitignore'));
-    for (const [path, content] of Object.entries(files)) await writeFile(join(destination, path), content);
+    for (const [path, content] of Object.entries(files)) {
+      const target = join(destination, path);
+      await mkdir(dirname(target), { recursive: true });
+      await writeFile(target, content);
+    }
     execFileSync('git', ['init', '--template=', '--initial-branch=main', '--quiet'], { cwd: destination });
   } catch (error) {
     await rm(destination, { recursive: true, force: true });

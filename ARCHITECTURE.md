@@ -28,6 +28,8 @@ The Control API handles OIDC sign-in as a confidential client and stores Hub ses
 
 The Operations cockpit checks public API liveness independently of the signed-in workspace. The access-controlled operations endpoint probes the registry and reference release pointer and reports deployment provenance. See [ADR 0006](docs/adr/0006-platform-operations.md).
 
+New standalone Experience repositories include a relative VS Code workspace, offline install and build tasks, and shared coding-agent instructions. The GitHub adapter adds missing Studio files to newly provisioned repositories while preserving project-specific files. See [ADR 0009](docs/adr/0009-studio-experience-workspace.md).
+
 ## Future components
 Shared GitHub App provisioning, immutable release/deployment registry, storage, connector SDK, execution broker, local agent, isolated Node/Python/Playwright workers, AI gateway, marketplace, external access.
 
