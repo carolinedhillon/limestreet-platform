@@ -302,6 +302,7 @@ Chrome checked the public menu and expanded content, the workspace sidebar, and 
 | Evaluations | Evaluation records persist prompt, expected result, actual result, status and score. |
 | Audit | Gateway requests and evaluations write transactional audit records. |
 | Verification | 23 unit tests and 5 PostgreSQL integration suites passed under Node.js 22. |
+| Live deployment | GitHub run `46770490695` deployed revision `limestreet-staging--c7e56b3ebd4e5-r46770490695-1`; health passed and anonymous `/api/v1/ai/models` returned 401. |
 
 ### Desktop Playwright evidence · 1 December 2026
 
