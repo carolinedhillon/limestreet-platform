@@ -126,3 +126,11 @@ For subsequent Sprint 1 changes, record the verified commit, dated test evidence
 | Access | Local OIDC integration verified anonymous HTTP 401, ungranted HTTP 403, and reader access with the reference fixture's live release pointer. Sign-in returned to Operations. |
 | Build provenance | The release ZIP passed its integrity check. The extracted API exposed its build commit and timestamp, the supplied fixture revision and deployment timestamp, and a separate process start time. |
 | Local build and automated tests | Both builds, all 9 unit and foundation tests, and both PostgreSQL integration suites passed. |
+
+### Local Discussion Studio release rehearsal · 1 December 2026
+
+| Check | Result |
+|---|---|
+| Artifact and independent origin | The hosted preview for `8c836fa` matched its packaged SHA-256. Chrome opened it from a separate loopback origin at 320 px, accepted a synthetic note and made no requests to the Hub or Control API. Release metadata remained outside the served routes. |
+| Stable URL | The local pointer fixture moved from `813627f` to `8c836fa` and back. Chrome followed the stable URL to the expected build after each transition. |
+| Release and publisher tests | Both reference release tests and the PostgreSQL-backed OIDC publishing suite passed. They covered artifact integrity, idempotency, publisher grants and promotion and rollback history. |

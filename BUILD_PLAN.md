@@ -33,7 +33,7 @@ The Hub **Testing** view shows recorded Sprint 1 case outcomes, environments and
 |---|---|---|
 | 1 | Start PostgreSQL, apply migrations, seed Discussion Studio, and run the Angular Hub and Control API on loopback. Operations should show the API responding, the registry healthy, and local runtime metadata. | Hub Operations and local setup commands |
 | 2 | Build on Node.js 22 and run the unit and PostgreSQL integration suites. Exercise registration, duplicate handling, OIDC grants, and the degraded and recovered registry states. | Hub Testing and the execution notes |
-| 3 | Build the standalone Discussion Studio artifact. Serve it on a separate loopback origin and verify the digest, promotion and rollback fixture, and live pointer history. | Reference release tests and Hub Releases |
+| 3 | Build the standalone Discussion Studio artifact. Serve it on a separate loopback origin and verify the digest, promotion and rollback fixture, and live pointer history. | Verified locally in Chrome and with the publisher integration fixture. See the [execution notes](docs/TESTING_DASHBOARD.md#local-discussion-studio-release-rehearsal--1-december-2026). |
 | 4 | Package the platform and validate the archive and its build metadata. Confirm Operations distinguishes the packaged artifact, the API process start and any recorded deployment timestamp. | Release ZIP and Operations API |
 | 5 | Define the repository template inputs and manifest output. Use a local fixture before connecting a scoped GitHub App. | Template contract and a repeatable provisioning check |
 

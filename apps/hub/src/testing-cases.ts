@@ -218,5 +218,13 @@ export const testSnapshot = {
       result: 'The release ZIP passed its integrity check. Its API returned the artifact commit, build time, configured deployment details and separate process start.',
       evidence: operations,
     },
+    {
+      id: 'REL-06',
+      title: 'Follow the standalone app through promotion and rollback',
+      environment: 'Local Chrome and publisher integration',
+      status: 'Passed',
+      result: 'Chrome followed the stable URL to the verified preview and back to the baseline. The publisher suite confirmed release history.',
+      evidence: notes + '#local-discussion-studio-release-rehearsal--1-december-2026',
+    },
   ] satisfies readonly TestCase[],
 };

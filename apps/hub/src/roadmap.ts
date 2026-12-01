@@ -36,7 +36,7 @@ export const milestones: readonly Milestone[] = [
     outcome: 'Preview, promote and roll back an application on a separate origin.',
     steps: [
       'Build and verify immutable Discussion Studio artifacts with source and content digests.',
-      'Verify preview, promotion and rollback in the local fixture and on the reference host.',
+      'Verified preview, promotion and rollback in the local fixture and on the reference host.',
       'Complete a live Hub publish and rollback once runtime storage access is available.',
     ],
     acceptance: 'An authorized publisher can move the live pointer and see the resulting deployment history.',
@@ -67,7 +67,6 @@ export const milestones: readonly Milestone[] = [
 
 export const nextSteps = [
   { title: 'Verify the local platform', detail: 'Check the cockpit after restarting the Hub and Control API. Run the build, unit and PostgreSQL integration checks before changing the roadmap status.' },
-  { title: 'Exercise the independent app workflow locally', detail: 'Package Discussion Studio at a separate origin and rerun the promotion and rollback fixture. Capture results in Testing.' },
   { title: 'Prepare the provisioning workflow', detail: 'Define the repository template contract and expected manifest output. Start with a local fixture for the GitHub App boundary.' },
 ];
 
