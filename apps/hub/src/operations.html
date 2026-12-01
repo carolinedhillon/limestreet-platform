@@ -1,0 +1,89 @@
+<div class="dashboard">
+  <div class="dashboard-toolbar">
+    <p role="status">
+      @if (pingLoading() || detailsLoading()) {
+        Checking services…
+      } @else if (ping(); as result) {
+        Last checked {{ (details()?.checkedAt ?? result.checkedAt) | date:'medium' }}
+      }
+    </p>
+    <button type="button" class="button" [disabled]="pingLoading() || detailsLoading()" (click)="refresh()">Refresh checks</button>
+  </div>
+  <section class="panel dashboard-panel" aria-labelledby="service-health">
+    <div class="panel-heading"><h2 id="service-health">Service health</h2></div>
+    <ul class="health-list">
+      <li><span>Angular Hub</span><span class="dashboard-status" data-state="healthy">Loaded</span></li>
+      <li>
+        <span>Control API</span>
+        <span class="dashboard-status" [attr.data-state]="ping()?.status">
+          {{ ping()?.status === 'healthy' ? 'Responding' : ping()?.status === 'unavailable' ? 'Unavailable' : 'Checking' }}
+        </span>
+      </li>
+      @if (canRead()) {
+        <li>
+          <span>PostgreSQL registry</span>
+          <span class="dashboard-status" [attr.data-state]="details()?.registry">
+            {{ details()?.registry === 'healthy' ? 'Healthy' : details()?.registry === 'unavailable' ? 'Unavailable' : detailsLoading() ? 'Checking' : 'Unknown' }}
+          </span>
+        </li>
+        <li>
+          <span>Release storage</span>
+          <span class="dashboard-status" [attr.data-state]="details()?.releaseStorage?.status">
+            @switch (details()?.releaseStorage?.status) {
+              @case ('healthy') { Reachable }
+              @case ('unavailable') { Unavailable }
+              @case ('disabled') { Disabled }
+              @default { {{ detailsLoading() ? 'Checking' : 'Unknown' }} }
+            }
+          </span>
+        </li>
+        <li><span>Authentication mode</span><span>{{ details()?.authMode === 'local' ? 'Local development' : details()?.authMode === 'oidc' ? 'OpenID Connect' : 'Unknown' }}</span></li>
+      }
+    </ul>
+  </section>
+  @if (canRead()) {
+    @if (detailsError()) {
+      <p role="alert">{{ detailsError() }}</p>
+    }
+    @if (details(); as result) {
+      <div class="dashboard-grid">
+        <section class="panel dashboard-panel" aria-labelledby="platform-deployment">
+          <div class="panel-heading"><h2 id="platform-deployment">Platform deployment</h2></div>
+          <dl class="deployment-list">
+            <div><dt>Running as</dt><dd>{{ result.deployment.kind === 'checkout' ? 'Local checkout' : result.deployment.kind === 'artifact' ? 'Packaged release' : 'Unrecorded build' }}</dd></div>
+            <div><dt>Source commit</dt><dd>
+              @if (result.deployment.commit; as commit) {
+                <code [title]="commit">{{ commit.slice(0, 12) }}</code>
+                @if (result.deployment.dirty) { <span> · Working tree changes at build or startup</span> }
+              } @else { Unrecorded }
+            </dd></div>
+            <div><dt>Revision</dt><dd>{{ result.deployment.revision ?? 'Unrecorded' }}</dd></div>
+            <div><dt>Artifact built</dt><dd>{{ (result.deployment.builtAt | date:'medium') ?? 'Unrecorded' }}</dd></div>
+            <div><dt>Last deployment</dt><dd>{{ (result.deployment.deployedAt | date:'medium') ?? (result.deployment.kind === 'checkout' ? 'Local development run' : 'Unrecorded') }}</dd></div>
+            <div><dt>API started</dt><dd>{{ result.deployment.startedAt | date:'medium' }}</dd></div>
+          </dl>
+        </section>
+        <section class="panel dashboard-panel" aria-labelledby="app-deployment">
+          <div class="panel-heading"><h2 id="app-deployment">Discussion Studio deployment</h2></div>
+          @if (result.releaseStorage.live; as live) {
+            <dl class="deployment-list">
+              <div><dt>Live commit</dt><dd><code [title]="live.commit">{{ live.commit.slice(0, 12) }}</code></dd></div>
+              <div><dt>Last published</dt><dd>{{ live.at | date:'medium' }}</dd></div>
+            </dl>
+          } @else {
+            <p class="dashboard-copy">
+              @switch (result.releaseStorage.status) {
+                @case ('disabled') { Release storage is disabled in this environment. }
+                @case ('unavailable') { The live release could not be verified. }
+                @default { No live release is recorded. }
+              }
+            </p>
+          }
+          @if (result.releaseStorage.status === 'healthy') {
+            <p class="dashboard-copy"><a href="/?view=releases">Open releases and history</a></p>
+          }
+        </section>
+      </div>
+    }
+  }
+</div>

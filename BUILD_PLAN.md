@@ -27,7 +27,25 @@ Sprint 1 has locked dependencies, passing Angular and NestJS builds on Node.js 2
 
 The Hub **Testing** view shows recorded Sprint 1 case outcomes, environments and evidence. See the [Sprint 1 execution notes](docs/TESTING_DASHBOARD.md) for verification by objective.
 
+## Sprint 1 local execution plan
+
+| Order | Work and acceptance | Evidence |
+|---|---|---|
+| 1 | Start PostgreSQL, apply migrations, seed Discussion Studio, and run the Angular Hub and Control API on loopback. Operations should show the API responding, the registry healthy, and local runtime metadata. | Hub Operations and local setup commands |
+| 2 | Build on Node.js 22 and run the unit and PostgreSQL integration suites. Exercise registration, duplicate handling, OIDC grants, and the degraded and recovered registry states. | Hub Testing and the execution notes |
+| 3 | Build the standalone Discussion Studio artifact. Serve it on a separate loopback origin and verify the digest, promotion and rollback fixture, and live pointer history. | Reference release tests and Hub Releases |
+| 4 | Package the platform and validate the archive and its build metadata. Confirm Operations distinguishes the packaged artifact, the API process start and any recorded deployment timestamp. | Release ZIP and Operations API |
+| 5 | Define the repository template inputs and manifest output. Use a local fixture before connecting a scoped GitHub App. | Template contract and a repeatable provisioning check |
+
+The executive view in **Plan & progress** summarizes the milestone outcomes, steps, acceptance criteria and shared rollout gates. Local work can proceed while staging verification is on hold.
+
 ## Release gates
+
+- For shared access, complete live Entra reader and ungranted role checks. Retain the results with the HTTPS sign-in evidence.
+- For live Hub publishing, configure the runtime storage grant and verify a publisher can promote and roll back with the resulting history.
+- For Azure pipeline deployment, configure the scoped federated identity and verify the running revision and health against the tested artifact.
+
+## Release sequence
 v0.1: local registry, tested builds and persistence. Verify OIDC and authorization against the target identity provider and HTTPS proxy before allowing shared access.
 v0.2: GitHub-to-static-SPA publishing, preview and rollback.
 v0.3: Studio and full-stack application templates.

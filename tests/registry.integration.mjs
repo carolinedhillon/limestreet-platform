@@ -53,6 +53,24 @@ test('PostgreSQL registry serves seeded records, handles conflicts and persists 
     response = await fetch(base + '/apps');
     assert.equal(response.status, 200);
     assert.deepEqual((await response.json()).find(row => row.id === record.id), record);
+
+    const operations = await fetch(base + '/operations');
+    assert.equal(operations.status, 200);
+    assert.equal(operations.headers.get('cache-control'), 'no-store');
+    const healthy = await operations.json();
+    assert.equal(healthy.registry, 'healthy');
+    assert.equal(healthy.authMode, 'local');
+    assert.deepEqual(healthy.releaseStorage, { status: 'disabled', live: null });
+    assert.ok(Number.isFinite(Date.parse(healthy.checkedAt)));
+    assert.ok(Number.isFinite(Date.parse(healthy.deployment.startedAt)));
+
+    await pool.query('ALTER TABLE applications RENAME TO offline_applications');
+    const degraded = await fetch(base + '/operations');
+    assert.equal(degraded.status, 200);
+    assert.equal((await degraded.json()).registry, 'unavailable');
+    assert.equal((await fetch(base + '/health')).status, 200);
+    await pool.query('ALTER TABLE offline_applications RENAME TO applications');
+    assert.equal((await (await fetch(base + '/operations')).json()).registry, 'healthy');
   } finally {
     if (app) await app.close();
     await pool.end();

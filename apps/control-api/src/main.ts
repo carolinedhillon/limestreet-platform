@@ -1,8 +1,9 @@
 import 'reflect-metadata';
-import { Body, Controller, DynamicModule, Get, Module, Post, Req, Res } from '@nestjs/common';
+import { Body, Controller, DynamicModule, Get, Header, Module, Post, Req, Res } from '@nestjs/common';
 import { APP_GUARD, NestFactory } from '@nestjs/core';
 import type { Request, Response } from 'express';
 import { AccessGuard, access, Identity } from './auth';
+import { OperationsController } from './operations';
 import { Registry, validateRegistration } from './registry';
 import { createAzureReleaseStore } from './azure-release-store';
 import { Publishing, RELEASE_STORE, ReleasesController, type ReleaseStore } from './releases';
@@ -13,6 +14,7 @@ class RegistryController {
 
   @access('public')
   @Get('health')
+  @Header('Cache-Control', 'no-store')
   health() {
     return { status: 'ok', mode: this.identity.mode === 'local' ? 'local-development' : 'oidc' };
   }
@@ -60,7 +62,7 @@ class AuthController {
 }
 
 @Module({
-  controllers: [RegistryController, AuthController, ReleasesController],
+  controllers: [RegistryController, AuthController, ReleasesController, OperationsController],
   providers: [Registry, Identity, Publishing, { provide: APP_GUARD, useClass: AccessGuard }],
 })
 class AppModule {

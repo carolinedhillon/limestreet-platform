@@ -20,8 +20,10 @@ const releases = notes + '#hub-progress-and-reference-release-controls--30-novem
 const publisher = notes + '#landing-page-and-hub-publishing-controls--30-november-2026';
 const delivery = notes + '#azure-cicd--30-november-2026';
 
+const operations = notes + '#executive-plan-and-operations--1-december-2026';
+
 export const testSnapshot = {
-  date: '2026-11-30',
+  date: '2026-12-01',
   notes,
   cases: [
     {
@@ -183,6 +185,38 @@ export const testSnapshot = {
       status: 'Blocked',
       result: 'The deployment job was skipped pending the federated CI identity and scoped Azure roles.',
       evidence: delivery,
+    },
+    {
+      id: 'HUB-03',
+      title: 'Read the executive plan and expand milestones',
+      environment: 'Local Chrome',
+      status: 'Passed',
+      result: 'The executive summary, release gates and milestone steps loaded at desktop and mobile widths.',
+      evidence: operations,
+    },
+    {
+      id: 'OPS-01',
+      title: 'Check service health and recover from an outage',
+      environment: 'Local Chrome and PostgreSQL integration',
+      status: 'Passed',
+      result: 'The cockpit distinguished API availability from a registry failure and refreshed after recovery.',
+      evidence: operations,
+    },
+    {
+      id: 'OPS-02',
+      title: 'Limit dependency and deployment details by role',
+      environment: 'Local OIDC integration',
+      status: 'Passed',
+      result: 'Anonymous and ungranted sessions were denied. A reader returned to Operations after sign-in and could view the release pointer.',
+      evidence: operations,
+    },
+    {
+      id: 'OPS-03',
+      title: 'Trace an extracted release to its source',
+      environment: 'Local packaged API',
+      status: 'Passed',
+      result: 'The release ZIP passed its integrity check. Its API returned the artifact commit, build time, configured deployment details and separate process start.',
+      evidence: operations,
     },
   ] satisfies readonly TestCase[],
 };

@@ -67,6 +67,18 @@ function pointerDocument(commit: string) {
 export class Publishing {
   constructor(@Inject(RELEASE_STORE) private readonly store: ReleaseStore | null) {}
 
+  async check() {
+    if (!this.store) return { status: 'disabled' as const, live: null };
+    try {
+      const head = await this.store.info('index.html');
+      const pointer = head && readPointer(head.metadata);
+      if (head && !pointer) return { status: 'unavailable' as const, live: null };
+      return { status: 'healthy' as const, live: head && pointer ? { commit: pointer.current, at: head.modifiedAt } : null };
+    } catch {
+      return { status: 'unavailable' as const, live: null };
+    }
+  }
+
   async status() {
     if (!this.store) return { enabled: false as const };
     const store = this.store;

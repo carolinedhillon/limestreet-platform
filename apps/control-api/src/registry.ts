@@ -1,6 +1,7 @@
 import { BadRequestException, ConflictException, Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { createPool } from './database';
 
+const registryProbe = 'SELECT id, name, profile FROM applications LIMIT 0';
 const profiles = ['experience', 'business', 'intelligent'] as const;
 type Profile = typeof profiles[number];
 type AppRecord = { id: string; name: string; profile: Profile };
@@ -33,7 +34,7 @@ export class Registry implements OnModuleInit, OnModuleDestroy {
 
   async onModuleInit() {
     try {
-      await this.pool.query('SELECT id, name, profile FROM applications LIMIT 0');
+      await this.pool.query(registryProbe);
     } catch (error) {
       await this.pool.end();
       throw error;
@@ -42,6 +43,16 @@ export class Registry implements OnModuleInit, OnModuleDestroy {
 
   async onModuleDestroy() {
     await this.pool.end();
+  }
+
+  async check() {
+    try {
+      const query = { text: registryProbe, query_timeout: 1500 };
+      await this.pool.query(query);
+      return 'healthy' as const;
+    } catch {
+      return 'unavailable' as const;
+    }
   }
 
   async list() {

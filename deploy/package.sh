@@ -12,6 +12,12 @@ if [ -e "$archive" ]; then
 fi
 
 cd "$(dirname "$0")/.."
+source_commit=$(git rev-parse HEAD 2>/dev/null || true)
+source_state=unknown
+if checkout_status=$(git status --porcelain 2>/dev/null); then
+  source_state=clean
+  if [ -n "$checkout_status" ]; then source_state=dirty; fi
+fi
 npm run build
 staging=$(mktemp -d)
 trap 'rm -rf "$staging"' EXIT
@@ -21,6 +27,14 @@ cp apps/hub/package.json "$staging/apps/hub/"
 cp -R apps/hub/dist/browser "$staging/apps/hub/dist/"
 cp -R apps/control-api/package.json apps/control-api/dist apps/control-api/migrations "$staging/apps/control-api/"
 cp deploy/start.cjs "$staging/deploy/"
+node -e '
+  const [commit, state] = process.argv.slice(1);
+  process.stdout.write(JSON.stringify({
+    commit: /^[0-9a-f]{40}$/.test(commit) ? commit : null,
+    dirty: state === "unknown" ? null : state === "dirty",
+    builtAt: new Date().toISOString(),
+  }));
+' "$source_commit" "$source_state" > "$staging/deploy/release.json"
 (
   cd "$staging"
   npm ci --omit=dev --ignore-scripts --no-audit --no-fund

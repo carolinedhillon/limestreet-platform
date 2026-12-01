@@ -24,6 +24,8 @@ Apply versioned SQL migrations before starting the API. The optional seed comman
 
 The Control API handles OIDC sign-in as a confidential client and stores Hub sessions in PostgreSQL. A global guard enforces explicit catalogue permissions. Development mode is an explicit, local-only configuration. Shared access requires testing against the target identity provider and HTTPS proxy, and pilot requirements include audit and isolation. See [ADR 0003](docs/adr/0003-oidc-hub-sessions.md).
 
+The Operations cockpit checks public API liveness independently of the signed-in workspace. The access-controlled operations endpoint probes the registry and reference release pointer and reports deployment provenance. See [ADR 0006](docs/adr/0006-platform-operations.md).
+
 ## Future components
 GitHub App provisioning, immutable release/deployment registry, storage, connector SDK, execution broker, local agent, isolated Node/Python/Playwright workers, AI gateway, marketplace, external access.
 

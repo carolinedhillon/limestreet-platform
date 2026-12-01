@@ -12,7 +12,7 @@ import { createPool } from './database';
 
 type Permission = 'catalogue:read' | 'catalogue:register' | 'release:publish';
 type Access = Permission | 'public';
-type ReturnView = 'progress' | 'releases' | 'testing';
+type ReturnView = 'progress' | 'releases' | 'testing' | 'operations';
 type PendingLogin = { state: string; nonce: string; verifier: string; expiresAt: number; progress?: boolean; view?: ReturnView };
 type Member = { permissions: Permission[]; expiresAt: number };
 
@@ -24,7 +24,7 @@ declare module 'express-session' {
 }
 
 function isReturnView(view: unknown): view is ReturnView {
-  return view === 'progress' || view === 'releases' || view === 'testing';
+  return view === 'progress' || view === 'releases' || view === 'testing' || view === 'operations';
 }
 
 const policy = Symbol('route-access');

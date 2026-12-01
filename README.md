@@ -23,6 +23,14 @@ Run `npm run dev:api` and `npm run dev:hub` in separate terminals. The [landing 
 
 To use an existing PostgreSQL server, configure `DATABASE_URL` or the standard `PGHOST`, `PGPORT`, `PGUSER`, `PGDATABASE` and `PGPASSWORD` variables in your shell or `.env`, then run the migration and optional seed commands. The example environment selects unauthenticated loopback development mode. Use it with development data and keep both listeners on loopback.
 
+### Local dashboards
+
+- [Plan & progress](http://127.0.0.1:4200/?view=progress) shows the executive summary, open release gates, next steps, and milestone acceptance criteria.
+- [Operations](http://127.0.0.1:4200/?view=operations) runs checks when the view opens and on **Refresh checks**. Angular and API liveness are visible while the API is down. Registry status checks that the catalogue relation can be queried. Release storage is disabled in local mode.
+- [Testing](http://127.0.0.1:4200/?view=testing) shows recorded case results and evidence.
+
+Operations shows the local API checkout commit captured at startup, working tree status, and the process start time. The local checkout is a development run. Release archives include a build timestamp and source commit when available. To surface deployment metadata for a packaged release, supply `LIMESTREET_REVISION` and `LIMESTREET_DEPLOYED_AT` at deployment time. Use a UTC ISO timestamp, for example `2026-12-01T09:00:00Z`. The cockpit reports unrecorded fields and keeps the runtime start time separate.
+
 ## OIDC sign-in
 
 1. Register a confidential OpenID Connect web client with the provider. Enable Authorization Code with S256 PKCE and `client_secret_basic`. Register the exact callback URI `http://127.0.0.1:4200/api/v1/auth/callback` for local development.
@@ -43,7 +51,7 @@ See [architecture](ARCHITECTURE.md), [build plan](BUILD_PLAN.md), and [coding ag
 
 ## Staging deployment
 
-`bash deploy/package.sh /absolute/path/to/limestreet.zip` creates a release archive with the built Hub, Control API, migrations, and locked production dependencies. Extract it and run `node deploy/start.cjs` on Node.js 22. The launcher applies migrations before opening the configured `PORT` and serves the Hub and API under one origin. Place it behind an ingress that terminates TLS and enforces HTTPS. Set `NODE_ENV=production`, `AUTH_MODE=oidc`, and configure the external HTTPS Hub origin, issuer, confidential client and session secret. Supply PostgreSQL connection settings through the environment and enforce certificate verification with `PGSSLMODE=verify-full`.
+`bash deploy/package.sh /absolute/path/to/limestreet.zip` creates a release archive with the built Hub, Control API, migrations, build metadata, and locked production dependencies. Extract it and run `node deploy/start.cjs` on Node.js 22. The launcher applies migrations before opening the configured `PORT` and serves the Hub and API under one origin. Place it behind an ingress that terminates TLS and enforces HTTPS. Set `NODE_ENV=production`, `AUTH_MODE=oidc`, and configure the external HTTPS Hub origin, issuer, confidential client and session secret. Supply PostgreSQL connection settings through the environment and enforce certificate verification with `PGSSLMODE=verify-full`.
 
 For Microsoft Entra ID, use a single-tenant web app registration, the tenant's v2.0 issuer and the exact Hub callback URI. Define user app roles with the values `reader`, `registrar` and `publisher`, and set `OIDC_ROLES_CLAIM=roles`. Assign roles only to staging users or groups. Other OIDC providers can supply the existing `limestreet_roles` claim.
 

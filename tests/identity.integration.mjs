@@ -134,6 +134,7 @@ test('OIDC enforces catalogue and publishing grants, validates releases and keep
   assert.equal((await register('')).status, 401);
   assert.equal((await request('/auth/callback')).status, 401);
   assert.equal((await request('/releases')).status, 401);
+  assert.equal((await request('/operations')).status, 401);
 
   for (const role of ['bad-signature', 'wrong-issuer', 'wrong-audience', 'wrong-nonce', 'expired']) {
     assert.equal((await signIn(role)).response.status, 401, role);
@@ -146,6 +147,7 @@ test('OIDC enforces catalogue and publishing grants, validates releases and keep
   const noRoleCookie = cookieOf(noRole.response);
   assert.equal((await request('/apps', { headers: { cookie: noRoleCookie } })).status, 403);
   assert.equal((await register(noRoleCookie)).status, 403);
+  assert.equal((await request('/operations', { headers: { cookie: noRoleCookie } })).status, 403);
 
   const reader = await signIn('reader', undefined, '?view=progress');
   assert.equal(reader.response.status, 302);
@@ -162,6 +164,15 @@ test('OIDC enforces catalogue and publishing grants, validates releases and keep
   const testing = await signIn('reader', undefined, '?view=testing');
   assert.equal(testing.response.status, 302);
   assert.equal(testing.response.headers.get('location'), '/?view=testing');
+
+  const operations = await signIn('reader', undefined, '?view=operations');
+  assert.equal(operations.response.headers.get('location'), '/?view=operations');
+  const authorizedOperations = await request('/operations', { headers: { cookie: cookieOf(operations.response) } });
+  assert.equal(authorizedOperations.status, 200);
+  assert.deepEqual((await authorizedOperations.json()).releaseStorage, {
+    status: 'healthy',
+    live: { commit: reference.first, at: '2026-11-30T12:00:00.000Z' },
+  });
 
   const unknownView = await signIn('reader', undefined, '?view=https://wrong.example');
   assert.equal(unknownView.response.status, 302);

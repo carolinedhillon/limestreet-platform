@@ -4,6 +4,7 @@
     <a class="nav-link" href="/?view=catalogue" [attr.aria-current]="view === 'catalogue' ? 'page' : null">Catalogue</a>
     <a class="nav-link" href="/?view=progress" [attr.aria-current]="view === 'progress' ? 'page' : null">Plan &amp; progress</a>
     <a class="nav-link" href="/?view=testing" [attr.aria-current]="view === 'testing' ? 'page' : null">Testing</a>
+    <a class="nav-link" href="/?view=operations" [attr.aria-current]="view === 'operations' ? 'page' : null">Operations</a>
     <a class="nav-link" href="/?view=releases" [attr.aria-current]="view === 'releases' ? 'page' : null">Releases</a>
   </nav>
   @if (session()?.mode === 'local') {
@@ -47,10 +48,13 @@
     <div>
       @if (view === 'progress') {
         <h1>Plan &amp; progress</h1>
-        <p>Lime Street milestones, verified progress and the work ahead.</p>
+        <p>Sprint 1 executive summary, delivery milestones and next steps.</p>
       } @else if (view === 'testing') {
         <h1>Testing dashboard</h1>
         <p>Sprint 1 test cases and recorded execution results.</p>
+      } @else if (view === 'operations') {
+        <h1>Platform operations</h1>
+        <p>Check service health and see what is running in this environment.</p>
       } @else if (view === 'releases') {
         <h1>Releases</h1>
         <p>Preview builds, check the live version and review changes to Discussion Studio.</p>
@@ -65,6 +69,9 @@
   </div>
   @if (signOutFailed()) {
     <p role="alert">Sign-out failed. Try again.</p>
+  }
+  @if (view === 'operations') {
+    <ls-operations [canRead]="canRead()" />
   }
   @if (sessionFailed()) {
     <p role="alert">The Hub could not check your access.</p>
@@ -190,38 +197,64 @@
       </div>
     </section>
   } @else if (view === 'progress') {
-    <section class="progress-section" aria-labelledby="milestones-heading">
-      <h2 id="milestones-heading">Milestones</h2>
-      <ol class="progress-list">
-        <li>
-          <div class="milestone-title"><h3>Platform foundation</h3><span class="milestone-state">Live on staging</span></div>
-          <p>Angular Hub, PostgreSQL catalogue, Entra sign-in and automated CI.</p>
-          <p class="milestone-detail">Reader and ungranted role checks remain open on Azure.</p>
-        </li>
-        <li>
-          <div class="milestone-title"><h3>Static application publishing</h3><span class="milestone-state">Verified on staging</span></div>
-          <p>Two GitHub-built releases passed separate-origin preview, promotion and rollback on Azure.</p>
-          <div class="progress-links">
-            <a href="https://stlsreference70cfukw.z35.web.core.windows.net/">Open Discussion Studio</a>
-            <a href="https://stlsreference70cfukw.z35.web.core.windows.net/preview/e7f2ee79cb68c56e91e32e169c2e3beea248a3c6/index.html">Open the verified preview</a>
+    <div class="dashboard">
+      <div class="dashboard-grid">
+        <section class="panel dashboard-panel" aria-labelledby="executive-summary">
+          <div class="panel-heading"><h2 id="executive-summary">Executive summary</h2></div>
+          <div class="dashboard-copy">
+            <p class="executive-lead">The local foundation is verified. Shared rollout still has open gates.</p>
+            <p>The Hub and API build independently, the catalogue persists in PostgreSQL, and Discussion Studio publishes separately. The current focus is running and verifying those workflows locally before expanding deployment.</p>
+            <div class="progress-links">
+              <a href="/?view=testing">Testing dashboard</a>
+              <a href="/?view=operations">Operations cockpit</a>
+            </div>
           </div>
-          <p class="milestone-detail">Use Releases to review deployment history and manage the live build where release storage is configured.</p>
-        </li>
-        <li>
-          <div class="milestone-title"><h3>GitHub repository provisioning</h3><span class="milestone-state">Next</span></div>
-          <p>Create application repositories from templates through a scoped GitHub App.</p>
-        </li>
-        <li>
-          <div class="milestone-title"><h3>Studio and application templates</h3><span class="milestone-state">Planned</span></div>
-          <p>Add a portable VS Code workspace, instructions for coding agents and full-stack templates.</p>
-        </li>
-      </ol>
-      <div class="progress-links">
-        <a href="https://github.com/limestreet-platform/platform/blob/sprint-1/foundation/BUILD_PLAN.md">Full build plan</a>
-        <a href="/?view=testing">Testing dashboard</a>
+        </section>
+        <section class="panel dashboard-panel" aria-labelledby="release-gates">
+          <div class="panel-heading">
+            <h2 id="release-gates">Open release gates</h2>
+            <span class="dashboard-status" data-state="attention">{{ releaseGates.length }} open</span>
+          </div>
+          <ul class="dashboard-steps">
+            @for (gate of releaseGates; track gate) { <li>{{ gate }}</li> }
+          </ul>
+        </section>
       </div>
-    </section>
-  } @else {
+      <section class="panel dashboard-panel" aria-labelledby="next-steps">
+        <div class="panel-heading"><h2 id="next-steps">Next steps</h2></div>
+        <ol class="dashboard-steps">
+          @for (step of nextSteps; track step.title) {
+            <li><strong>{{ step.title }}</strong><p>{{ step.detail }}</p></li>
+          }
+        </ol>
+      </section>
+      <section aria-labelledby="milestones-heading">
+        <div class="dashboard-toolbar">
+          <h2 id="milestones-heading">Delivery milestones</h2>
+          <a href="https://github.com/limestreet-platform/platform/blob/sprint-1/foundation/BUILD_PLAN.md">Full build plan</a>
+        </div>
+        <ol class="milestone-list">
+          @for (milestone of milestones; track milestone.title) {
+            <li class="panel dashboard-panel">
+              <details>
+                <summary>
+                  <span>{{ milestone.title }}</span>
+                  <span class="dashboard-status" [attr.data-state]="milestone.status === 'Verified' ? 'healthy' : milestone.status === 'In progress' ? 'attention' : null">{{ milestone.status }}</span>
+                </summary>
+                <div class="milestone-content">
+                  <p>{{ milestone.outcome }}</p>
+                  <ol>
+                    @for (step of milestone.steps; track step) { <li>{{ step }}</li> }
+                  </ol>
+                  <p><strong>Acceptance</strong> · {{ milestone.acceptance }}</p>
+                </div>
+              </details>
+            </li>
+          }
+        </ol>
+      </section>
+    </div>
+  } @else if (view === 'catalogue') {
     <div class="workspace" [class.read-only]="!canRegister()">
       <section class="panel" aria-labelledby="catalogue-heading">
         <div class="panel-heading">

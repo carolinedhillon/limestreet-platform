@@ -116,3 +116,13 @@ For subsequent Sprint 1 changes, record the verified commit, dated test evidence
 | Test list and filters | Local Chrome at 1,440 px and 320 px confirmed navigation from Plan & progress, all 20 cases, correct totals, all status filters, the empty state, evidence links and no horizontal overflow. |
 | Hub access and sign-in return | Chrome session fixtures confirmed that signed-out and ungranted users receive the appropriate access prompts. The OIDC integration suite verified return to Testing after sign-in and fallback to the catalogue for an unrecognized destination. |
 | Local builds and automated tests | Both Node.js 22 builds, 9 unit and foundation tests, and 2 PostgreSQL integration tests passed. |
+
+### Executive plan and Operations · 1 December 2026
+
+| Check | Result |
+|---|---|
+| Executive plan | Chrome at 1,440 px and 320 px verified the executive brief, release gates, expandable milestones and navigation into Operations. |
+| Service cockpit | Chrome verified live local health, refresh, and simulated API and registry failure and recovery. The PostgreSQL integration test made the catalogue relation temporarily unavailable in an isolated schema, then restored it and confirmed recovery. |
+| Access | Local OIDC integration verified anonymous HTTP 401, ungranted HTTP 403, and reader access with the reference fixture's live release pointer. Sign-in returned to Operations. |
+| Build provenance | The release ZIP passed its integrity check. The extracted API exposed its build commit and timestamp, the supplied fixture revision and deployment timestamp, and a separate process start time. |
+| Local build and automated tests | Both builds, all 9 unit and foundation tests, and both PostgreSQL integration suites passed. |
