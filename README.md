@@ -45,11 +45,15 @@ python3 -m http.server 4301 --bind 127.0.0.1 --directory dist
 
 The optional third argument selects a different parent directory. The generator uses the application ID as the repository directory name and requires a new directory. It creates a Git repository on `main` with a validated `limestreet.yaml`, a lockfile, and a dependency-free static site template. Serve only the generated `dist/` directory.
 
-The template supports standalone Experience apps with no requested capabilities. GitHub repository creation and catalogue registration are separate follow-up work. See [ADR 0007](docs/adr/0007-local-repository-provisioning.md).
+Experience is the default profile. Both local profiles generate standalone manifests with no requested capabilities. The GitHub App command provisions Experience repositories. See [ADR 0007](docs/adr/0007-local-repository-provisioning.md).
+
+### Generate a Business app
+
+Run `node scripts/provision-app.mjs --profile business business-notes "Business Notes"` to create the full-stack starter. The generated repository contains a browser UI, Node.js API, PostgreSQL Compose service, initial migration, npm lockfile, and Studio tasks. Its README describes how to configure the local database, build, and start the app. The template uses an application database and a loopback runtime. See [ADR 0010](docs/adr/0010-business-app-template.md).
 
 ### Open the app in Studio
 
-Open `studio.code-workspace` from a generated application repository in VS Code. Run **Tasks: Run Task** and select **Install dependencies offline**, then use **Tasks: Run Build Task** to build the app. These tasks run on demand from the application folder. They require Node.js 22 on the local path.
+Open `studio.code-workspace` from a generated application repository in VS Code. Run **Tasks: Run Task** and select the template’s install task, then use **Tasks: Run Build Task** to build the app. The Business workspace also includes migration and start tasks. These tasks run on demand from the application folder. They require Node.js 22 on the local path.
 
 The generated `AGENTS.md` is the shared source of coding-agent instructions. `CLAUDE.md` imports it and the Copilot instructions point to it. Read the [Studio workspace decision](docs/adr/0009-studio-experience-workspace.md) for the template behavior.
 

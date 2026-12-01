@@ -1,0 +1,18 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: business_app
+      POSTGRES_USER: business_app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a local development password}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-55432}:5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "business_app", "-d", "business_app", "-h", "127.0.0.1"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+    volumes:
+      - business-data:/var/lib/postgresql/data
+volumes:
+  business-data:

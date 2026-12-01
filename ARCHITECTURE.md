@@ -30,6 +30,8 @@ The Operations cockpit checks public API liveness independently of the signed-in
 
 New standalone Experience repositories include a relative VS Code workspace, offline install and build tasks, and shared coding-agent instructions. The GitHub adapter adds missing Studio files to newly provisioned repositories while preserving project-specific files. See [ADR 0009](docs/adr/0009-studio-experience-workspace.md).
 
+The local Business template has its own Node.js HTTP process, PostgreSQL database and schema migration. It serves a same-origin UI and API on loopback. Shared access, app roles and production storage remain future work. See [ADR 0010](docs/adr/0010-business-app-template.md).
+
 ## Future components
 Shared GitHub App provisioning, immutable release/deployment registry, storage, connector SDK, execution broker, local agent, isolated Node/Python/Playwright workers, AI gateway, marketplace, external access.
 

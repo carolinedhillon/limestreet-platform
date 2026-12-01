@@ -75,3 +75,32 @@ test('local provisioning rejects invalid inputs before creating a repository', a
   }
   assert.deepEqual(await readdir(parent), []);
 });
+
+test('local Business provisioning includes an independent runtime, lockfile and Studio tasks', async t => {
+  const parent = await mkdtemp(join(tmpdir(), 'limestreet-business-'));
+  t.after(() => rm(parent, { recursive: true, force: true }));
+  const args = ['scripts/provision-app.mjs', '--profile', 'business', 'business-test', 'Business Test', parent];
+  execFileSync(process.execPath, args, { cwd: root });
+  const repository = join(parent, 'business-test');
+  const manifest = parse(await readFile(join(repository, 'limestreet.yaml'), 'utf8'));
+  assert.equal(validate(manifest), true, JSON.stringify(validate.errors));
+  assert.deepEqual(manifest.spec, { profile: 'business', presentation: ['standalone'], requestedCapabilities: [] });
+
+  const pkg = JSON.parse(await readFile(join(repository, 'package.json'), 'utf8'));
+  const lock = JSON.parse(await readFile(join(repository, 'package-lock.json'), 'utf8'));
+  assert.equal(lock.packages[''].name, pkg.name);
+  assert.deepEqual(lock.packages[''].dependencies, pkg.dependencies);
+  const { tasks } = JSON.parse(await readFile(join(repository, '.vscode/tasks.json'), 'utf8'));
+  assert.deepEqual(tasks.map(task => task.args), [
+    ['ci', '--no-audit', '--ignore-scripts'], ['run', 'build'], ['run', 'db:migrate'], ['start'],
+  ]);
+  const compose = parse(await readFile(join(repository, 'compose.yaml'), 'utf8'));
+  assert.match(compose.services.postgres.ports[0], /^127\.0\.0\.1:/);
+  assert.deepEqual(await readdir(join(repository, 'migrations')), ['001_notes.sql']);
+  execFileSync(process.execPath, ['scripts/build.mjs'], { cwd: repository });
+  assert.deepEqual((await readdir(join(repository, 'dist'))).sort(), ['app.js', 'index.html', 'styles.css']);
+  assert.match(await readFile(join(repository, 'dist/index.html'), 'utf8'), /<h1>Business Test<\/h1>/);
+  const invalid = spawnSync(process.execPath, [...args.slice(0, 2), 'intelligent', ...args.slice(3)], { cwd: root, encoding: 'utf8' });
+  assert.equal(invalid.status, 1);
+  assert.match(invalid.stderr, /supported local profiles/i);
+});

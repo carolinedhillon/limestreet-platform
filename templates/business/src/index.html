@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{APP_NAME}}</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <main>
+    <h1>{{APP_NAME}}</h1>
+    <p>Save notes to this application's PostgreSQL database.</p>
+    <form id="notes-form">
+      <label for="note">New note</label>
+      <textarea id="note" rows="4" maxlength="1000" required></textarea>
+      <button type="submit">Save note</button>
+      <p id="status" role="status"></p>
+    </form>
+    <section aria-labelledby="notes-title">
+      <h2 id="notes-title">Recent notes</h2>
+      <ul id="notes"></ul>
+    </section>
+  </main>
+</body>
+</html>

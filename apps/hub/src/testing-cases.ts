@@ -258,5 +258,13 @@ export const testSnapshot = {
       result: 'The generated workspace tasks installed and built the app independently. The GitHub fixture added missing Studio files and refused to overwrite custom instructions.',
       evidence: notes + '#experience-studio-workspace--1-december-2026',
     },
+    {
+      id: 'BUS-01',
+      title: 'Generate and run a full-stack Business app locally',
+      environment: 'Local Docker PostgreSQL, API integration and Chrome',
+      status: 'Passed',
+      result: 'Business Notes built and saved a synthetic note using its own database. Integration tests verified migration replay, persistence across restart, and same-origin writes.',
+      evidence: notes + '#local-business-app-template--1-december-2026',
+    },
   ] satisfies readonly TestCase[],
 };

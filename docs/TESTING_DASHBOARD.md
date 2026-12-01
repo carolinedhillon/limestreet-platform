@@ -189,3 +189,11 @@ Chrome checked the public menu and expanded content, the workspace sidebar, and 
 | Generated Studio workspace | A fresh Studio Notes repository included a relative workspace, on-demand offline install and build tasks, and instruction files for Codex, Claude Code, and Copilot. The tasks' npm commands ran from the generated repository and produced `dist/index.html`. |
 | GitHub template compatibility | The local fixture checked both a template without Studio files and a current template. It also verified that an existing customized `AGENTS.md` survives a conflict. |
 | Platform verification | Both builds and all 16 unit and foundation tests passed locally. |
+
+### Local Business app template · 1 December 2026
+
+| Check | Result |
+|---|---|
+| Generated repository | The Business template produced a valid standalone manifest, its own npm lockfile, app database configuration, and four Studio tasks. Both platform builds and all 17 unit and foundation tests passed. |
+| Application UI and database | The generated Business Notes app installed from its own lockfile and ran with a dedicated loopback PostgreSQL container. Chrome saved and reloaded a synthetic note at 320 px and confirmed the app made no requests to the platform. |
+| Persistence and request validation | All three PostgreSQL integration suites passed. The Business suite verified persistence across a process restart and migration replay. The API rejected cross-origin writes, blank notes, and oversized requests. |
