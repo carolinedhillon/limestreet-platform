@@ -8,3 +8,4 @@ Applies to Copilot, Claude, Codex and other contributors.
 - Local unauthenticated scaffold must bind loopback only. Production requires OIDC, RBAC, audit, isolation and threat review.
 - Add tests and docs; run build/test and report failures honestly. Commit lockfiles; avoid unnecessary dependencies.
 - Record architectural changes in docs/adr. Do not claim a feature implemented just because a placeholder exists.
+- Read the [Lime Street UX skill](.agents/skills/limestreet-ux/SKILL.md) before changing the Hub's interface or shared styles.

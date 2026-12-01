@@ -134,3 +134,7 @@ For subsequent Sprint 1 changes, record the verified commit, dated test evidence
 | Artifact and independent origin | The hosted preview for `8c836fa` matched its packaged SHA-256. Chrome opened it from a separate loopback origin at 320 px, accepted a synthetic note and made no requests to the Hub or Control API. Release metadata remained outside the served routes. |
 | Stable URL | The local pointer fixture moved from `813627f` to `8c836fa` and back. Chrome followed the stable URL to the expected build after each transition. |
 | Release and publisher tests | Both reference release tests and the PostgreSQL-backed OIDC publishing suite passed. They covered artifact integrity, idempotency, publisher grants and promotion and rollback history. |
+
+### Minimal Hub design · 1 December 2026
+
+Chrome verified the landing page, catalogue, Plan & progress, Testing, Operations and Releases at 1,440 px and 320 px. Checks covered accessible heading names, decorative icons, visible keyboard focus, the status filter, milestone expansion and layout without horizontal overflow.

@@ -9,8 +9,8 @@
     </p>
     <button type="button" class="button" [disabled]="pingLoading() || detailsLoading()" (click)="refresh()">Refresh checks</button>
   </div>
-  <section class="panel dashboard-panel" aria-labelledby="service-health">
-    <div class="panel-heading"><h2 id="service-health">Service health</h2></div>
+  <section aria-labelledby="service-health">
+    <div class="section-heading"><h2 id="service-health"><span class="heading-icon" aria-hidden="true">⌁</span><span>Service health</span></h2></div>
     <ul class="health-list">
       <li><span>Angular Hub</span><span class="dashboard-status" data-state="healthy">Loaded</span></li>
       <li>
@@ -46,9 +46,9 @@
       <p role="alert">{{ detailsError() }}</p>
     }
     @if (details(); as result) {
-      <div class="dashboard-grid">
-        <section class="panel dashboard-panel" aria-labelledby="platform-deployment">
-          <div class="panel-heading"><h2 id="platform-deployment">Platform deployment</h2></div>
+      <div class="open-sections">
+        <section aria-labelledby="platform-deployment">
+          <div class="section-heading"><h2 id="platform-deployment"><span class="heading-icon" aria-hidden="true">↗</span><span>Platform deployment</span></h2></div>
           <dl class="deployment-list">
             <div><dt>Running as</dt><dd>{{ result.deployment.kind === 'checkout' ? 'Local checkout' : result.deployment.kind === 'artifact' ? 'Packaged release' : 'Unrecorded build' }}</dd></div>
             <div><dt>Source commit</dt><dd>
@@ -63,8 +63,8 @@
             <div><dt>API started</dt><dd>{{ result.deployment.startedAt | date:'medium' }}</dd></div>
           </dl>
         </section>
-        <section class="panel dashboard-panel" aria-labelledby="app-deployment">
-          <div class="panel-heading"><h2 id="app-deployment">Discussion Studio deployment</h2></div>
+        <section aria-labelledby="app-deployment">
+          <div class="section-heading"><h2 id="app-deployment"><span class="heading-icon" aria-hidden="true">◎</span><span>Discussion Studio deployment</span></h2></div>
           @if (result.releaseStorage.live; as live) {
             <dl class="deployment-list">
               <div><dt>Live commit</dt><dd><code [title]="live.commit">{{ live.commit.slice(0, 12) }}</code></dd></div>

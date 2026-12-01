@@ -17,7 +17,7 @@
   <main class="landing">
     <section class="landing-intro" aria-labelledby="landing-title">
       <div>
-        <h1 id="landing-title">Enterprise apps,<br>from preview to live.</h1>
+        <h1 id="landing-title"><span class="heading-icon" aria-hidden="true">↗</span><span>Enterprise apps,<br>from preview to live.</span></h1>
         <p>Organise your application catalogue, review builds and decide what goes live from one workspace.</p>
         <div class="landing-actions">
           <a class="button primary" href="/?view=catalogue">Open workspace</a>
@@ -25,7 +25,7 @@
         </div>
       </div>
       <aside class="landing-example" aria-labelledby="example-title">
-        <h2 id="example-title">See a live release</h2>
+        <h2 id="example-title"><span class="heading-icon" aria-hidden="true">◉</span><span>See a live release</span></h2>
         <p>Discussion Studio is a standalone example. Its live page and versioned preview run on a separate origin from the Hub.</p>
         <div class="landing-example-links">
           <a href="https://stlsreference70cfukw.z35.web.core.windows.net/">Open Discussion Studio</a>
@@ -34,11 +34,11 @@
       </aside>
     </section>
     <section class="landing-workflow" aria-labelledby="workflow-title">
-      <h2 id="workflow-title">How releases move through Lime Street</h2>
+      <h2 id="workflow-title"><span class="heading-icon" aria-hidden="true">↳</span><span>How releases move through Lime Street</span></h2>
       <ol>
-        <li><h3>Register</h3><p>Add the application to the catalogue with its name, ID and profile.</p></li>
-        <li><h3>Preview</h3><p>Review a build at a versioned URL before it reaches the live address.</p></li>
-        <li><h3>Release</h3><p>Promote the verified build or restore the previous release if needed.</p></li>
+        <li><h3><span class="heading-icon" aria-hidden="true">+</span><span>Register</span></h3><p>Add the application to the catalogue with its name, ID and profile.</p></li>
+        <li><h3><span class="heading-icon" aria-hidden="true">◎</span><span>Preview</span></h3><p>Review a build at a versioned URL before it reaches the live address.</p></li>
+        <li><h3><span class="heading-icon" aria-hidden="true">↗</span><span>Release</span></h3><p>Promote the verified build or restore the previous release if needed.</p></li>
       </ol>
     </section>
   </main>
@@ -47,19 +47,19 @@
   <div class="page-heading">
     <div>
       @if (view === 'progress') {
-        <h1>Plan &amp; progress</h1>
+        <h1><span class="heading-icon" aria-hidden="true">▤</span><span>Plan &amp; progress</span></h1>
         <p>Sprint 1 executive summary, delivery milestones and next steps.</p>
       } @else if (view === 'testing') {
-        <h1>Testing dashboard</h1>
+        <h1><span class="heading-icon" aria-hidden="true">✓</span><span>Testing dashboard</span></h1>
         <p>Sprint 1 test cases and recorded execution results.</p>
       } @else if (view === 'operations') {
-        <h1>Platform operations</h1>
+        <h1><span class="heading-icon" aria-hidden="true">⌁</span><span>Platform operations</span></h1>
         <p>Check service health and see what is running in this environment.</p>
       } @else if (view === 'releases') {
-        <h1>Releases</h1>
+        <h1><span class="heading-icon" aria-hidden="true">↗</span><span>Releases</span></h1>
         <p>Preview builds, check the live version and review changes to Discussion Studio.</p>
       } @else {
-        <h1>Application catalogue</h1>
+        <h1><span class="heading-icon" aria-hidden="true">≡</span><span>Application catalogue</span></h1>
         <p>Browse and register applications in your development workspace.</p>
       }
     </div>
@@ -91,9 +91,9 @@
         <p>Release storage is unavailable in this environment.</p>
       } @else {
         <div class="workspace">
-          <section class="panel" aria-labelledby="previews-heading">
-            <div class="panel-heading">
-              <h2 id="previews-heading">Discussion Studio</h2>
+          <section aria-labelledby="previews-heading">
+            <div class="section-heading">
+              <h2 id="previews-heading"><span class="heading-icon" aria-hidden="true">◎</span><span>Discussion Studio</span></h2>
               <a [href]="state.liveUrl">Open live app</a>
             </div>
             <div class="release-controls">
@@ -128,13 +128,13 @@
               }
             </ul>
           </section>
-          <section class="panel" aria-labelledby="history-heading">
-            <div class="panel-heading"><h2 id="history-heading">Deployment history</h2></div>
+          <section aria-labelledby="history-heading">
+            <div class="section-heading"><h2 id="history-heading"><span class="heading-icon" aria-hidden="true">◷</span><span>Deployment history</span></h2></div>
             <ol class="app-list">
               @for (event of state.history; track event.id) {
                 <li>
                   <div>
-                    <h3>{{ event.action === 'rollback' ? 'Rolled back to' : event.action === 'promote' ? 'Promoted' : 'Live pointer' }} <code [title]="event.current">{{ event.current.slice(0, 8) }}</code></h3>
+                    <h3><span class="heading-icon" aria-hidden="true">◷</span><span>{{ event.action === 'rollback' ? 'Rolled back to' : event.action === 'promote' ? 'Promoted' : 'Live pointer' }} <code [title]="event.current">{{ event.current.slice(0, 8) }}</code></span></h3>
                     <small>{{ event.at | date:'medium' }}</small>
                   </div>
                 </li>
@@ -159,9 +159,9 @@
           <div><dt>{{ item.status }}</dt><dd>{{ item.count }}</dd></div>
         }
       </dl>
-      <div class="panel">
-        <div class="panel-heading">
-          <h2 id="test-cases-heading">Test cases</h2>
+      <div>
+        <div class="section-heading">
+          <h2 id="test-cases-heading"><span class="heading-icon" aria-hidden="true">✓</span><span>Test cases</span></h2>
           <span class="count" aria-live="polite">{{ visibleTests().length }} of {{ testSnapshot.cases.length }} cases</span>
         </div>
         <div class="catalogue-tools test-tools">
@@ -182,7 +182,7 @@
                 <div class="test-case-heading">
                   <div>
                     <code>{{ testCase.id }} · {{ testCase.environment }}</code>
-                    <h3>{{ testCase.title }}</h3>
+                    <h3><span class="heading-icon" aria-hidden="true">◇</span><span>{{ testCase.title }}</span></h3>
                   </div>
                   <span class="test-status" [attr.data-status]="testCase.status">{{ testCase.status }}</span>
                 </div>
@@ -198,9 +198,9 @@
     </section>
   } @else if (view === 'progress') {
     <div class="dashboard">
-      <div class="dashboard-grid">
-        <section class="panel dashboard-panel" aria-labelledby="executive-summary">
-          <div class="panel-heading"><h2 id="executive-summary">Executive summary</h2></div>
+      <div class="open-sections">
+        <section aria-labelledby="executive-summary">
+          <div class="section-heading"><h2 id="executive-summary"><span class="heading-icon" aria-hidden="true">▤</span><span>Executive summary</span></h2></div>
           <div class="dashboard-copy">
             <p class="executive-lead">The local foundation is verified. Shared rollout still has open gates.</p>
             <p>The Hub and API build independently, the catalogue persists in PostgreSQL, and Discussion Studio publishes separately. The current focus is running and verifying those workflows locally before expanding deployment.</p>
@@ -210,9 +210,9 @@
             </div>
           </div>
         </section>
-        <section class="panel dashboard-panel" aria-labelledby="release-gates">
-          <div class="panel-heading">
-            <h2 id="release-gates">Open release gates</h2>
+        <section aria-labelledby="release-gates">
+          <div class="section-heading">
+            <h2 id="release-gates"><span class="heading-icon" aria-hidden="true">◇</span><span>Open release gates</span></h2>
             <span class="dashboard-status" data-state="attention">{{ releaseGates.length }} open</span>
           </div>
           <ul class="dashboard-steps">
@@ -220,8 +220,8 @@
           </ul>
         </section>
       </div>
-      <section class="panel dashboard-panel" aria-labelledby="next-steps">
-        <div class="panel-heading"><h2 id="next-steps">Next steps</h2></div>
+      <section aria-labelledby="next-steps">
+        <div class="section-heading"><h2 id="next-steps"><span class="heading-icon" aria-hidden="true">→</span><span>Next steps</span></h2></div>
         <ol class="dashboard-steps">
           @for (step of nextSteps; track step.title) {
             <li><strong>{{ step.title }}</strong><p>{{ step.detail }}</p></li>
@@ -230,12 +230,12 @@
       </section>
       <section aria-labelledby="milestones-heading">
         <div class="dashboard-toolbar">
-          <h2 id="milestones-heading">Delivery milestones</h2>
+          <h2 id="milestones-heading"><span class="heading-icon" aria-hidden="true">⚑︎</span><span>Delivery milestones</span></h2>
           <a href="https://github.com/limestreet-platform/platform/blob/sprint-1/foundation/BUILD_PLAN.md">Full build plan</a>
         </div>
         <ol class="milestone-list">
           @for (milestone of milestones; track milestone.title) {
-            <li class="panel dashboard-panel">
+            <li>
               <details>
                 <summary>
                   <span>{{ milestone.title }}</span>
@@ -255,10 +255,10 @@
       </section>
     </div>
   } @else if (view === 'catalogue') {
-    <div class="workspace" [class.read-only]="!canRegister()">
-      <section class="panel" aria-labelledby="catalogue-heading">
-        <div class="panel-heading">
-          <h2 id="catalogue-heading">Applications</h2>
+    <div class="workspace">
+      <section aria-labelledby="catalogue-heading">
+        <div class="section-heading">
+          <h2 id="catalogue-heading"><span class="heading-icon" aria-hidden="true">≡</span><span>Applications</span></h2>
           @if (!loading() && !loadFailed()) {
             <span class="count" aria-live="polite">{{ visibleApps().length }} of {{ apps().length }}</span>
           }
@@ -290,7 +290,7 @@
           <ul class="app-list">
             @for (app of visibleApps(); track app.id) {
               <li>
-                <div><h3>{{ app.name }}</h3><code>{{ app.id }}</code></div>
+                <div><h3><span class="heading-icon" aria-hidden="true">▱</span><span>{{ app.name }}</span></h3><code>{{ app.id }}</code></div>
                 <span class="profile">{{ app.profile }}</span>
               </li>
             } @empty {
@@ -300,8 +300,8 @@
         }
       </section>
       @if (canRegister()) {
-        <section id="register" class="panel" aria-labelledby="register-heading">
-          <div class="panel-heading"><h2 id="register-heading">Register an application</h2></div>
+        <section id="register" aria-labelledby="register-heading">
+          <div class="section-heading"><h2 id="register-heading"><span class="heading-icon" aria-hidden="true">+</span><span>Register an application</span></h2></div>
           <form #registration="ngForm" (ngSubmit)="registration.valid && name.trim() && create()">
             <fieldset [disabled]="saving()">
               <label for="name">Name</label>
