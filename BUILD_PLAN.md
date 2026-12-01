@@ -21,7 +21,7 @@ Sprint 1 has locked dependencies, passing Angular and NestJS builds on Node.js 2
 | LS-015 | Connect | Scoped credentials and connector contracts | Local typed GitHub and Azure Storage contracts verified. Secret references and scoped grants are stored in PostgreSQL; Publisher-only management and Reader listing are enforced |
 | LS-016 | Execution | Queue, isolated workers and audit | PostgreSQL queue and lease lifecycle, typed reference-release verification tasks, worker completion contract and immutable audit events are verified locally and live in revision `limestreet-staging--c1e1ba7403fce-r46768190277-1` |
 | LS-017 | Local agent | Enrolment, signed jobs, consent, revocation | PostgreSQL device, consent and audit records, one-time credentials, Ed25519-signed jobs, explicit consent and revocation are live in revision `limestreet-staging--c785a454b59fe-r46769572705-1` |
-| LS-018 | AI | Gateway, evaluations, model budgets | Planned |
+| LS-018 | AI | Gateway, evaluations, model budgets | Provider-neutral governed gateway, model allowlist, per-application budgets, tool-policy grants and persistent evaluation records are implemented and tested locally |
 | LS-019 | Marketplace | Approved versioned skills and templates | Planned |
 | LS-020 | External access | Guest scope, expiry and separate gateway | Planned |
 

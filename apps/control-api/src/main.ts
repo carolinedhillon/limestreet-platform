@@ -10,6 +10,7 @@ import { Publishing, RELEASE_STORE, ReleasesController, type ReleaseStore } from
 import { ConnectorRegistry, ConnectorsController } from './connectors';
 import { ExecutionBroker, ExecutionController } from './execution';
 import { LocalAgent, LocalAgentController } from './local-agent';
+import { AiGateway, AiGatewayController } from './ai-gateway';
 
 @Controller('api/v1')
 class RegistryController {
@@ -65,8 +66,8 @@ class AuthController {
 }
 
 @Module({
-  controllers: [RegistryController, AuthController, ReleasesController, OperationsController, ConnectorsController, ExecutionController, LocalAgentController],
-  providers: [Registry, Identity, Publishing, ConnectorRegistry, ExecutionBroker, LocalAgent, { provide: APP_GUARD, useClass: AccessGuard }],
+  controllers: [RegistryController, AuthController, ReleasesController, OperationsController, ConnectorsController, ExecutionController, LocalAgentController, AiGatewayController],
+  providers: [Registry, Identity, Publishing, ConnectorRegistry, ExecutionBroker, LocalAgent, AiGateway, { provide: APP_GUARD, useClass: AccessGuard }],
 })
 class AppModule {
   static register(store?: ReleaseStore): DynamicModule {

@@ -291,6 +291,18 @@ Chrome checked the public menu and expanded content, the workspace sidebar, and 
 | Verification | The Node.js 22 build, 21 unit tests and the local-agent PostgreSQL lifecycle test passed. |
 | Live deployment | GitHub run `46769572705` deployed revision `limestreet-staging--c785a454b59fe-r46769572705-1`; health passed and `/api/v1/agents/signing-key` returned the persistent Ed25519 public key. |
 
+### Governed AI gateway foundation · 1 December 2026
+
+| Check | Result |
+|---|---|
+| Model allowlist | Only the `deterministic-evaluation` local model is enabled initially. Unknown and disabled models are denied. |
+| Prompt and tool validation | Prompt size, application ID, model ID and tool-name format are validated before gateway use. |
+| Budgets | PostgreSQL budgets cap request, input-token and output-token usage and reject exhausted applications. |
+| Tool policy | Tools require an explicit per-application allow grant; ungranted tools receive HTTP 403. |
+| Evaluations | Evaluation records persist prompt, expected result, actual result, status and score. |
+| Audit | Gateway requests and evaluations write transactional audit records. |
+| Verification | 23 unit tests and 5 PostgreSQL integration suites passed under Node.js 22. |
+
 ### Desktop Playwright evidence · 1 December 2026
 
 Eight cases passed in desktop Chrome at 1440 × 900. The full testing row was also captured at 1440 × 1440 with the sidebar in icon-only mode. The Hub cases use synthetic API responses. The Business cases run the generated release over both direct and proxy-terminated HTTPS against the local OIDC provider fixture and isolated PostgreSQL schemas.
