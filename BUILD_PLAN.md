@@ -34,10 +34,14 @@ The Hub **Testing** view shows recorded Sprint 1 cases in five columns in a sing
 | 1 | Start PostgreSQL, apply migrations, seed Discussion Studio, and run the Angular Hub and Control API on loopback. Operations should show the API responding, the registry healthy, and local runtime metadata. | Hub Operations and local setup commands |
 | 2 | Build on Node.js 22 and run the unit and PostgreSQL integration suites. Exercise registration, duplicate handling, OIDC grants, and the degraded and recovered registry states. | Hub Testing and the execution notes |
 | 3 | Build the standalone Discussion Studio artifact. Serve it on a separate loopback origin and verify the digest, promotion and rollback fixture, and live pointer history. | Verified locally in Chrome and with the publisher integration fixture. See the [execution notes](docs/TESTING_DASHBOARD.md#local-discussion-studio-release-rehearsal--1-december-2026). |
-| 4 | Package the platform and validate the archive and its build metadata. Confirm Operations distinguishes the packaged artifact, the API process start and any recorded deployment timestamp. | Release ZIP and Operations API |
+| 4 | Package the platform and validate the archive and its build metadata. Confirm Operations distinguishes the packaged artifact, the API process start and any recorded deployment timestamp. | Verified on clean commit `aea9d20` through loopback HTTPS and a packaged restart. See the [packaged rehearsal](docs/TESTING_DASHBOARD.md#packaged-platform-rehearsal--1-december-2026). |
 | 5 | Define the repository template inputs and manifest output. Use a local fixture before connecting a scoped GitHub App. | Verified with the [local provisioning contract](docs/adr/0007-local-repository-provisioning.md), automated tests, and the Team Notes browser check. |
 
 The executive view in **Plan & progress** summarizes the milestone outcomes, steps, acceptance criteria and shared rollout gates. Local work can proceed while staging verification is on hold.
+
+## Next Business runtime step (LS-014)
+
+The Business template currently binds to loopback, uses a loopback HTTP origin, and rejects production mode. Prepare the independently deployable package and a separate HTTPS origin with Secure session cookies. Rehearse migrations, startup, and anonymous, ungranted, Reader and Editor access against a dedicated database using the local provider fixture. Then repeat the role checks with the staging identity provider.
 
 ## Release gates
 

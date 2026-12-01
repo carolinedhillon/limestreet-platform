@@ -47,7 +47,7 @@ export const milestones: readonly Milestone[] = [
     outcome: 'Build and package the platform from a known commit and verify a deployment.',
     steps: [
       'Use the locked CI build and package the tested Hub and API.',
-      'Verify local service availability and build provenance from Operations.',
+      'Verified the clean aea9d20 archive over local HTTPS and checked registry health and build provenance after restart.',
       'Configure the scoped staging workload identity before verifying an Azure pipeline deployment.',
     ],
     acceptance: 'The active staging revision can be traced to a tested commit and passes readiness checks.',
@@ -66,8 +66,8 @@ export const milestones: readonly Milestone[] = [
 ];
 
 export const nextSteps = [
-  { title: 'Verify the local platform', detail: 'Check the cockpit after restarting the Hub and Control API. Run the build, unit and PostgreSQL integration checks before changing the roadmap status.' },
-  { title: 'Prepare the Business staging runtime', detail: 'Package the Business runtime for its own HTTPS origin, then verify the locally tested Reader and Editor grants with the staging identity provider.' },
+  { title: 'Prepare the Business HTTPS runtime', detail: 'Package the app independently, configure its HTTPS origin and secure cookies, then rehearse startup and role access against a dedicated PostgreSQL database.' },
+  { title: 'Verify Business roles in staging', detail: 'Exercise anonymous and ungranted denial, Reader access, and Editor writes against the staging identity provider.' },
 ];
 
 export const releaseGates = [

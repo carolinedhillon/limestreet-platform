@@ -127,6 +127,16 @@ For subsequent Sprint 1 changes, record the verified commit, dated test evidence
 | Build provenance | The release ZIP passed its integrity check. The extracted API exposed its build commit and timestamp, the supplied fixture revision and deployment timestamp, and a separate process start time. |
 | Local build and automated tests | Both builds, all 9 unit and foundation tests, and both PostgreSQL integration suites passed. |
 
+### Packaged platform rehearsal · 1 December 2026
+
+| Check | Result |
+|---|---|
+| Release archive | Built from clean sprint commit `aea9d20e06abf1acef9dc485ddea27292117751f` with locked dependencies. The ZIP passed its integrity check. SHA-256 `5f7ee8447130e6fa66a89bee88d393b8cb912fecdb0c75defb8f789d765a8692`. |
+| HTTPS startup | Launched the extracted archive in production mode behind a loopback HTTPS proxy. The launcher applied migrations to an isolated local PostgreSQL schema. The public landing and API health endpoint responded successfully. |
+| Operations and restart | Desktop Chrome showed a healthy registry, the source commit, and local revision `local-archive-aea9d20`. The deployment timestamp and Reader session survived a restart, and the API start time advanced. [Operations after restart](evidence/playwright/2026-12-01/hub-packaged-operations.png) |
+| Access | The local OIDC fixture verified anonymous HTTP 401, an ungranted account receiving HTTP 403, and Reader access after sign-in. The session cookie was Secure and HttpOnly. |
+| Automated coverage | Both builds passed. The clean checkout passed 17 unit and foundation tests, 4 PostgreSQL integration tests, and 7 desktop Playwright tests. |
+
 ### Local Discussion Studio release rehearsal · 1 December 2026
 
 | Check | Result |

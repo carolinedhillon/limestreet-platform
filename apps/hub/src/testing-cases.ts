@@ -219,10 +219,10 @@ export const testSnapshot = {
     {
       id: 'OPS-03',
       title: 'Trace an extracted release to its source',
-      environment: 'Local packaged API',
+      environment: 'Local HTTPS, OIDC fixture, PostgreSQL and desktop Chrome',
       status: 'Passed',
-      result: 'The release ZIP passed its integrity check. Its API returned the artifact commit, build time, configured deployment details and separate process start.',
-      evidence: operations,
+      result: 'The clean aea9d20 archive started and restarted with a healthy registry. Operations showed the archive commit and revision, retained the deployment time and reported the new API start time.',
+      evidence: notes + '#packaged-platform-rehearsal--1-december-2026',
     },
     {
       id: 'REL-06',
