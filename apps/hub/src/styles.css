@@ -154,11 +154,15 @@ a:hover { color: var(--accent-hover); }
 .workspace-nav-label { padding-inline: .65rem; color: var(--muted); font-size: .75rem; font-weight: 700; }
 .topbar .workspace-nav-toggle {
   margin-inline-start: 0;
+  border-radius: .5rem;
+  background: transparent;
+  color: var(--nav-muted);
+}
+.topbar .workspace-nav-toggle:hover, .topbar .workspace-nav-toggle:focus-visible {
   background: var(--nav-current);
   color: var(--nav-text);
 }
-.topbar .workspace-nav-toggle:hover { background: #405069; color: var(--nav-text); }
-.workspace-nav-toggle .material-icons-outlined { font-size: 1.15rem; }
+.workspace-nav-toggle .material-icons-outlined { font-size: 1.5rem; }
 
 .landing { width: min(64rem, calc(100% - 2.5rem)); margin: 3rem auto 5rem; }
 .workspace-access p { margin-block: .75rem; }

@@ -63,10 +63,16 @@ test('PW-02 workspace sidebar and search find pages and catalogue entries', asyn
   const collapse = page.getByRole('button', { name: 'Collapse workspace navigation' });
   const expand = page.getByRole('button', { name: 'Expand workspace navigation' });
   await expect(collapse).toHaveAttribute('aria-expanded', 'true');
+  await expect(collapse.locator('.material-icons-outlined')).toHaveText('first_page');
+  await saveEvidence(page, testInfo, 'hub-sidebar-expanded');
+
   await collapse.click();
   await expect(nav).toBeHidden();
   await expect(expand).toHaveAttribute('aria-expanded', 'false');
+  await expect(expand.locator('.material-icons-outlined')).toHaveText('last_page');
   expect((await main.boundingBox()).width).toBeGreaterThan(expandedWidth);
+  await page.mouse.move(0, 0);
+  await saveEvidence(page, testInfo, 'hub-sidebar-collapsed');
   await page.reload();
   await expect(nav).toBeHidden();
   await expand.click();

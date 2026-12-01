@@ -214,7 +214,7 @@ Seven cases passed in desktop Chrome at 1440 × 900. The full testing row was al
 | Case | Verified behavior | Status | Saved screenshot |
 |---|---|---|---|
 | PW-01 | Public navigation and demo links without API requests, plus the ICO response | Passed | [Landing](evidence/playwright/2026-12-01/hub-landing.png) |
-| PW-02 | Sidebar collapse, expand, and keyboard dismissal, plus workspace search and catalogue filter | Passed | [Workspace search](evidence/playwright/2026-12-01/hub-workspace-search.png) |
+| PW-02 | Directional sidebar toggle, keyboard dismissal, workspace search, and catalogue filter | Passed | [Expanded](evidence/playwright/2026-12-01/hub-sidebar-expanded.png) · [Collapsed](evidence/playwright/2026-12-01/hub-sidebar-collapsed.png) · [Workspace search](evidence/playwright/2026-12-01/hub-workspace-search.png) |
 | PW-03 | Five columns in one row, status icons and legend, status filters, and expandable evidence | Passed | [Dashboard](evidence/playwright/2026-12-01/hub-testing.png) · [Full row](evidence/playwright/2026-12-01/hub-testing-full-row.png) · [Expanded case](evidence/playwright/2026-12-01/hub-testing-case.png) |
 | PW-04 | Service health and deployment revision | Passed | [Operations](evidence/playwright/2026-12-01/hub-operations.png) |
 | PW-05 | Platform request path and independent app release path | Passed | [Architecture](evidence/playwright/2026-12-01/hub-architecture.png) |
