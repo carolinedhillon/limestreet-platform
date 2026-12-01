@@ -9,6 +9,7 @@ import { createAzureReleaseStore } from './azure-release-store';
 import { Publishing, RELEASE_STORE, ReleasesController, type ReleaseStore } from './releases';
 import { ConnectorRegistry, ConnectorsController } from './connectors';
 import { ExecutionBroker, ExecutionController } from './execution';
+import { LocalAgent, LocalAgentController } from './local-agent';
 
 @Controller('api/v1')
 class RegistryController {
@@ -64,8 +65,8 @@ class AuthController {
 }
 
 @Module({
-  controllers: [RegistryController, AuthController, ReleasesController, OperationsController, ConnectorsController, ExecutionController],
-  providers: [Registry, Identity, Publishing, ConnectorRegistry, ExecutionBroker, { provide: APP_GUARD, useClass: AccessGuard }],
+  controllers: [RegistryController, AuthController, ReleasesController, OperationsController, ConnectorsController, ExecutionController, LocalAgentController],
+  providers: [Registry, Identity, Publishing, ConnectorRegistry, ExecutionBroker, LocalAgent, { provide: APP_GUARD, useClass: AccessGuard }],
 })
 class AppModule {
   static register(store?: ReleaseStore): DynamicModule {

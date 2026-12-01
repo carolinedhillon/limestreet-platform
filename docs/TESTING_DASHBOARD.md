@@ -278,6 +278,18 @@ Chrome checked the public menu and expanded content, the workspace sidebar, and 
 | Verification | 21 unit and foundation tests plus 4 PostgreSQL integration suites passed under Node.js 22. |
 | Live deployment | GitHub run `46768190277` deployed revision `limestreet-staging--c1e1ba7403fce-r46768190277-1`; `/api/v1/health` returned `{"status":"ok","mode":"oidc"}`. |
 
+### Local agent foundation · 1 December 2026
+
+| Check | Result |
+|---|---|
+| Enrolment | Publishers can create a named device with a pinned public key and receive a one-time credential. Credentials are stored only as SHA-256 hashes. |
+| Activation | A matching credential activates the device; revoked devices cannot activate or poll. |
+| Consent | Explicit per-device, per-task consent is required before a job enters the queue. |
+| Signed jobs | The control plane Ed25519-signs canonical job envelopes and exposes its verification public key. The agent verifies the signature before acting. |
+| Completion | A credentialed active device can complete only delivered jobs; completion is recorded in device and job audit events. |
+| Revocation | Revocation marks the device revoked and cancels pending, queued and delivered jobs. |
+| Verification | The Node.js 22 build, 21 unit tests and the local-agent PostgreSQL lifecycle test passed. |
+
 ### Desktop Playwright evidence · 1 December 2026
 
 Eight cases passed in desktop Chrome at 1440 × 900. The full testing row was also captured at 1440 × 1440 with the sidebar in icon-only mode. The Hub cases use synthetic API responses. The Business cases run the generated release over both direct and proxy-terminated HTTPS against the local OIDC provider fixture and isolated PostgreSQL schemas.
