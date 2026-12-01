@@ -86,8 +86,17 @@ async function movePointer(action, input) {
     } finally {
       await rm(directory, { recursive: true, force: true });
     }
+    syncEdgeRewrite(next.current);
   }
   console.log(JSON.stringify({ url: origin.href, ...next }, null, 2));
+}
+
+function syncEdgeRewrite(commit) {
+  const { AZURE_FRONTDOOR_PROFILE, AZURE_FRONTDOOR_RULESET } = process.env;
+  if (!AZURE_FRONTDOOR_PROFILE || !AZURE_FRONTDOOR_RULESET) return;
+  az(['afd', 'rule', 'update', '-g', AZURE_RESOURCE_GROUP, '--profile-name', AZURE_FRONTDOOR_PROFILE,
+    '--rule-set-name', AZURE_FRONTDOOR_RULESET, '--rule-name', 'rewritestudio',
+    '--set', 'actions[0].parameters.destination=/' + previewPath(commit)], 'none');
 }
 
 if (action === 'preview') await publish(input);
