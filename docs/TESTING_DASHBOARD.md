@@ -206,3 +206,18 @@ Chrome checked the public menu and expanded content, the workspace sidebar, and 
 | Migration and sessions | A note created on the original schema survived migration and restart. The Editor session survived a process restart and could no longer access notes after sign-out. |
 | Browser | Chrome completed fixture sign-in and sign-out at 320 px. The Reader saw notes without the editing form, and the Editor saved a synthetic note. |
 | Staging | Pending an independent HTTPS runtime and verification against the staging identity provider. |
+
+### Desktop Playwright evidence · 1 December 2026
+
+Six cases passed in desktop Chrome at 1440 × 900. The Hub cases use synthetic API responses. The Business case runs a generated application against the local OIDC provider fixture and an isolated PostgreSQL schema.
+
+| Case | Verified behavior | Status | Saved screenshot |
+|---|---|---|---|
+| PW-01 | Public navigation, demo links, and ICO response | Passed | [Landing](evidence/playwright/2026-12-01/hub-landing.png) |
+| PW-02 | Active workspace link, repository link, page search, and catalogue filter | Passed | [Workspace search](evidence/playwright/2026-12-01/hub-workspace-search.png) |
+| PW-03 | Execution status filter and evidence links | Passed | [Testing dashboard](evidence/playwright/2026-12-01/hub-testing.png) |
+| PW-04 | Service health and deployment revision | Passed | [Operations](evidence/playwright/2026-12-01/hub-operations.png) |
+| PW-05 | Platform request path and independent app release path | Passed | [Architecture](evidence/playwright/2026-12-01/hub-architecture.png) |
+| PW-06 | Anonymous denial, Reader controls, Editor save, reload, and sign-out | Passed | [Reader](evidence/playwright/2026-12-01/business-reader.png) · [Editor](evidence/playwright/2026-12-01/business-editor.png) |
+
+The [Hub cases](../tests/browser/hub.spec.mjs) and [Business case](../tests/browser/business.spec.mjs) run with `npm run test:browser`. Each run saves and attaches screenshots to the local HTML report. Open it with `npx playwright show-report dist/playwright-report`. See the [setup instructions](../README.md#desktop-browser-evidence).

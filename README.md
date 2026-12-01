@@ -98,6 +98,12 @@ For an HTTPS setup, serve the built Hub and proxy `/api/**` under the same HTTPS
 - `npm run test:integration` uses the configured PostgreSQL server and creates isolated schemas for registry and OIDC integration tests. The OIDC suite starts a loopback issuer fixture. Use a disposable development database and a role with schema creation permissions.
 - `npm audit --audit-level=high` checks the locked dependency tree.
 
+### Desktop browser evidence
+
+With the local PostgreSQL service running, install the Playwright Chromium binary with `npx playwright install chromium` and run `npm run test:browser`. Set `PLAYWRIGHT_CHANNEL=chrome` to use an installed desktop Chrome. The suite starts its own loopback Hub on port 4210 and uses synthetic Hub responses. The Business case uses the local OIDC provider fixture and an isolated PostgreSQL schema.
+
+Playwright saves the report to `dist/playwright-report/` and screenshots to `dist/playwright-results/`. Open the report with `npx playwright show-report dist/playwright-report`. See [the desktop cases and saved screenshots](docs/TESTING_DASHBOARD.md#desktop-playwright-evidence--1-december-2026).
+
 See [architecture](ARCHITECTURE.md), [build plan](BUILD_PLAN.md), and [coding agent instructions](AGENTS.md).
 
 ## Staging deployment

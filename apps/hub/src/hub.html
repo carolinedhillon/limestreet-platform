@@ -222,7 +222,10 @@
     <section aria-labelledby="test-cases-heading">
       <div class="test-snapshot progress-links">
         <p>Results snapshot · <time [attr.datetime]="testSnapshot.date">{{ testSnapshot.date | date:'d MMMM yyyy' }}</time></p>
-        <a [href]="testSnapshot.notes">Full execution notes</a>
+        <div class="progress-links">
+          <a [href]="testSnapshot.notes + '#desktop-playwright-evidence--1-december-2026'">Playwright evidence</a>
+          <a [href]="testSnapshot.notes">Full execution notes</a>
+        </div>
       </div>
       <dl class="test-summary" aria-label="Execution status totals">
         @for (item of testSummary; track item.status) {
