@@ -2,7 +2,7 @@
 
 The Control API is the confidential OpenID Connect client. The Angular Hub uses the Control API through its own origin. The API uses issuer discovery and Authorization Code with PKCE, state and nonce. It verifies the ID token against issuer signing keys and checks the issuer, audience, expiry and nonce. The browser receives an opaque, signed session cookie. PostgreSQL stores session data and catalogue permissions. The API discards provider tokens after sign-in.
 
-The identity provider emits an array named `limestreet_roles` in the ID token for this client. A `reader` may list applications. A `registrar` may list and register applications. The global API guard requires explicit policy metadata and denies ungranted access. The Hub uses API-reported permissions to show the registration controls.
+The identity provider emits an array named `limestreet_roles` in the ID token for this client. A `reader` may list applications. A `registrar` may list and register applications. The global API guard requires explicit policy metadata and denies ungranted access. The Hub uses API-reported permissions to open workspace pages and choose which actions to show. The public landing page is independent of the session API. Opening a workspace link in OIDC mode without a session shows a sign-in screen for the requested view.
 
 Sessions expire after one hour and are replaced on successful sign-in. Permissions reflect the claims at sign-in. Signing out invalidates the Hub session. The identity provider may retain its own session. Secure cookies require HTTPS at the Hub origin and the reverse proxy must overwrite forwarded headers. Mutating requests in OIDC mode must supply the configured Hub origin.
 

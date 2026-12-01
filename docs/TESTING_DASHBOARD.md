@@ -209,15 +209,16 @@ Chrome checked the public menu and expanded content, the workspace sidebar, and 
 
 ### Desktop Playwright evidence · 1 December 2026
 
-Six cases passed in desktop Chrome at 1440 × 900. The Hub cases use synthetic API responses. The Business case runs a generated application against the local OIDC provider fixture and an isolated PostgreSQL schema.
+Seven cases passed in desktop Chrome at 1440 × 900. The full testing row was also captured at 1440 × 1440 with the sidebar collapsed. The Hub cases use synthetic API responses. The Business case runs a generated application against the local OIDC provider fixture and an isolated PostgreSQL schema.
 
 | Case | Verified behavior | Status | Saved screenshot |
 |---|---|---|---|
-| PW-01 | Public navigation, demo links, and ICO response | Passed | [Landing](evidence/playwright/2026-12-01/hub-landing.png) |
-| PW-02 | Active workspace link, repository link, page search, and catalogue filter | Passed | [Workspace search](evidence/playwright/2026-12-01/hub-workspace-search.png) |
-| PW-03 | Desktop case groups, execution status filters, and expandable evidence | Passed | [Grouped dashboard](evidence/playwright/2026-12-01/hub-testing.png), [Expanded case](evidence/playwright/2026-12-01/hub-testing-case.png) |
+| PW-01 | Public navigation and demo links without API requests, plus the ICO response | Passed | [Landing](evidence/playwright/2026-12-01/hub-landing.png) |
+| PW-02 | Sidebar collapse, expand, and keyboard dismissal, plus workspace search and catalogue filter | Passed | [Workspace search](evidence/playwright/2026-12-01/hub-workspace-search.png) |
+| PW-03 | Five columns in one row, status icons and legend, status filters, and expandable evidence | Passed | [Dashboard](evidence/playwright/2026-12-01/hub-testing.png) · [Full row](evidence/playwright/2026-12-01/hub-testing-full-row.png) · [Expanded case](evidence/playwright/2026-12-01/hub-testing-case.png) |
 | PW-04 | Service health and deployment revision | Passed | [Operations](evidence/playwright/2026-12-01/hub-operations.png) |
 | PW-05 | Platform request path and independent app release path | Passed | [Architecture](evidence/playwright/2026-12-01/hub-architecture.png) |
 | PW-06 | Anonymous denial, Reader controls, Editor save, reload, and sign-out | Passed | [Reader](evidence/playwright/2026-12-01/business-reader.png) · [Editor](evidence/playwright/2026-12-01/business-editor.png) |
+| PW-07 | Workspace deep links require OIDC sign-in and a catalogue read grant | Passed | [Workspace sign-in](evidence/playwright/2026-12-01/hub-sign-in.png) |
 
 The [Hub cases](../tests/browser/hub.spec.mjs) and [Business case](../tests/browser/business.spec.mjs) run with `npm run test:browser`. Each run saves and attaches screenshots to the local HTML report. Open it with `npx playwright show-report dist/playwright-report`. See the [setup instructions](../README.md#desktop-browser-evidence).

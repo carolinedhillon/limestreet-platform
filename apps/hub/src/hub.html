@@ -1,4 +1,4 @@
-<header class="topbar">
+<header class="topbar" [class.topbar-workspace]="canRead()">
   <a class="brand" href="/">
     <img src="assets/logo.svg?v=transparent" width="30" height="30" alt="">
     <span>Limestreet<span class="brand-context"> / Hub</span></span>
@@ -8,10 +8,15 @@
       <a class="nav-link" href="#platform">Platform</a>
       <a class="nav-link" href="#workflow">Workflow</a>
       <a class="nav-link" href="#demo">Demo</a>
-      <a class="nav-link landing-nav-workspace" href="/?view=catalogue">Open workspace</a>
+      <a class="nav-link landing-nav-workspace" href="/?view=catalogue">Sign in to workspace</a>
     </nav>
   } @else {
     @if (canRead()) {
+      <button type="button" #sidebarToggle class="button icon-button workspace-nav-toggle"
+        [attr.aria-expanded]="sidebarOpen()" aria-controls="workspace-navigation" (click)="toggleSidebar()"
+        [hubTooltip]="sidebarOpen() ? 'Collapse workspace navigation' : 'Expand workspace navigation'">
+        <span class="material-icons-outlined" aria-hidden="true">{{ sidebarOpen() ? 'menu_open' : 'menu' }}</span>
+      </button>
       <form class="workspace-search" role="search" #searchBox aria-label="Workspace"
         (ngSubmit)="submitWorkspaceSearch()" (keydown.escape)="dismissSearch(searchInput, $event)"
         (focusout)="closeSearchOnBlur(searchBox, $event.relatedTarget)">
@@ -47,7 +52,7 @@
       <h1 id="landing-title"><span class="material-icons-outlined heading-icon" aria-hidden="true">rocket_launch</span><span>Develop, review and release enterprise apps</span></h1>
       <p>Limestreet helps teams register applications, verify builds in preview and decide when a release is ready to go live. Each app can build and deploy on its own release cycle.</p>
       <div class="landing-actions">
-        <a class="button icon-button primary" href="/?view=catalogue" hubTooltip="Open workspace"><span class="material-icons-outlined" aria-hidden="true">apps</span></a>
+        <a class="button icon-button primary" href="/?view=catalogue" hubTooltip="Sign in to workspace"><span class="material-icons-outlined" aria-hidden="true">login</span></a>
         <a class="button icon-button" href="#demo" hubTooltip="See the demo"><span class="material-icons-outlined" aria-hidden="true">play_arrow</span></a>
       </div>
     </section>
@@ -85,15 +90,30 @@
       <a href="/?view=architecture">Open the architecture diagram</a>
     </section>
   </main>
+} @else if (!canRead()) {
+  <main class="landing workspace-access">
+    @if (sessionFailed()) {
+      <h1><span class="material-icons-outlined heading-icon" aria-hidden="true">lock</span><span>Workspace access</span></h1>
+      <p role="alert">The Hub could not check your access.</p>
+      <button type="button" class="button icon-button" (click)="loadSession()" hubTooltip="Retry"><span class="material-icons-outlined" aria-hidden="true">refresh</span></button>
+    } @else if (!session()) {
+      <p role="status">Checking workspace access…</p>
+    } @else if (!session()?.signedIn) {
+      <h1><span class="material-icons-outlined heading-icon" aria-hidden="true">lock</span><span>Sign in to Limestreet</span></h1>
+      <p>Use your organisation’s account to open the workspace.</p>
+      <a class="button icon-button primary" [href]="signInUrl" hubTooltip="Sign in"><span class="material-icons-outlined" aria-hidden="true">login</span></a>
+    } @else {
+      <h1><span class="material-icons-outlined heading-icon" aria-hidden="true">lock</span><span>Workspace access</span></h1>
+      <p role="status">Your account does not have catalogue access.</p>
+    }
+    @if (signOutFailed()) {
+      <p role="alert">Sign-out failed. Try again.</p>
+    }
+  </main>
 } @else {
-<div class="hub-shell" [class.with-sidebar]="canRead()">
-  @if (canRead()) {
-    <aside class="workspace-sidebar" (keydown.escape)="closeSidebar(sidebarToggle, $event)">
-      <button type="button" #sidebarToggle class="workspace-nav-toggle" [attr.aria-expanded]="sidebarOpen()"
-        aria-controls="workspace-navigation" (click)="sidebarOpen.set(!sidebarOpen())">
-        <span class="material-icons-outlined" aria-hidden="true">menu</span>Workspace menu
-      </button>
-      <nav id="workspace-navigation" aria-label="Workspace navigation" [class.is-open]="sidebarOpen()">
+<div class="hub-shell" [class.with-sidebar]="sidebarOpen()">
+    <aside class="workspace-sidebar" [hidden]="!sidebarOpen()" (keydown.escape)="closeSidebar($event)">
+      <nav id="workspace-navigation" aria-label="Workspace navigation">
         @for (group of navGroups; track group.label) {
           <p class="workspace-nav-label">{{ group.label }}</p>
           <ul [attr.aria-label]="group.label">
@@ -106,7 +126,6 @@
         }
       </nav>
     </aside>
-  }
 <main class="workspace-main">
   <div class="page-heading">
     <div>
@@ -139,16 +158,6 @@
   }
   @if (view === 'operations') {
     <ls-operations [canRead]="canRead()" />
-  }
-  @if (sessionFailed()) {
-    <p role="alert">The Hub could not check your access.</p>
-    <button type="button" class="button icon-button" (click)="loadSession()" hubTooltip="Retry"><span class="material-icons-outlined" aria-hidden="true">refresh</span></button>
-  } @else if (!session()) {
-    <p role="status">Checking access…</p>
-  } @else if (!session()?.signedIn) {
-    <a class="button icon-button primary" [href]="signInUrl" hubTooltip="Sign in"><span class="material-icons-outlined" aria-hidden="true">login</span></a>
-  } @else if (!canRead()) {
-    <p role="status">Your account does not have catalogue access.</p>
   } @else if (view === 'architecture') {
     <ls-architecture />
   } @else if (view === 'releases') {
@@ -227,11 +236,6 @@
           <a [href]="testSnapshot.notes">Full execution notes</a>
         </div>
       </div>
-      <dl class="test-summary" aria-label="Execution status totals">
-        @for (item of testSummary; track item.status) {
-          <div [attr.data-status]="item.status"><dt>{{ item.status }}</dt><dd>{{ item.count }}</dd></div>
-        }
-      </dl>
       <div>
         <div class="section-heading">
           <h2 id="test-cases-heading"><span class="material-icons-outlined heading-icon" aria-hidden="true">checklist</span><span>Test cases by area</span></h2>
@@ -247,8 +251,19 @@
               }
             </select>
           </div>
+          <section class="test-legend" aria-labelledby="test-legend-heading">
+            <h3 id="test-legend-heading"><span class="material-icons-outlined heading-icon" aria-hidden="true">info</span><span>Status legend</span></h3>
+            <dl class="test-summary" aria-label="Execution status totals">
+              @for (item of testSummary; track item.status) {
+                <div class="test-status" [attr.data-status]="item.status">
+                  <dt><span class="material-icons-outlined" aria-hidden="true">{{ testStatusIcons[item.status] }}</span>{{ item.status }}</dt>
+                  <dd>{{ item.count }}</dd>
+                </div>
+              }
+            </dl>
+          </section>
         </div>
-        <div class="test-groups">
+        <div class="test-groups" role="region" aria-label="Test areas" tabindex="0">
           @for (group of visibleTestGroups(); track group.id) {
             <section class="test-group" [attr.aria-labelledby]="'test-group-' + group.id">
               <div class="test-group-title">
@@ -259,7 +274,12 @@
               </div>
               <ul class="test-group-summary" aria-label="Area status totals">
                 @for (item of group.summary; track item.status) {
-                  <li class="status-label" [attr.data-status]="item.status">{{ item.count }} {{ item.status.toLowerCase() }}</li>
+                  <li class="test-status" [attr.data-status]="item.status">
+                    <span class="test-status-count" role="img" [attr.aria-label]="item.count + ' ' + item.status.toLowerCase()" [title]="item.count + ' ' + item.status.toLowerCase()">
+                      <span class="material-icons-outlined" aria-hidden="true">{{ testStatusIcons[item.status] }}</span>
+                      <span aria-hidden="true">{{ item.count }}</span>
+                    </span>
+                  </li>
                 }
               </ul>
               <ul class="test-list" aria-label="Cases">
@@ -267,9 +287,11 @@
                   <li>
                     <details class="test-case">
                       <summary>
-                        <span class="material-icons-outlined test-expand" aria-hidden="true">expand_more</span>
+                        <span class="test-status" [attr.data-status]="testCase.status" role="img" [attr.aria-label]="testCase.status" [title]="testCase.status">
+                          <span class="material-icons-outlined" aria-hidden="true">{{ testStatusIcons[testCase.status] }}</span>
+                        </span>
                         <span class="test-case-title">{{ testCase.title }}</span>
-                        <span class="status-label" [attr.data-status]="testCase.status">{{ testCase.status }}</span>
+                        <span class="material-icons-outlined test-expand" aria-hidden="true">expand_more</span>
                       </summary>
                       <div class="test-case-detail">
                         <code>{{ testCase.id }} · {{ testCase.environment }}</code>

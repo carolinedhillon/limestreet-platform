@@ -7,7 +7,7 @@ import { Tooltip } from './tooltip';
 import { Architecture } from './architecture';
 import { Operations } from './operations';
 import { milestones, nextSteps, releaseGates } from './roadmap';
-import { summarizeTests, testGroups, testSnapshot, type TestStatus } from './testing-cases';
+import { summarizeTests, testGroups, testSnapshot, testStatusIcons, type TestStatus } from './testing-cases';
 
 type Profile = 'experience' | 'business' | 'intelligent';
 type AppRecord = { id: string; name: string; profile: Profile; repositoryUrl?: string };
@@ -35,6 +35,7 @@ class Hub implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly injector = inject(Injector);
   private readonly confirmation = viewChild<ElementRef<HTMLButtonElement>>('confirmRelease');
+  private readonly sidebarToggle = viewChild<ElementRef<HTMLButtonElement>>('sidebarToggle');
   private releaseTrigger: HTMLElement | null = null;
   readonly view = this.getView();
   readonly primaryLinks = [
@@ -51,7 +52,7 @@ class Hub implements OnInit {
     { label: 'Workspace', links: this.primaryLinks },
     { label: 'Platform', links: this.secondaryLinks },
   ];
-  readonly sidebarOpen = signal(false);
+  readonly sidebarOpen = signal(sessionStorage.getItem('limestreet-sidebar') !== 'collapsed');
   readonly workspaceQuery = signal('');
   readonly searchOpen = signal(false);
   readonly matchingPages = computed(() => {
@@ -68,6 +69,7 @@ class Hub implements OnInit {
   readonly releaseGates = releaseGates;
   readonly testSnapshot = testSnapshot;
   readonly testStatusFilter = signal<TestStatus | ''>('');
+  readonly testStatusIcons = testStatusIcons;
   readonly testSummary = summarizeTests(testSnapshot.cases);
   readonly visibleTestGroups = computed(() => {
     const status = this.testStatusFilter();
@@ -86,7 +88,10 @@ class Hub implements OnInit {
   readonly sessionFailed = signal(false);
   readonly signOutFailed = signal(false);
   readonly signingOut = signal(false);
-  readonly canRead = computed(() => this.session()?.permissions.includes('catalogue:read') ?? false);
+  readonly canRead = computed(() => {
+    const session = this.session();
+    return !!session?.signedIn && session.permissions.includes('catalogue:read');
+  });
   readonly canPublish = computed(() => this.session()?.permissions.includes('release:publish') ?? false);
   readonly canRegister = computed(() => this.session()?.permissions.includes('catalogue:register') ?? false);
   readonly apps = signal<AppRecord[]>([]);
@@ -113,11 +118,16 @@ class Hub implements OnInit {
     return view === 'catalogue' || view === 'progress' || view === 'releases' || view === 'testing' || view === 'operations' || view === 'architecture' ? view : 'home';
   }
 
-  closeSidebar(trigger: HTMLButtonElement, event: Event) {
+  toggleSidebar() {
+    this.sidebarOpen.update(open => !open);
+    sessionStorage.setItem('limestreet-sidebar', this.sidebarOpen() ? 'expanded' : 'collapsed');
+  }
+
+  closeSidebar(event: Event) {
     if (!this.sidebarOpen()) return;
     event.stopPropagation();
-    this.sidebarOpen.set(false);
-    trigger.focus();
+    this.toggleSidebar();
+    this.sidebarToggle()?.nativeElement.focus();
   }
 
   dismissSearch(input: HTMLInputElement, event: Event) {
@@ -140,7 +150,7 @@ class Hub implements OnInit {
   }
 
   ngOnInit() {
-    this.loadSession();
+    if (this.view !== 'home') this.loadSession();
   }
 
   loadSession(loadCatalogue = true) {

@@ -23,11 +23,13 @@ Run `npm run dev:api` and `npm run dev:hub` in separate terminals. The [landing 
 
 To use an existing PostgreSQL server, configure `DATABASE_URL` or the standard `PGHOST`, `PGPORT`, `PGUSER`, `PGDATABASE` and `PGPASSWORD` variables in your shell or `.env`, then run the migration and optional seed commands. The example environment selects unauthenticated loopback development mode. Use it with development data and keep both listeners on loopback.
 
+The public landing page is available without a session. In OIDC mode, the **Sign in to workspace** link opens the sign-in screen for anonymous visitors. Workspace pages require the catalogue read grant.
+
 ### Local dashboards
 
 - [Plan & progress](http://127.0.0.1:4200/?view=progress) shows the executive summary, open release gates, next steps, and milestone acceptance criteria.
-- [Operations](http://127.0.0.1:4200/?view=operations) runs checks when the view opens and on **Refresh checks**. Angular and API liveness are visible while the API is down. Registry status checks that the catalogue relation can be queried. Release storage is disabled in local mode.
-- The signed-in sidebar contains [Testing](http://127.0.0.1:4200/?view=testing), [Releases](http://127.0.0.1:4200/?view=releases), and [Architecture](http://127.0.0.1:4200/?view=architecture). Architecture shows the platform request path and the independent app release path. The top search bar finds workspace pages or opens the catalogue with a matching name or ID filter.
+- [Operations](http://127.0.0.1:4200/?view=operations) runs checks when the view opens and on **Refresh checks**. An already open Operations view can report API downtime. Opening the view requires a successful workspace access check. Registry status checks that the catalogue relation can be queried. Release storage is disabled in local mode.
+- Use the icon beside the Limestreet logo to collapse or expand the workspace sidebar. [Testing](http://127.0.0.1:4200/?view=testing), [Releases](http://127.0.0.1:4200/?view=releases), and [Architecture](http://127.0.0.1:4200/?view=architecture) are in the sidebar. Testing lays its five groups out in a single horizontal row that scrolls when needed. Architecture shows the platform request path and the independent app release path. The top search bar finds workspace pages or opens the catalogue with a matching name or ID filter.
 
 Operations shows the local API checkout commit captured at startup, working tree status, and the process start time. The local checkout is a development run. Release archives include a build timestamp and source commit when available. To surface deployment metadata for a packaged release, supply `LIMESTREET_REVISION` and `LIMESTREET_DEPLOYED_AT` at deployment time. Use a UTC ISO timestamp, for example `2026-12-01T09:00:00Z`. The cockpit reports unrecorded fields and keeps the runtime start time separate.
 

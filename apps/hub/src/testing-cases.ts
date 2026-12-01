@@ -10,6 +10,12 @@ type TestCase = {
 };
 
 export const testStatuses: readonly TestStatus[] = ['Passed', 'Failed', 'Pending', 'Blocked'];
+export const testStatusIcons: Record<TestStatus, string> = {
+  Passed: 'check_circle',
+  Failed: 'cancel',
+  Pending: 'schedule',
+  Blocked: 'block',
+};
 
 const repository = 'https://github.com/limestreet-platform/platform';
 const notes = repository + '/blob/sprint-1/foundation/docs/TESTING_DASHBOARD.md';
@@ -289,10 +295,8 @@ const testAreas = [
   { id: 'delivery', label: 'Build & delivery', icon: 'build', prefixes: ['BUILD', 'CD'] },
   { id: 'catalogue', label: 'Catalogue & Hub', icon: 'apps', prefixes: ['REG', 'HUB'] },
   { id: 'identity', label: 'Identity & access', icon: 'lock', prefixes: ['AUTH'] },
-  { id: 'releases', label: 'Application releases', icon: 'publish', prefixes: ['REL'] },
-  { id: 'operations', label: 'Operations', icon: 'monitor_heart', prefixes: ['OPS'] },
-  { id: 'provisioning', label: 'Provisioning & Studio', icon: 'construction', prefixes: ['PROV', 'STUDIO'] },
-  { id: 'business', label: 'Business apps', icon: 'business_center', prefixes: ['BUS'] },
+  { id: 'releases', label: 'Releases & operations', icon: 'monitor_heart', prefixes: ['REL', 'OPS'] },
+  { id: 'provisioning', label: 'Provisioning & app runtimes', icon: 'construction', prefixes: ['PROV', 'STUDIO', 'BUS'] },
 ];
 
 export function summarizeTests(cases: readonly TestCase[]) {
@@ -302,10 +306,8 @@ export function summarizeTests(cases: readonly TestCase[]) {
 }
 
 const areaByPrefix = new Map(testAreas.flatMap(area => area.prefixes.map(prefix => [prefix, area.id] as const)));
-const areas = [...testAreas, { id: 'other', label: 'Other tests', icon: 'assignment' }];
-
-export const testGroups = areas.map(({ id, label, icon }) => {
-  const cases = testSnapshot.cases.filter(testCase => (areaByPrefix.get(testCase.id.split('-', 1)[0]) ?? 'other') === id);
+export const testGroups = testAreas.map(({ id, label, icon }) => {
+  const cases = testSnapshot.cases.filter(testCase => (areaByPrefix.get(testCase.id.split('-', 1)[0]) ?? 'delivery') === id);
   return {
     id, label, icon, cases,
     summary: summarizeTests(cases).filter(item => item.count > 0),
