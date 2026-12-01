@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import { HttpClient, HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { Tooltip } from './tooltip';
+import { Architecture } from './architecture';
 import { Operations } from './operations';
 import { milestones, nextSteps, releaseGates } from './roadmap';
 import { testSnapshot, testStatuses, type TestStatus } from './testing-cases';
@@ -27,7 +28,7 @@ type Session = {
 
 @Component({
   selector: 'ls-root',
-  imports: [FormsModule, DatePipe, Operations, Tooltip],
+  imports: [FormsModule, DatePipe, Operations, Architecture, Tooltip],
   templateUrl: './hub.html',
 })
 class Hub implements OnInit {
@@ -36,6 +37,13 @@ class Hub implements OnInit {
   private readonly confirmation = viewChild<ElementRef<HTMLButtonElement>>('confirmRelease');
   private releaseTrigger: HTMLElement | null = null;
   readonly view = this.getView();
+  readonly secondaryLinks = [
+    { view: 'testing', label: 'Testing', icon: 'fact_check' },
+    { view: 'releases', label: 'Releases', icon: 'publish' },
+    { view: 'architecture', label: 'Architecture', icon: 'account_tree' },
+  ];
+  readonly moreOpen = signal(false);
+  readonly inSecondaryView = this.secondaryLinks.some(link => link.view === this.view);
   readonly signInUrl = '/api/v1/auth/login?view=' + this.view;
   readonly milestones = milestones;
   readonly nextSteps = nextSteps;
@@ -82,7 +90,22 @@ class Hub implements OnInit {
 
   private getView() {
     const view = new URLSearchParams(window.location.search).get('view');
-    return view === 'catalogue' || view === 'progress' || view === 'releases' || view === 'testing' || view === 'operations' ? view : 'home';
+    return view === 'catalogue' || view === 'progress' || view === 'releases' || view === 'testing' || view === 'operations' || view === 'architecture' ? view : 'home';
+  }
+
+  toggleMore() {
+    this.moreOpen.update(open => !open);
+  }
+
+  closeMore(trigger: HTMLButtonElement, event: Event) {
+    if (!this.moreOpen()) return;
+    event.stopPropagation();
+    this.moreOpen.set(false);
+    trigger.focus();
+  }
+
+  closeMoreOutside(nav: HTMLElement, target: EventTarget | null) {
+    if (this.moreOpen() && (!(target instanceof Node) || !nav.contains(target))) this.moreOpen.set(false);
   }
 
   ngOnInit() {

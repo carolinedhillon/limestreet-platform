@@ -5,10 +5,23 @@
   </a>
   <nav aria-label="Hub">
     <a class="nav-link" href="/?view=catalogue" [attr.aria-current]="view === 'catalogue' ? 'page' : null">Catalogue</a>
-    <a class="nav-link" href="/?view=progress" [attr.aria-current]="view === 'progress' ? 'page' : null">Plan &amp; progress</a>
-    <a class="nav-link" href="/?view=testing" [attr.aria-current]="view === 'testing' ? 'page' : null">Testing</a>
+    <a class="nav-link" href="/?view=progress" [attr.aria-current]="view === 'progress' ? 'page' : null">Plan<span class="nav-long-label"> &amp; progress</span></a>
     <a class="nav-link" href="/?view=operations" [attr.aria-current]="view === 'operations' ? 'page' : null">Operations</a>
-    <a class="nav-link" href="/?view=releases" [attr.aria-current]="view === 'releases' ? 'page' : null">Releases</a>
+    <div class="nav-more" #moreNav (keydown.escape)="closeMore(moreToggle, $event)"
+      (focusout)="closeMoreOutside(moreNav, $event.relatedTarget)"
+      (document:click)="closeMoreOutside(moreNav, $event.target)">
+      <button #moreToggle type="button" class="nav-link nav-more-toggle" [class.current]="inSecondaryView"
+        [attr.aria-expanded]="moreOpen()" aria-controls="hub-more-links" (click)="toggleMore()">
+        <span class="material-icons-outlined" aria-hidden="true">more_vert</span><span class="nav-more-label">More</span>
+      </button>
+      <ul id="hub-more-links" class="nav-more-links" [hidden]="!moreOpen()">
+        @for (link of secondaryLinks; track link.view) {
+          <li><a class="nav-link" [href]="'/?view=' + link.view" [attr.aria-current]="view === link.view ? 'page' : null">
+            <span class="material-icons-outlined" aria-hidden="true">{{ link.icon }}</span>{{ link.label }}
+          </a></li>
+        }
+      </ul>
+    </div>
   </nav>
   @if (session()?.mode === 'local') {
     <span class="environment">Local development</span>
@@ -58,6 +71,9 @@
       } @else if (view === 'operations') {
         <h1><span class="material-icons-outlined heading-icon" aria-hidden="true">monitor_heart</span><span>Platform operations</span></h1>
         <p>Check service health and see what is running in this environment.</p>
+      } @else if (view === 'architecture') {
+        <h1><span class="material-icons-outlined heading-icon" aria-hidden="true">account_tree</span><span>Architecture</span></h1>
+        <p>How the platform serves users and how applications ship independently.</p>
       } @else if (view === 'releases') {
         <h1><span class="material-icons-outlined heading-icon" aria-hidden="true">publish</span><span>Releases</span></h1>
         <p>Preview builds, check the live version and review changes to Discussion Studio.</p>
@@ -85,6 +101,8 @@
     <a class="button icon-button primary" [href]="signInUrl" hubTooltip="Sign in"><span class="material-icons-outlined" aria-hidden="true">login</span></a>
   } @else if (!canRead()) {
     <p role="status">Your account does not have catalogue access.</p>
+  } @else if (view === 'architecture') {
+    <ls-architecture />
   } @else if (view === 'releases') {
     @if (releasesFailed()) {
       <p role="alert">Release storage could not be reached.</p>

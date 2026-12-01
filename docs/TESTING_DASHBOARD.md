@@ -142,3 +142,7 @@ Chrome verified the landing page, catalogue, Plan & progress, Testing, Operation
 ### Material Icons, tooltips and status colors · 1 December 2026
 
 Chrome verified all six Hub views at 1,440 px and 320 px. The icons loaded from the Hub origin. Icon-only controls had accessible names and tooltips that appeared on hover or focus and dismissed with Escape. Testing, Operations, and registration feedback displayed color alongside text. Each status color exceeded 4.5:1 contrast on the Hub background. Both builds and all 11 automated tests passed locally.
+
+### Architecture view and More navigation · 1 December 2026
+
+Chrome verified the primary links and More menu at 1,440 px and 320 px. The menu supported keyboard opening, Escape with focus return, outside-click dismissal, and navigation to Testing, Releases, and Architecture. Both architecture flows reflowed on mobile. The OIDC integration suite confirmed return to Architecture after sign-in. Both builds and all 11 automated tests passed locally.

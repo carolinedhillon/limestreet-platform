@@ -27,7 +27,7 @@ To use an existing PostgreSQL server, configure `DATABASE_URL` or the standard `
 
 - [Plan & progress](http://127.0.0.1:4200/?view=progress) shows the executive summary, open release gates, next steps, and milestone acceptance criteria.
 - [Operations](http://127.0.0.1:4200/?view=operations) runs checks when the view opens and on **Refresh checks**. Angular and API liveness are visible while the API is down. Registry status checks that the catalogue relation can be queried. Release storage is disabled in local mode.
-- [Testing](http://127.0.0.1:4200/?view=testing) shows recorded case results and evidence.
+- The **More** menu contains [Testing](http://127.0.0.1:4200/?view=testing), [Releases](http://127.0.0.1:4200/?view=releases), and [Architecture](http://127.0.0.1:4200/?view=architecture). Architecture shows the platform request path and the independent app release path.
 
 Operations shows the local API checkout commit captured at startup, working tree status, and the process start time. The local checkout is a development run. Release archives include a build timestamp and source commit when available. To surface deployment metadata for a packaged release, supply `LIMESTREET_REVISION` and `LIMESTREET_DEPLOYED_AT` at deployment time. Use a UTC ISO timestamp, for example `2026-12-01T09:00:00Z`. The cockpit reports unrecorded fields and keeps the runtime start time separate.
 

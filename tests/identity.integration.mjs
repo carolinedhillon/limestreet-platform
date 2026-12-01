@@ -174,6 +174,10 @@ test('OIDC enforces catalogue and publishing grants, validates releases and keep
     live: { commit: reference.first, at: '2026-11-30T12:00:00.000Z' },
   });
 
+  const architecture = await signIn('reader', undefined, '?view=architecture');
+  assert.equal(architecture.response.status, 302);
+  assert.equal(architecture.response.headers.get('location'), '/?view=architecture');
+
   const unknownView = await signIn('reader', undefined, '?view=https://wrong.example');
   assert.equal(unknownView.response.status, 302);
   assert.equal(unknownView.response.headers.get('location'), '/?view=catalogue');

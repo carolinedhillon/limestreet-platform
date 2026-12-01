@@ -18,6 +18,8 @@ AI coding agents use repository instructions; runtime AI uses a governed gateway
 OCI containers, Kubernetes/Helm for production, Docker Compose locally, PostgreSQL, object-storage adapters, OpenAPI/OIDC. Managed service adapters optional. Validate each target environment. No direct cloud vendor dependency in application code.
  
 ## Current slice
+Open **More → Architecture** in the Hub to see the platform request path and the independent app release path.
+
 The Angular Hub lists and registers applications through the NestJS Control API. The local Angular development server proxies the same-origin `/api/v1` requests to the loopback API. The API owns the PostgreSQL registry and validates catalogue records before writing them. PostgreSQL enforces unique IDs, and the API returns HTTP 409 for an existing ID.
 
 Apply versioned SQL migrations before starting the API. The optional seed command adds the Discussion Studio catalogue record. The static reference SPA and its sample manifest can be hosted independently. CI validates the sample against the v1alpha1 JSON Schema. Registration records catalogue metadata only. The reference experience builds as a standalone artifact with source and content digests. The reference release adapter supports separate-origin Azure previews, promotion and one-step rollback. The Hub exposes publisher-only release controls and reads the reference app history from versioned pointer storage. Repository provisioning and actor-attributed audit remain future work. See [ADR 0004](docs/adr/0004-static-release-artifact.md). See [ADR 0002](docs/adr/0002-postgresql-application-registry.md).
