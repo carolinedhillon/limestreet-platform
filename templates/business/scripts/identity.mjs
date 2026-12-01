@@ -17,21 +17,17 @@ function digest(token) {
   return createHash('sha256').update(token).digest('hex');
 }
 
-function cookie(name, value, seconds) {
-  return name + '=' + value + '; Max-Age=' + seconds + '; Path=/api; HttpOnly; SameSite=Lax';
-}
-
 function chooseRole(roles) {
   if (!Array.isArray(roles)) return null;
   if (roles.includes('business_editor')) return 'editor';
   return roles.includes('business_reader') ? 'reader' : null;
 }
 
-async function configureProvider() {
+async function configureProvider(secure) {
   const { OIDC_ISSUER, OIDC_CLIENT_ID, OIDC_CLIENT_SECRET } = process.env;
   if (!OIDC_ISSUER || !OIDC_CLIENT_ID || !OIDC_CLIENT_SECRET) throw new Error('Configure the Business app OIDC client.');
   const issuer = new URL(OIDC_ISSUER);
-  const localIssuer = issuer.protocol === 'http:' && loopback.has(issuer.hostname);
+  const localIssuer = !secure && issuer.protocol === 'http:' && loopback.has(issuer.hostname);
   function checkUrl(url) {
     if (url.username || url.password || url.hash ||
         (url.protocol !== 'https:' && !(localIssuer && url.origin === issuer.origin))) {
@@ -61,12 +57,20 @@ export async function createIdentity(pool, origin) {
   const mode = process.env.AUTH_MODE ?? 'local';
   if (mode === 'local') return { mode, status: async () => ({ mode, signedIn: true, role: 'editor' }) };
   if (mode !== 'oidc') throw new Error('Set AUTH_MODE to local or oidc.');
-  const provider = await configureProvider();
+  const secure = origin.protocol === 'https:';
+  const provider = await configureProvider(secure);
   await pool.query('SELECT digest FROM business_sessions LIMIT 0');
   const rolesClaim = process.env.OIDC_ROLES_CLAIM ?? 'roles';
-  const loginCookie = 'lsb_login_' + origin.port;
-  const sessionCookie = 'lsb_session_' + origin.port;
+  const prefix = secure ? '__Host-lsb_' : 'lsb_';
+  const cookiePort = origin.port || (secure ? '443' : '80');
+  const loginCookie = prefix + 'login_' + cookiePort;
+  const sessionCookie = prefix + 'session_' + cookiePort;
   const callback = new URL(callbackPath, origin);
+
+  function cookie(name, value, seconds) {
+    const attributes = secure ? 'Path=/; Secure' : 'Path=/api';
+    return name + '=' + value + '; Max-Age=' + seconds + '; ' + attributes + '; HttpOnly; SameSite=Lax';
+  }
 
   async function issue(kind, data, seconds) {
     const token = randomBytes(32).toString('base64url');

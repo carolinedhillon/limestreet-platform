@@ -51,7 +51,7 @@ Experience is the default profile. Both local profiles generate standalone manif
 
 ### Generate a Business app
 
-Run `node scripts/provision-app.mjs --profile business business-notes "Business Notes"` to create the full-stack starter. The generated repository contains a browser UI, Node.js API, PostgreSQL Compose service, initial migration, npm lockfile, and Studio tasks. Its README describes how to configure the local database, build, and start the app. The template uses its own database and a loopback runtime, with optional OIDC and app-specific Reader and Editor roles. Its README documents the test-provider configuration. See [ADR 0010](docs/adr/0010-business-app-template.md).
+Run `node scripts/provision-app.mjs --profile business business-notes "Business Notes"` to create the full-stack starter. The generated repository contains a browser UI, Node.js API, PostgreSQL Compose service, initial migration, npm lockfile, and Studio tasks. Its README describes how to configure the local database, build, and start the app. The template uses its own database and a loopback runtime, with optional OIDC and app-specific Reader and Editor roles. Its README documents the test-provider configuration. Run `npm run package` from the generated repository to prepare its standalone HTTPS runtime. The generated README documents the release settings. See [ADR 0010](docs/adr/0010-business-app-template.md).
 
 ### Open the app in Studio
 
@@ -102,7 +102,7 @@ For an HTTPS setup, serve the built Hub and proxy `/api/**` under the same HTTPS
 
 ### Desktop browser evidence
 
-With the local PostgreSQL service running, install the Playwright Chromium binary with `npx playwright install chromium` and run `npm run test:browser`. Set `PLAYWRIGHT_CHANNEL=chrome` to use an installed desktop Chrome. The suite starts its own loopback Hub on port 4210 and uses synthetic Hub responses. The Business case uses the local OIDC provider fixture and an isolated PostgreSQL schema.
+With the local PostgreSQL service running, install the Playwright Chromium binary with `npx playwright install chromium` and run `npm run test:browser`. Set `PLAYWRIGHT_CHANNEL=chrome` to use an installed desktop Chrome. The suite starts its own loopback Hub on port 4210 and uses synthetic Hub responses. The packaged Business case uses OpenSSL on the local path to create a temporary HTTPS certificate for the app and the OIDC provider fixture. It also uses an isolated PostgreSQL schema.
 
 Playwright saves the report to `dist/playwright-report/` and screenshots to `dist/playwright-results/`. Open the report with `npx playwright show-report dist/playwright-report`. See [the desktop cases and saved screenshots](docs/TESTING_DASHBOARD.md#desktop-playwright-evidence--1-december-2026).
 

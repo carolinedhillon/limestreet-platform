@@ -1,6 +1,6 @@
 # Business app
 
-This app serves a browser UI and a notes API from one local Node.js process. Its PostgreSQL database belongs to the application. Use Node.js 22.12 or later in the 22.x line.
+This app serves a browser UI and a notes API from one Node.js process. Its PostgreSQL database belongs to the application. Use Node.js 22.12 or later in the 22.x line.
 
 ## Run locally
 
@@ -21,4 +21,22 @@ Set `AUTH_MODE=oidc` in the local environment. Configure a confidential OIDC cli
 
 The app reads an array from the ID token claim named by `OIDC_ROLES_CLAIM`, which defaults to `roles`. Assign `business_reader` to view notes or `business_editor` to view and create them. Accounts without either grant receive no note access. Run `npm run db:migrate` before starting the app. Existing notes stay in the same database. Sign out invalidates the app session. Role changes take effect on the next sign-in or session expiry.
 
-Use synthetic notes in both local modes. The runtime binds to loopback. An independently hosted HTTPS runtime and staging-provider verification are follow-up work.
+Use synthetic notes in both local modes. HTTP binds to loopback.
+
+## Package and run over HTTPS
+
+From the app repository, run `npm run package`. It builds the browser assets and writes a fresh runtime package to `dist/release`. To use another location, pass a new directory whose parent exists with `npm run package -- /path/to/new-release`. The release contains built assets, migrations, runtime scripts and the dependency lockfile. Keep environment files, credentials, certificates and database data outside the release.
+
+Install the locked dependencies inside the release directory with `npm ci --omit=dev --ignore-scripts`. Set the runtime environment for your own app:
+
+| Setting | Purpose |
+|---|---|
+| `NODE_ENV=production`, `AUTH_MODE=oidc` | Enable the HTTPS runtime with sign-in and app roles. |
+| `APP_ORIGIN=https://business.example` | Use the app's dedicated HTTPS hostname. Include a port if users connect on a non-default port. |
+| `PORT`, `BIND_ADDRESS` | The listener defaults to `127.0.0.1:4302`. Set an explicit bind address only when the app is ready for network traffic. |
+| `TLS_CERT_FILE`, `TLS_KEY_FILE` | Paths to the TLS certificate chain and private key. The app terminates TLS. |
+| `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | Use an HTTPS issuer and a dedicated confidential client. Register the exact `APP_ORIGIN` plus `/api/auth/callback`. |
+| `OIDC_ROLES_CLAIM` | Defaults to `roles`. The staging provider must issue the app-specific Reader and Editor role values. |
+| `DATABASE_URL` | Use PostgreSQL dedicated to this app. Require certificate verification when connecting to a remote database. |
+
+Run `npm run db:migrate` and then `npm start`. Check `/api/health` over HTTPS and prove anonymous and ungranted denial, Reader read-only access, Editor writes, and sign-out with staging accounts. Use an HTTPS listener or TCP passthrough when routing traffic to this runtime. Keep application names on separate hostnames.

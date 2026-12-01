@@ -5,6 +5,7 @@
   "engines": { "node": ">=22.12 <23" },
   "scripts": {
     "build": "node scripts/build.mjs",
+    "package": "npm run build && node scripts/package.mjs",
     "db:migrate": "node --env-file-if-exists=.env scripts/migrate.mjs",
     "start": "node --env-file-if-exists=.env scripts/server.mjs"
   },

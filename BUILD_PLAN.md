@@ -17,7 +17,7 @@ Sprint 1 has locked dependencies, passing Angular and NestJS builds on Node.js 2
 | LS-011 | GitHub provisioning | Scoped GitHub App creates repo from template | Verified with the scoped GitHub App in limestreet-platform. The private rehearsal repository built offline and was registered in the local catalogue |
 | LS-012 | Deployment | Build immutable artifact, preview, promote, rollback | Reference app preview, promotion and rollback verified live on Azure. Hub controls and history tested with a fixture. Live adapter access pending |
 | LS-013 | Studio | VS Code workspace and portable agent instructions | Experience and Business workspaces verified in generated repositories |
-| LS-014 | Business runtime | Backend, database, storage, roles | Local backend, dedicated PostgreSQL, and OIDC Reader and Editor access verified. Shared HTTPS evaluation and production storage pending |
+| LS-014 | Business runtime | Backend, database, storage, roles | Standalone HTTPS package, PostgreSQL, and OIDC Reader and Editor access verified locally. Live staging role checks and production storage pending |
 | LS-015 | Connect | Scoped credentials and connector contracts | Planned |
 | LS-016 | Execution | Queue, isolated workers and audit | Planned |
 | LS-017 | Local agent | Enrolment, signed jobs, consent, revocation | Planned |
@@ -41,7 +41,7 @@ The executive view in **Plan & progress** summarizes the milestone outcomes, ste
 
 ## Next Business runtime step (LS-014)
 
-The Business template currently binds to loopback, uses a loopback HTTP origin, and rejects production mode. Prepare the independently deployable package and a separate HTTPS origin with Secure session cookies. Rehearse migrations, startup, and anonymous, ungranted, Reader and Editor access against a dedicated database using the local provider fixture. Then repeat the role checks with the staging identity provider.
+The standalone Business package passed the local HTTPS rehearsal with PostgreSQL migrations, secure cookies and anonymous, ungranted, Reader and Editor checks. The next gate is to configure a dedicated staging hostname, database and confidential OIDC app registration, then repeat those checks with staging accounts. See the [Business HTTPS rehearsal](docs/TESTING_DASHBOARD.md#business-https-package-rehearsal--1-december-2026).
 
 ## Release gates
 

@@ -59,15 +59,14 @@ export const milestones: readonly Milestone[] = [
     steps: [
       'Verified the local template contract, manifest validation and an independent offline build.',
       'Verified private repository creation with the scoped GitHub App and confirmed its local catalogue entry.',
-      'Verified Studio workspaces and independent builds for Experience and full-stack Business apps.',
+      'Verified Studio workspaces and independent builds for Experience and Business apps, including the Business HTTPS package with a local identity fixture.',
     ],
     acceptance: 'A new app can be provisioned, opened in Studio and built independently of the platform.',
   },
 ];
 
 export const nextSteps = [
-  { title: 'Prepare the Business HTTPS runtime', detail: 'Package the app independently, configure its HTTPS origin and secure cookies, then rehearse startup and role access against a dedicated PostgreSQL database.' },
-  { title: 'Verify Business roles in staging', detail: 'Exercise anonymous and ungranted denial, Reader access, and Editor writes against the staging identity provider.' },
+  { title: 'Verify Business roles in staging', detail: 'Configure the standalone package with its staging hostname, database and OIDC client, then check anonymous and ungranted denial, Reader access and Editor writes.' },
 ];
 
 export const releaseGates = [

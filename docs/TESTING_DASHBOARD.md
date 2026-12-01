@@ -217,9 +217,19 @@ Chrome checked the public menu and expanded content, the workspace sidebar, and 
 | Browser | Chrome completed fixture sign-in and sign-out at 320 px. The Reader saw notes without the editing form, and the Editor saved a synthetic note. |
 | Staging | Pending an independent HTTPS runtime and verification against the staging identity provider. |
 
+### Business HTTPS package rehearsal · 1 December 2026
+
+| Check | Result |
+|---|---|
+| Standalone release | Generated Business Notes from the template, built its browser assets, and packaged the runtime scripts, SQL migrations and lockfile. A separate release directory installed its locked dependencies and ran without the Hub or Control API. |
+| HTTPS and data | Started the package in production mode over loopback HTTPS with the fixture issuer and an isolated PostgreSQL schema. The HTTPS readiness check passed and the browser received a Secure, HttpOnly, SameSite=Lax session cookie. HTTP production startup was rejected. |
+| Role access | Anonymous note access returned HTTP 401 and an ungranted account returned HTTP 403. The Reader could list notes and received HTTP 403 for writes. The Editor saved a synthetic note. [Reader](evidence/playwright/2026-12-01/business-https-reader.png) · [Editor](evidence/playwright/2026-12-01/business-https-editor.png) |
+| Restart and tests | The Editor session and note persisted after restart and migration replay. Signing out removed note access. Both platform builds passed, with 17 unit and foundation tests, 4 PostgreSQL integration tests and 7 desktop Playwright tests. |
+| Live staging | Pending a dedicated HTTPS host, PostgreSQL database, confidential OIDC client, and role verification with staging accounts. |
+
 ### Desktop Playwright evidence · 1 December 2026
 
-Seven cases passed in desktop Chrome at 1440 × 900. The full testing row was also captured at 1440 × 1440 with the sidebar in icon-only mode. The Hub cases use synthetic API responses. The Business case runs a generated application against the local OIDC provider fixture and an isolated PostgreSQL schema.
+Seven cases passed in desktop Chrome at 1440 × 900. The full testing row was also captured at 1440 × 1440 with the sidebar in icon-only mode. The Hub cases use synthetic API responses. The Business case runs the generated release over HTTPS against the local OIDC provider fixture and an isolated PostgreSQL schema.
 
 | Case | Verified behavior | Status | Saved screenshot |
 |---|---|---|---|
@@ -228,7 +238,7 @@ Seven cases passed in desktop Chrome at 1440 × 900. The full testing row was al
 | PW-03 | Compact toolbar and five case columns, status icons and filters, and case evidence in a dialog | Passed | [Dashboard](evidence/playwright/2026-12-01/hub-testing.png) · [Full row](evidence/playwright/2026-12-01/hub-testing-full-row.png) · [Case dialog](evidence/playwright/2026-12-01/hub-testing-case.png) |
 | PW-04 | Service health and deployment revision | Passed | [Operations](evidence/playwright/2026-12-01/hub-operations.png) |
 | PW-05 | Platform request path and independent app release path | Passed | [Architecture](evidence/playwright/2026-12-01/hub-architecture.png) |
-| PW-06 | Anonymous denial, Reader controls, Editor save, reload, and sign-out | Passed | [Reader](evidence/playwright/2026-12-01/business-reader.png) · [Editor](evidence/playwright/2026-12-01/business-editor.png) |
+| PW-06 | Packaged HTTPS startup, secure cookies, role checks, persistence after restart, and sign-out | Passed | [Reader](evidence/playwright/2026-12-01/business-https-reader.png) · [Editor](evidence/playwright/2026-12-01/business-https-editor.png) |
 | PW-07 | Workspace sign-in and catalogue access, signed-in name in the top bar, and sign-out | Passed | [Workspace sign-in](evidence/playwright/2026-12-01/hub-sign-in.png) · [Signed-in top bar](evidence/playwright/2026-12-01/hub-signed-in-user.png) |
 
 The [Hub cases](../tests/browser/hub.spec.mjs) and [Business case](../tests/browser/business.spec.mjs) run with `npm run test:browser`. Each run saves and attaches screenshots to the local HTML report. Open it with `npx playwright show-report dist/playwright-report`. See the [setup instructions](../README.md#desktop-browser-evidence).

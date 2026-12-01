@@ -285,8 +285,16 @@ export const testSnapshot = {
       title: 'Verify Business app access on its own HTTPS origin',
       environment: 'Staging',
       status: 'Pending',
-      result: 'The Business runtime and identity provider still need staging verification.',
-      evidence: notes + '#business-app-oidc-and-roles--1-december-2026',
+      result: 'The local HTTPS package passed. Live staging needs a dedicated origin, database and OIDC client before role verification.',
+      evidence: notes + '#business-https-package-rehearsal--1-december-2026',
+    },
+    {
+      id: 'BUS-04',
+      title: 'Rehearse the standalone Business HTTPS release',
+      environment: 'Local HTTPS, OIDC fixture, isolated PostgreSQL and desktop Chrome',
+      status: 'Passed',
+      result: 'The independently packaged app verified secure sign-in, anonymous and ungranted denial, Reader access, Editor writes and persistence after restart.',
+      evidence: notes + '#business-https-package-rehearsal--1-december-2026',
     },
   ] satisfies readonly TestCase[],
 };

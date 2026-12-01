@@ -30,7 +30,7 @@ The public landing page does not call the session API. In the Hub workspace, all
 
 New standalone Experience repositories include a relative VS Code workspace, offline install and build tasks, and shared coding-agent instructions. The GitHub adapter adds missing Studio files to newly provisioned repositories while preserving project-specific files. See [ADR 0009](docs/adr/0009-studio-experience-workspace.md).
 
-The local Business template has its own Node.js HTTP process, PostgreSQL database and schema migration. It serves a same-origin UI and API on loopback. The app supports local OIDC sign-in and enforces Reader and Editor grants in its own API. Shared HTTPS hosting, staging-provider verification, and production storage remain future work. See [ADR 0010](docs/adr/0010-business-app-template.md).
+The local Business template has its own Node.js HTTP process, PostgreSQL database and schema migration. It serves a same-origin UI and API on loopback. The app supports local OIDC sign-in and enforces Reader and Editor grants in its own API. The generated Business app packages built assets, its runtime and migrations for an independent HTTPS origin. The local HTTPS rehearsal verified app roles and persistence with an OIDC fixture. Live staging-provider verification and production storage remain open. See [ADR 0010](docs/adr/0010-business-app-template.md).
 
 ## Future components
 Shared GitHub App provisioning, immutable release/deployment registry, storage, connector SDK, execution broker, local agent, isolated Node/Python/Playwright workers, AI gateway, marketplace, external access.

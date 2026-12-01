@@ -11,6 +11,7 @@ test('generated Business app persists notes and enforces OIDC application roles'
       method: 'POST', headers: { origin: requestOrigin, 'content-type': 'application/json', ...(cookie ? { cookie } : {}) },
       body: JSON.stringify({ body }),
     });
+    await assert.rejects(start({ NODE_ENV: 'production' }), /exited during startup/);
     await start();
     assert.equal((await fetch(origin + '/api/health')).status, 200);
     assert.equal((await fetch(origin + '/limestreet.yaml')).status, 404);

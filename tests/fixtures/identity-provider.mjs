@@ -1,15 +1,16 @@
 import { createHash, generateKeyPairSync, randomUUID, sign } from 'node:crypto';
-import { createServer } from 'node:http';
+import { createServer as createHttpServer } from 'node:http';
+import { createServer as createHttpsServer } from 'node:https';
 
 export const clientId = 'limestreet-test';
 
-export async function startProvider({ callbackPath = '/api/v1/auth/callback' } = {}) {
+export async function startProvider({ callbackPath = '/api/v1/auth/callback', tls } = {}) {
   const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
   const jwk = { ...publicKey.export({ format: 'jwk' }), kid: 'fixture-key', alg: 'RS256', use: 'sig' };
   const codes = new Map();
   let issuer;
   let defaultRole = 'reader';
-  const server = createServer(async (request, response) => {
+  async function handle(request, response) {
     const url = new URL(request.url, issuer);
     function json(body, status = 200) {
       response.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(body));
@@ -86,9 +87,10 @@ export async function startProvider({ callbackPath = '/api/v1/auth/callback' } =
     } else {
       json({ error: 'not_found' }, 404);
     }
-  });
+  }
+  const server = tls ? createHttpsServer(tls, handle) : createHttpServer(handle);
   await new Promise((resolve, reject) => server.listen(0, '127.0.0.1', resolve).once('error', reject));
-  issuer = 'http://127.0.0.1:' + server.address().port;
+  issuer = (tls ? 'https' : 'http') + '://127.0.0.1:' + server.address().port;
   return {
     issuer,
     setRole(role) { defaultRole = role; },

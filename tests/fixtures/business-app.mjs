@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
-import { mkdtemp, readFile, rm, symlink } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, rm, symlink } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -49,7 +49,7 @@ async function applyLegacyMigration(admin, schema, cwd) {
   }
 }
 
-export async function createBusinessAppFixture({ name = 'Business Runtime', legacy = false } = {}) {
+export async function createBusinessAppFixture({ name = 'Business Runtime', legacy = false, packaged = false } = {}) {
   const parent = await mkdtemp(join(tmpdir(), 'limestreet-business-test-'));
   const admin = database.createPool();
   const schema = 'business_test_' + randomBytes(8).toString('hex');
@@ -77,16 +77,42 @@ export async function createBusinessAppFixture({ name = 'Business Runtime', lega
     await admin.query('CREATE SCHEMA ' + schema);
     schemaCreated = true;
     execFileSync(process.execPath, ['scripts/provision-app.mjs', '--profile', 'business', 'business-runtime', name, parent], { cwd: root });
-    const cwd = join(parent, 'business-runtime');
-    // Reuse the already-installed dependencies for the platform test fixture.
-    await symlink(fileURLToPath(new URL('node_modules/', root)), join(cwd, 'node_modules'), 'junction');
+    const source = join(parent, 'business-runtime');
     const port = await freePort();
-    const origin = 'http://127.0.0.1:' + port;
-    const env = { ...process.env, DATABASE_URL: databaseUrl(schema), PORT: String(port), AUTH_MODE: 'local', NODE_ENV: 'development' };
+    const origin = (packaged ? 'https' : 'http') + '://127.0.0.1:' + port;
+    const env = {
+      ...process.env, DATABASE_URL: databaseUrl(schema), PORT: String(port),
+      AUTH_MODE: 'local', NODE_ENV: 'development', BIND_ADDRESS: '127.0.0.1',
+    };
+    for (const key of ['APP_ORIGIN', 'TLS_CERT_FILE', 'TLS_KEY_FILE']) delete env[key];
+    let cwd = source;
+    let tls;
+    if (packaged) {
+      cwd = join(parent, 'release');
+      execFileSync('npm', ['run', 'package', '--', cwd], { cwd: source });
+      assert.deepEqual((await readdir(cwd)).sort(), ['README.md', 'dist', 'migrations', 'package-lock.json', 'package.json', 'scripts']);
+      execFileSync('npm', ['ci', '--offline', '--omit=dev', '--ignore-scripts', '--no-audit', '--no-fund'], { cwd });
+
+      const keyFile = join(parent, 'loopback.key');
+      const certFile = join(parent, 'loopback.pem');
+      execFileSync('openssl', [
+        'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1',
+        '-keyout', keyFile, '-out', certFile, '-subj', '/CN=127.0.0.1',
+        '-addext', 'subjectAltName=IP:127.0.0.1',
+      ], { stdio: 'ignore' });
+      tls = { key: await readFile(keyFile), cert: await readFile(certFile) };
+      Object.assign(env, {
+        NODE_ENV: 'production', AUTH_MODE: 'oidc', APP_ORIGIN: origin,
+        TLS_CERT_FILE: certFile, TLS_KEY_FILE: keyFile, NODE_EXTRA_CA_CERTS: certFile,
+      });
+    } else {
+      // Reuse the already-installed dependencies for the source checkout fixture.
+      await symlink(fileURLToPath(new URL('node_modules/', root)), join(cwd, 'node_modules'), 'junction');
+      execFileSync(process.execPath, ['scripts/build.mjs'], { cwd, env });
+    }
     const migrate = () => execFileSync(process.execPath, ['scripts/migrate.mjs'], { cwd, env });
     if (legacy) await applyLegacyMigration(admin, schema, cwd);
     else migrate();
-    execFileSync(process.execPath, ['scripts/build.mjs'], { cwd, env });
 
     async function start(overrides = {}) {
       worker = spawn(process.execPath, ['scripts/server.mjs'], { cwd, env: { ...env, ...overrides }, stdio: ['ignore', 'pipe', 'ignore'] });
@@ -96,7 +122,7 @@ export async function createBusinessAppFixture({ name = 'Business Runtime', lega
         delay(6000, undefined, { ref: false }).then(() => { throw new Error('Business app did not start'); }),
       ]);
     }
-    return { origin, migrate, start, stop, close };
+    return { origin, tls, migrate, start, stop, close };
   } catch (error) {
     await close();
     throw error;

@@ -1,14 +1,27 @@
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
-import { createServer } from 'node:http';
+import { createServer as createHttpServer } from 'node:http';
+import { createServer as createHttpsServer } from 'node:https';
 import { openDatabase } from './database.mjs';
 import { createIdentity } from './identity.mjs';
 
-if (process.env.NODE_ENV === 'production') throw new Error('This Business template supports loopback development only.');
-
 const port = Number(process.env.PORT ?? '4302');
 if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Set PORT to an integer between 1 and 65535.');
-const origin = new URL('http://127.0.0.1:' + port);
+const { APP_ORIGIN, AUTH_MODE, TLS_CERT_FILE, TLS_KEY_FILE } = process.env;
+const bindAddress = process.env.BIND_ADDRESS ?? '127.0.0.1';
+const origin = new URL(APP_ORIGIN ?? ('http://127.0.0.1:' + port));
+const secure = origin.protocol === 'https:';
+if (APP_ORIGIN !== undefined && (!secure || origin.href !== origin.origin + '/')) {
+  throw new Error('APP_ORIGIN must be an HTTPS origin without credentials, a path, query, or fragment.');
+}
+if (secure) {
+  if (AUTH_MODE !== 'oidc' || !TLS_CERT_FILE || !TLS_KEY_FILE) {
+    throw new Error('HTTPS requires OIDC and both TLS certificate files.');
+  }
+} else if (process.env.NODE_ENV === 'production' || bindAddress !== '127.0.0.1' || TLS_CERT_FILE || TLS_KEY_FILE) {
+  throw new Error('Production and non-loopback listeners require HTTPS and OIDC.');
+}
+const tls = secure ? { cert: await readFile(TLS_CERT_FILE), key: await readFile(TLS_KEY_FILE) } : null;
 const assets = new Map(await Promise.all([
   ['/', 'index.html', 'text/html; charset=utf-8'],
   ['/app.js', 'app.js', 'text/javascript; charset=utf-8'],
@@ -16,7 +29,6 @@ const assets = new Map(await Promise.all([
 ].map(async ([path, file, type]) => [
   path, { type, bytes: await readFile(new URL('../dist/' + file, import.meta.url)) },
 ])));
-const pool = openDatabase();
 let identity;
 const noteFields = 'id, body, created_at AS "createdAt"';
 
@@ -66,7 +78,7 @@ async function authorize(request, response, writing) {
 }
 
 async function handle(request, response) {
-  if (request.headers.host !== origin.host) return json(response, 400, { message: 'Use the local application address.' });
+  if (request.headers.host !== origin.host) return json(response, 400, { message: 'Use the configured application address.' });
   const path = request.url.split('?')[0];
   if (request.method === 'GET') {
     if (path === '/api/health') {
@@ -101,7 +113,7 @@ async function handle(request, response) {
   return json(response, 404, { message: 'Page not found.' });
 }
 
-const server = createServer({ requestTimeout: 15_000, headersTimeout: 10_000 }, (request, response) => {
+function serve(request, response) {
   response.setHeader('X-Content-Type-Options', 'nosniff');
   response.setHeader('Cache-Control', 'no-store');
   response.setHeader('Referrer-Policy', 'no-referrer');
@@ -110,12 +122,15 @@ const server = createServer({ requestTimeout: 15_000, headersTimeout: 10_000 }, 
     if (!response.headersSent) json(response, 503, { message: 'The application database or request is unavailable.' });
     else response.destroy();
   });
-});
+}
 
+const options = { requestTimeout: 15_000, headersTimeout: 10_000 };
+const server = tls ? createHttpsServer({ ...options, ...tls }, serve) : createHttpServer(options, serve);
+const pool = openDatabase();
 try {
   await pool.query('SELECT id FROM notes LIMIT 0');
   identity = await createIdentity(pool, origin);
-  await new Promise((resolve, reject) => server.listen(port, '127.0.0.1', resolve).once('error', reject));
+  await new Promise((resolve, reject) => server.listen(port, bindAddress, resolve).once('error', reject));
 } catch {
   await pool.end();
   console.error('Could not start the application. Check the port, database migrations, and OIDC configuration.');
