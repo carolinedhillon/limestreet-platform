@@ -1,22 +1,23 @@
 <header class="topbar">
   <a class="brand" href="/">
-    <img src="assets/logo.svg" width="32" height="32" alt="">
+    <img src="assets/logo.svg?v=transparent" width="30" height="30" alt="">
     <span>Lime Street<span class="brand-context"> / Hub</span></span>
   </a>
   <nav aria-label="Hub">
-    <a class="nav-link" href="/?view=catalogue" [attr.aria-current]="view === 'catalogue' ? 'page' : null">Catalogue</a>
-    <a class="nav-link" href="/?view=progress" [attr.aria-current]="view === 'progress' ? 'page' : null">Plan<span class="nav-long-label"> &amp; progress</span></a>
-    <a class="nav-link" href="/?view=operations" [attr.aria-current]="view === 'operations' ? 'page' : null">Operations</a>
+    @for (link of primaryLinks; track link.view) {
+      <a class="nav-link nav-primary" [href]="'/?view=' + link.view" [attr.aria-current]="view === link.view ? 'page' : null">{{ link.label }}</a>
+    }
     <div class="nav-more" #moreNav (keydown.escape)="closeMore(moreToggle, $event)"
       (focusout)="closeMoreOutside(moreNav, $event.relatedTarget)"
       (document:click)="closeMoreOutside(moreNav, $event.target)">
       <button #moreToggle type="button" class="nav-link nav-more-toggle" [class.current]="inSecondaryView"
         [attr.aria-expanded]="moreOpen()" aria-controls="hub-more-links" (click)="toggleMore()">
-        <span class="material-icons-outlined" aria-hidden="true">more_vert</span><span class="nav-more-label">More</span>
+        <span class="nav-desktop-label">More</span><span class="nav-mobile-label">Menu</span>
+        <span class="material-icons-outlined" aria-hidden="true">expand_more</span>
       </button>
       <ul id="hub-more-links" class="nav-more-links" [hidden]="!moreOpen()">
-        @for (link of secondaryLinks; track link.view) {
-          <li><a class="nav-link" [href]="'/?view=' + link.view" [attr.aria-current]="view === link.view ? 'page' : null">
+        @for (link of menuLinks; track link.view; let index = $index) {
+          <li [class.nav-mobile-item]="index < primaryLinks.length"><a class="nav-link" [href]="'/?view=' + link.view" [attr.aria-current]="view === link.view ? 'page' : null">
             <span class="material-icons-outlined" aria-hidden="true">{{ link.icon }}</span>{{ link.label }}
           </a></li>
         }

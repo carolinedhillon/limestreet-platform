@@ -146,3 +146,7 @@ Chrome verified all six Hub views at 1,440 px and 320 px. The icons loaded from 
 ### Architecture view and More navigation · 1 December 2026
 
 Chrome verified the primary links and More menu at 1,440 px and 320 px. The menu supported keyboard opening, Escape with focus return, outside-click dismissal, and navigation to Testing, Releases, and Architecture. Both architecture flows reflowed on mobile. The OIDC integration suite confirmed return to Architecture after sign-in. Both builds and all 11 automated tests passed locally.
+
+### Transparent branding and revised navigation · 1 December 2026
+
+Chrome verified the transparent header mark and the alpha channel of all three ICO sizes. The Hub served the favicon as an ICO, and the production build included it. Navigation passed at five widths from 320 px to 1,440 px, including current-page indication, keyboard opening, Escape, and focus return. Both local builds and all nine unit and foundation tests passed.

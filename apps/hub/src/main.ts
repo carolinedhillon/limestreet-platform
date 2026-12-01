@@ -37,11 +37,17 @@ class Hub implements OnInit {
   private readonly confirmation = viewChild<ElementRef<HTMLButtonElement>>('confirmRelease');
   private releaseTrigger: HTMLElement | null = null;
   readonly view = this.getView();
+  readonly primaryLinks = [
+    { view: 'catalogue', label: 'Catalogue', icon: 'apps' },
+    { view: 'progress', label: 'Plan & progress', icon: 'assignment' },
+    { view: 'operations', label: 'Operations', icon: 'monitor_heart' },
+  ];
   readonly secondaryLinks = [
     { view: 'testing', label: 'Testing', icon: 'fact_check' },
     { view: 'releases', label: 'Releases', icon: 'publish' },
     { view: 'architecture', label: 'Architecture', icon: 'account_tree' },
   ];
+  readonly menuLinks = [...this.primaryLinks, ...this.secondaryLinks];
   readonly moreOpen = signal(false);
   readonly inSecondaryView = this.secondaryLinks.some(link => link.view === this.view);
   readonly signInUrl = '/api/v1/auth/login?view=' + this.view;
