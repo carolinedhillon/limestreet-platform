@@ -314,6 +314,7 @@ Chrome checked the public menu and expanded content, the workspace sidebar, and 
 | Grants | An approved artifact requires an explicit per-application grant before installation. |
 | Audit | Submission, approval, revocation, grant, denial and install actions write marketplace audit rows. |
 | Verification | 24 unit tests and 6 PostgreSQL integration suites passed under Node.js 22. |
+| Live deployment | GitHub run `46772097688` deployed revision `limestreet-staging--c1134e40a8e90-r46772097688-1`; health passed and anonymous `/api/v1/marketplace/artifacts` returned 401. |
 
 ### Desktop Playwright evidence · 1 December 2026
 
