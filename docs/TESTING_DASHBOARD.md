@@ -232,10 +232,18 @@ Chrome checked the public menu and expanded content, the workspace sidebar, and 
 | Check | Result |
 |---|---|
 | Private image | Built the Linux AMD64 container image and uploaded `acrlimestreet70cfukw.azurecr.io/business-notes:ingress-20261201`. Azure reported digest `sha256:ee31bb6a9a338289aa0cd6a8ebf58fd2e6738a387e8ed362eb811c3322e7c2fa`. |
-| Database | Created the empty `business_notes_staging` database on the existing private UK West PostgreSQL server. Password authentication is enabled. A Business-only login and a secure deployment reference are still required. |
+| Database | Created the empty `business_notes_staging` database on the existing private UK West PostgreSQL server. Password and Microsoft Entra authentication are enabled. A Business-only login and a secure deployment reference are still required. |
 | Identity | Created the single-tenant **Limestreet Business Notes Staging** registration and corresponding enterprise application with `business_reader` and `business_editor`. The registered callback is `https://limestreet-business-notes.bluecliff-2c6413b1.ukwest.azurecontainerapps.io/api/auth/callback`. |
 | Ingress rehearsal | The local HTTPS proxy run verified the private listener's scheme check, secure cookies, Reader and Editor access, an ungranted account, anonymous denial, restart and sign-out. Both builds and all 29 automated tests passed. [Reader](evidence/playwright/2026-12-01/business-ingress-reader.png) · [Editor](evidence/playwright/2026-12-01/business-ingress-editor.png) |
 | Live verification | Pending the scoped database login, confidential client secret, Container App deployment and approved staging accounts. |
+
+### Azure staging PostgreSQL authentication · 1 December 2026
+
+| Check | Result |
+|---|---|
+| Authentication and restart | Enabled Microsoft Entra alongside password authentication on the shared private PostgreSQL server after approval. Azure reported Ready with both methods enabled. |
+| Hub health | The staging Hub's public health endpoint returned HTTP 200 with OIDC mode after the change. |
+| Business login | Pending. Automatic approval review rejected registering the proposed temporary managed identity as a PostgreSQL Entra administrator because it would have server-wide privileges. The Business login and runtime secret have yet to be created. |
 
 ### Desktop Playwright evidence · 1 December 2026
 
