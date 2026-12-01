@@ -2,6 +2,9 @@ import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { openDatabase } from './database.mjs';
+import { createIdentity } from './identity.mjs';
+
+if (process.env.NODE_ENV === 'production') throw new Error('This Business template supports loopback development only.');
 
 const port = Number(process.env.PORT ?? '4302');
 if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Set PORT to an integer between 1 and 65535.');
@@ -14,6 +17,7 @@ const assets = new Map(await Promise.all([
   path, { type, bytes: await readFile(new URL('../dist/' + file, import.meta.url)) },
 ])));
 const pool = openDatabase();
+let identity;
 const noteFields = 'id, body, created_at AS "createdAt"';
 
 function json(response, status, data) {
@@ -53,6 +57,14 @@ async function addNote(request, response) {
   return json(response, 201, rows[0]);
 }
 
+async function authorize(request, response, writing) {
+  const member = await identity.status(request);
+  if (member.role === 'editor' || (!writing && member.role === 'reader')) return true;
+  if (!member.signedIn) json(response, 401, { message: 'Sign in to continue.' });
+  else json(response, 403, { message: 'This action requires an application role.' });
+  return false;
+}
+
 async function handle(request, response) {
   if (request.headers.host !== origin.host) return json(response, 400, { message: 'Use the local application address.' });
   const path = request.url.split('?')[0];
@@ -61,7 +73,14 @@ async function handle(request, response) {
       await pool.query('SELECT id FROM notes LIMIT 0');
       return json(response, 200, { status: 'healthy' });
     }
+    if (path === '/api/auth/session') return json(response, 200, await identity.status(request));
+    if (identity.mode === 'oidc' && path === '/api/auth/login') return identity.signIn(request, response);
+    if (identity.mode === 'oidc' && path === '/api/auth/callback') {
+      if (!await identity.finishSignIn(request, response)) return json(response, 401, { message: 'Could not verify sign-in. Start again from the app.' });
+      return;
+    }
     if (path === '/api/notes') {
+      if (!await authorize(request, response, false)) return;
       const { rows } = await pool.query('SELECT ' + noteFields + ' FROM notes ORDER BY created_at DESC, id LIMIT 50');
       return json(response, 200, rows);
     }
@@ -71,12 +90,21 @@ async function handle(request, response) {
       return response.end(asset.bytes);
     }
   }
-  if (request.method === 'POST' && path === '/api/notes') return addNote(request, response);
+  if (request.method === 'POST' && path === '/api/notes') {
+    if (await authorize(request, response, true)) return addNote(request, response);
+    return;
+  }
+  if (identity.mode === 'oidc' && request.method === 'POST' && path === '/api/auth/logout') {
+    if (request.headers.origin !== origin.origin) return json(response, 403, { message: 'Invalid request origin.' });
+    return identity.signOut(request, response);
+  }
   return json(response, 404, { message: 'Page not found.' });
 }
 
 const server = createServer({ requestTimeout: 15_000, headersTimeout: 10_000 }, (request, response) => {
   response.setHeader('X-Content-Type-Options', 'nosniff');
+  response.setHeader('Cache-Control', 'no-store');
+  response.setHeader('Referrer-Policy', 'no-referrer');
   response.setHeader('Content-Security-Policy', "default-src 'self'; base-uri 'none'; frame-ancestors 'none'");
   void handle(request, response).catch(() => {
     if (!response.headersSent) json(response, 503, { message: 'The application database or request is unavailable.' });
@@ -86,10 +114,11 @@ const server = createServer({ requestTimeout: 15_000, headersTimeout: 10_000 }, 
 
 try {
   await pool.query('SELECT id FROM notes LIMIT 0');
+  identity = await createIdentity(pool, origin);
   await new Promise((resolve, reject) => server.listen(port, '127.0.0.1', resolve).once('error', reject));
 } catch {
   await pool.end();
-  console.error('Could not start the application. Check the port and database migration.');
+  console.error('Could not start the application. Check the port, database migrations, and OIDC configuration.');
   process.exitCode = 1;
 }
 if (server.listening) {

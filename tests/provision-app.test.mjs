@@ -96,7 +96,7 @@ test('local Business provisioning includes an independent runtime, lockfile and 
   ]);
   const compose = parse(await readFile(join(repository, 'compose.yaml'), 'utf8'));
   assert.match(compose.services.postgres.ports[0], /^127\.0\.0\.1:/);
-  assert.deepEqual(await readdir(join(repository, 'migrations')), ['001_notes.sql']);
+  assert.deepEqual((await readdir(join(repository, 'migrations'))).sort(), ['001_notes.sql', '002_sessions.sql']);
   execFileSync(process.execPath, ['scripts/build.mjs'], { cwd: repository });
   assert.deepEqual((await readdir(join(repository, 'dist'))).sort(), ['app.js', 'index.html', 'styles.css']);
   assert.match(await readFile(join(repository, 'dist/index.html'), 'utf8'), /<h1>Business Test<\/h1>/);

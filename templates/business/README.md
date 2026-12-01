@@ -13,4 +13,12 @@ Use `POSTGRES_PORT` and `PORT` to avoid collisions with another local app. Use t
 
 Open `studio.code-workspace` in VS Code for the install, build, migration, and start tasks. Run them on demand. Start PostgreSQL before the migration task.
 
-The local server binds to loopback and uses synthetic notes. Shared hosting requires an authenticated runtime with application roles. Browser assets are built into `dist/`, and `scripts/` holds the API and migration commands.
+Browser assets are built into `dist/`, and `scripts/` holds the API and migration commands.
+
+## Test sign-in and roles locally
+
+Set `AUTH_MODE=oidc` in the local environment. Configure a confidential OIDC client with `OIDC_ISSUER`, `OIDC_CLIENT_ID`, and `OIDC_CLIENT_SECRET`. Use authorization code flow with S256 PKCE and `client_secret_basic`. Register the exact callback `http://127.0.0.1:4302/api/auth/callback`, using the configured `PORT` if it differs. A loopback issuer can use HTTP for testing.
+
+The app reads an array from the ID token claim named by `OIDC_ROLES_CLAIM`, which defaults to `roles`. Assign `business_reader` to view notes or `business_editor` to view and create them. Accounts without either grant receive no note access. Run `npm run db:migrate` before starting the app. Existing notes stay in the same database. Sign out invalidates the app session. Role changes take effect on the next sign-in or session expiry.
+
+Use synthetic notes in both local modes. The runtime binds to loopback. An independently hosted HTTPS runtime and staging-provider verification are follow-up work.

@@ -17,7 +17,7 @@ Sprint 1 has locked dependencies, passing Angular and NestJS builds on Node.js 2
 | LS-011 | GitHub provisioning | Scoped GitHub App creates repo from template | Verified with the scoped GitHub App in limestreet-platform. The private rehearsal repository built offline and was registered in the local catalogue |
 | LS-012 | Deployment | Build immutable artifact, preview, promote, rollback | Reference app preview, promotion and rollback verified live on Azure. Hub controls and history tested with a fixture. Live adapter access pending |
 | LS-013 | Studio | VS Code workspace and portable agent instructions | Experience and Business workspaces verified in generated repositories |
-| LS-014 | Business runtime | Backend, database, storage, roles | Local backend and dedicated PostgreSQL verified. Shared roles and production storage pending |
+| LS-014 | Business runtime | Backend, database, storage, roles | Local backend, dedicated PostgreSQL, and OIDC Reader and Editor access verified. Shared HTTPS evaluation and production storage pending |
 | LS-015 | Connect | Scoped credentials and connector contracts | Planned |
 | LS-016 | Execution | Queue, isolated workers and audit | Planned |
 | LS-017 | Local agent | Enrolment, signed jobs, consent, revocation | Planned |

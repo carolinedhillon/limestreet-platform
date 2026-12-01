@@ -3,6 +3,11 @@ const input = document.querySelector('#note');
 const status = document.querySelector('#status');
 const list = document.querySelector('#notes');
 const submit = form.querySelector('button');
+const account = document.querySelector('#session-actions');
+const role = document.querySelector('#session-role');
+const signIn = document.querySelector('#sign-in');
+const signOut = document.querySelector('#sign-out');
+const notesSection = document.querySelector('#notes-section');
 
 function showStatus(message, error = false) {
   status.textContent = message;
@@ -57,4 +62,39 @@ form.addEventListener('submit', async event => {
   }
 });
 
-void loadNotes();
+async function loadSession() {
+  try {
+    const response = await fetch('/api/auth/session');
+    if (!response.ok) throw new Error();
+    const session = await response.json();
+    account.hidden = session.mode !== 'oidc';
+    signIn.hidden = session.signedIn;
+    signOut.hidden = !session.signedIn;
+    role.textContent = session.role === 'editor' ? 'Editor' : session.role === 'reader' ? 'Reader' : '';
+    if (!session.signedIn) {
+      showStatus('Sign in to see notes.');
+    } else if (!session.role) {
+      showStatus('Your account has no Business app role.', true);
+    } else {
+      notesSection.hidden = false;
+      form.hidden = session.role !== 'editor';
+      await loadNotes();
+    }
+  } catch {
+    showStatus('Could not check your access. Try refreshing the page.', true);
+  }
+}
+
+signOut.addEventListener('click', async () => {
+  signOut.disabled = true;
+  try {
+    const response = await fetch('/api/auth/logout', { method: 'POST' });
+    if (!response.ok) throw new Error();
+    window.location.replace('/');
+  } catch {
+    showStatus('Could not sign out. Try again.', true);
+    signOut.disabled = false;
+  }
+});
+
+void loadSession();

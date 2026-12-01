@@ -197,3 +197,12 @@ Chrome checked the public menu and expanded content, the workspace sidebar, and 
 | Generated repository | The Business template produced a valid standalone manifest, its own npm lockfile, app database configuration, and four Studio tasks. Both platform builds and all 17 unit and foundation tests passed. |
 | Application UI and database | The generated Business Notes app installed from its own lockfile and ran with a dedicated loopback PostgreSQL container. Chrome saved and reloaded a synthetic note at 320 px and confirmed the app made no requests to the platform. |
 | Persistence and request validation | All three PostgreSQL integration suites passed. The Business suite verified persistence across a process restart and migration replay. The API rejected cross-origin writes, blank notes, and oversized requests. |
+
+### Business app OIDC and roles · 1 December 2026
+
+| Check | Result |
+|---|---|
+| Identity and API roles | The local OIDC integration verified anonymous HTTP 401, ungranted HTTP 403, Reader read-only access, and Editor writes. Invalid signatures, audiences, nonces, expired tokens, state mismatch, and callback replay were rejected. |
+| Migration and sessions | A note created on the original schema survived migration and restart. The Editor session survived a process restart and could no longer access notes after sign-out. |
+| Browser | Chrome completed fixture sign-in and sign-out at 320 px. The Reader saw notes without the editing form, and the Editor saved a synthetic note. |
+| Staging | Pending an independent HTTPS runtime and verification against the staging identity provider. |

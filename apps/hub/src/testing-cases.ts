@@ -266,5 +266,21 @@ export const testSnapshot = {
       result: 'Business Notes built and saved a synthetic note using its own database. Integration tests verified migration replay, persistence across restart, and same-origin writes.',
       evidence: notes + '#local-business-app-template--1-december-2026',
     },
+    {
+      id: 'BUS-02',
+      title: 'Sign in and enforce Business app roles',
+      environment: 'Local OIDC fixture, PostgreSQL and Chrome',
+      status: 'Passed',
+      result: 'Anonymous and ungranted access were denied. Readers could view notes and Editors could write. The session survived restart and was revoked on sign-out.',
+      evidence: notes + '#business-app-oidc-and-roles--1-december-2026',
+    },
+    {
+      id: 'BUS-03',
+      title: 'Verify Business app access on its own HTTPS origin',
+      environment: 'Staging',
+      status: 'Pending',
+      result: 'The Business runtime and identity provider still need staging verification.',
+      evidence: notes + '#business-app-oidc-and-roles--1-december-2026',
+    },
   ] satisfies readonly TestCase[],
 };

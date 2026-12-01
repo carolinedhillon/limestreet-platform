@@ -49,7 +49,7 @@ Experience is the default profile. Both local profiles generate standalone manif
 
 ### Generate a Business app
 
-Run `node scripts/provision-app.mjs --profile business business-notes "Business Notes"` to create the full-stack starter. The generated repository contains a browser UI, Node.js API, PostgreSQL Compose service, initial migration, npm lockfile, and Studio tasks. Its README describes how to configure the local database, build, and start the app. The template uses an application database and a loopback runtime. See [ADR 0010](docs/adr/0010-business-app-template.md).
+Run `node scripts/provision-app.mjs --profile business business-notes "Business Notes"` to create the full-stack starter. The generated repository contains a browser UI, Node.js API, PostgreSQL Compose service, initial migration, npm lockfile, and Studio tasks. Its README describes how to configure the local database, build, and start the app. The template uses its own database and a loopback runtime, with optional OIDC and app-specific Reader and Editor roles. Its README documents the test-provider configuration. See [ADR 0010](docs/adr/0010-business-app-template.md).
 
 ### Open the app in Studio
 

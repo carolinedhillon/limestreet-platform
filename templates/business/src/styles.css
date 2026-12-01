@@ -3,6 +3,8 @@ main { width: min(40rem, calc(100% - 2.5rem)); margin: 3rem auto; }
 h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: 1.14; overflow-wrap: anywhere; }
 h1, h2, p { margin: 0 0 .75rem; }
 form, section { margin-block: 2rem; }
+#session-actions { margin-block: 1rem; }
+#session-actions > :not([hidden]) + :not([hidden]) { margin-inline-start: .65rem; }
 label { display: block; font-weight: 650; margin-bottom: .3rem; }
 textarea, button { font: inherit; border: 0; border-radius: .25rem; }
 textarea { box-sizing: border-box; width: 100%; padding: .65rem; background: #dcd3c5; color: inherit; resize: vertical; }

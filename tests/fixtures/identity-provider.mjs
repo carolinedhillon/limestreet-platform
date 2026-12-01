@@ -3,7 +3,7 @@ import { createServer } from 'node:http';
 
 export const clientId = 'limestreet-test';
 
-export async function startProvider() {
+export async function startProvider({ callbackPath = '/api/v1/auth/callback' } = {}) {
   const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
   const jwk = { ...publicKey.export({ format: 'jwk' }), kid: 'fixture-key', alg: 'RS256', use: 'sig' };
   const codes = new Map();
@@ -33,7 +33,7 @@ export async function startProvider() {
       const code = randomUUID();
       const role = query.get('fixture_role') ?? defaultRole;
       const target = new URL(query.get('redirect_uri'));
-      if (target.hostname !== '127.0.0.1' || target.pathname !== '/api/v1/auth/callback') {
+      if (target.hostname !== '127.0.0.1' || target.pathname !== callbackPath) {
         json({ error: 'invalid_redirect_uri' }, 400);
         return;
       }

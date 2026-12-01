@@ -67,7 +67,7 @@ export const milestones: readonly Milestone[] = [
 
 export const nextSteps = [
   { title: 'Verify the local platform', detail: 'Check the cockpit after restarting the Hub and Control API. Run the build, unit and PostgreSQL integration checks before changing the roadmap status.' },
-  { title: 'Define shared Business app access', detail: 'Specify application roles and the hosting boundary for a Business app before enabling shared access.' },
+  { title: 'Prepare the Business staging runtime', detail: 'Package the Business runtime for its own HTTPS origin, then verify the locally tested Reader and Editor grants with the staging identity provider.' },
 ];
 
 export const releaseGates = [

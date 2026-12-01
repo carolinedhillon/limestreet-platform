@@ -52,7 +52,7 @@ export async function renderAppTemplate(id, displayName, profile = 'experience')
     const locked = JSON.parse(await readFile(new URL('package-lock.json', template), 'utf8'));
     Object.assign(packageJson, { scripts: dependencies.scripts, dependencies: dependencies.dependencies });
     Object.assign(lockfile, { packages: { ...locked.packages, '': { ...locked.packages[''], name: packageMetadata.name } } });
-    for (const path of ['src/app.js', 'src/styles.css', '.env.example', 'compose.yaml', 'migrations/001_notes.sql']) {
+    for (const path of ['src/app.js', 'src/styles.css', '.env.example', 'compose.yaml', 'migrations/001_notes.sql', 'migrations/002_sessions.sql']) {
       files[path] = await readFile(new URL(path, template), 'utf8');
     }
   }
