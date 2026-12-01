@@ -330,7 +330,6 @@ form .button, .form-status:not(:empty) { margin-top: .75rem; }
   border-radius: .5rem;
   background: #e8dfd1;
 }
-.test-group-title { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .25rem .75rem; }
 .test-group-summary, .test-list { padding: 0; list-style: none; }
 .test-group-summary { display: flex; flex-wrap: wrap; gap: .25rem .65rem; margin: .4rem 0 .6rem; }
 .test-list { margin: 0; }

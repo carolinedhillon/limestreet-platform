@@ -274,12 +274,9 @@
         <div class="test-groups" role="region" aria-label="Test areas" tabindex="0">
           @for (group of visibleTestGroups(); track group.id) {
             <section class="test-group" [attr.aria-labelledby]="'test-group-' + group.id">
-              <div class="test-group-title">
-                <h3 [id]="'test-group-' + group.id">
-                  <span class="material-icons-outlined heading-icon" aria-hidden="true">{{ group.icon }}</span><span>{{ group.label }}</span>
-                </h3>
-                <span class="count">{{ group.visibleCases.length }} of {{ group.cases.length }} shown</span>
-              </div>
+              <h3 [id]="'test-group-' + group.id">
+                <span class="material-icons-outlined heading-icon" aria-hidden="true">{{ group.icon }}</span><span>{{ group.label }}</span>
+              </h3>
               <ul class="test-group-summary" aria-label="Area status totals">
                 @for (item of group.summary; track item.status) {
                   <li class="test-status" [attr.data-status]="item.status">
