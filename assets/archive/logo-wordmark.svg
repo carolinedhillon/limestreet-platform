@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 220" role="img" aria-label="Limestreet wordmark">
+  <defs>
+    <linearGradient id="lime" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a3e635"/>
+      <stop offset="1" stop-color="#65a30d"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Mark -->
+  <g transform="translate(10,10) scale(0.39)">
+    <rect x="16" y="16" width="480" height="480" rx="96" fill="#1a2e05"/>
+    <path d="M96 416 C 192 416, 192 256, 256 256 S 320 96, 416 96"
+          fill="none" stroke="url(#lime)" stroke-width="88" stroke-linecap="round"/>
+    <path d="M96 416 C 192 416, 192 256, 256 256 S 320 96, 416 96"
+          fill="none" stroke="#1a2e05" stroke-width="12"
+          stroke-linecap="round" stroke-dasharray="2 54"/>
+    <circle cx="404" cy="396" r="52" fill="#a3e635"/>
+    <circle cx="404" cy="396" r="40" fill="#ecfccb"/>
+    <g stroke="#65a30d" stroke-width="7" stroke-linecap="round">
+      <line x1="404" y1="396" x2="404" y2="360"/>
+      <line x1="404" y1="396" x2="435" y2="378"/>
+      <line x1="404" y1="396" x2="435" y2="414"/>
+      <line x1="404" y1="396" x2="404" y2="432"/>
+      <line x1="404" y1="396" x2="373" y2="414"/>
+      <line x1="404" y1="396" x2="373" y2="378"/>
+    </g>
+  </g>
+
+  <!-- Wordmark -->
+  <text x="250" y="140" font-family="'Avenir Next', 'Segoe UI', Helvetica, Arial, sans-serif"
+        font-size="96" font-weight="700" letter-spacing="1" fill="#1a2e05">lime<tspan fill="#65a30d">street</tspan></text>
+</svg>

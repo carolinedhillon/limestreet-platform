@@ -1,0 +1,293 @@
+import { expect, test } from '@playwright/test';
+import { saveEvidence } from './evidence.mjs';
+
+const app = {
+  id: 'demo-notes', name: 'Demo Notes', profile: 'experience',
+  repositoryUrl: 'https://github.com/example/demo-notes',
+};
+
+test.beforeEach(async ({ page }) => {
+  await page.route('**/api/v1/**', route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === '/api/v1/auth/session') {
+      return route.fulfill({ json: { mode: 'local', signedIn: true, permissions: ['catalogue:read'] } });
+    }
+    if (path === '/api/v1/apps') return route.fulfill({ json: [app] });
+    if (path === '/api/v1/health') return route.fulfill({ json: { status: 'ok', mode: 'local-development' } });
+    if (path === '/api/v1/operations') {
+      return route.fulfill({ json: {
+        checkedAt: '2026-12-01T14:00:00.000Z',
+        authMode: 'local',
+        registry: 'healthy',
+        releaseStorage: { status: 'disabled', live: null },
+        deployment: {
+          kind: 'artifact', commit: 'abcdef1234567890abcd1234567890abcd123456', dirty: false,
+          builtAt: '2026-12-01T12:00:00.000Z', startedAt: '2026-12-01T13:00:00.000Z',
+          revision: 'local-test-fixture', deployedAt: '2026-12-01T13:00:00.000Z',
+        },
+      } });
+    }
+    return route.fulfill({ status: 404, json: {} });
+  });
+});
+
+test('PW-01 public landing exposes its menu and demo links', async ({ page }, testInfo) => {
+  const apiRequests = [];
+  await page.route('**/api/v1/**', route => {
+    apiRequests.push(new URL(route.request().url()).pathname);
+    return route.abort();
+  });
+  await page.goto('/');
+  const nav = page.getByRole('navigation', { name: 'Main navigation' });
+  await expect(nav.getByRole('link')).toHaveCount(4);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Develop, review and release/);
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', /favicon\.ico/);
+  const favicon = await page.request.get('/favicon.ico');
+  expect(favicon.ok()).toBeTruthy();
+  expect((await favicon.body()).readUInt16LE(2)).toBe(1);
+  await expect(page.getByRole('search')).toHaveCount(0);
+  await saveEvidence(page, testInfo, 'hub-landing');
+  await nav.getByRole('link', { name: 'Demo' }).click();
+  await expect(page).toHaveURL(/#demo$/);
+  await expect(page.getByRole('link', { name: 'View the versioned preview' })).toBeVisible();
+  expect(apiRequests).toEqual([]);
+});
+
+test('PW-02 workspace sidebar and search find pages and catalogue entries', async ({ page }, testInfo) => {
+  await page.goto('/?view=catalogue');
+  const nav = page.getByRole('navigation', { name: 'Workspace navigation' });
+  await expect(page.getByRole('banner').getByText('Local development')).toBeVisible();
+  await expect(nav.getByRole('link', { name: 'Catalogue' })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('link', { name: 'Open repository for Demo Notes' })).toHaveAttribute('href', app.repositoryUrl);
+  const main = page.getByRole('main');
+  const expandedWidth = (await main.boundingBox()).width;
+  const expandedNavWidth = (await nav.boundingBox()).width;
+  const sidebar = page.getByRole('complementary');
+  const collapse = sidebar.getByRole('button', { name: 'Collapse workspace navigation' });
+  const expand = sidebar.getByRole('button', { name: 'Expand workspace navigation' });
+  const collapseBox = await collapse.boundingBox();
+  const viewportBottom = page.viewportSize().height;
+  expect(collapseBox.y + collapseBox.height).toBeCloseTo(viewportBottom - 16, 0);
+  await expect(collapse).toHaveAttribute('aria-expanded', 'true');
+  await expect(collapse.locator('.material-icons-outlined')).toHaveText('first_page');
+  await saveEvidence(page, testInfo, 'hub-sidebar-expanded');
+
+  await collapse.click();
+  await expect(nav).toBeVisible();
+  expect((await nav.boundingBox()).width).toBeLessThan(expandedNavWidth);
+  const catalogueLink = nav.getByRole('link', { name: 'Catalogue' });
+  await expect(catalogueLink).toHaveAttribute('data-tooltip', 'Catalogue');
+  await expect(catalogueLink.getByText('Catalogue')).toBeHidden();
+  await expect(expand).toHaveAttribute('aria-expanded', 'false');
+  await expect(expand.locator('.material-icons-outlined')).toHaveText('last_page');
+  const expandBox = await expand.boundingBox();
+  expect(expandBox.y + expandBox.height).toBeCloseTo(viewportBottom - 16, 0);
+  expect((await main.boundingBox()).width).toBeGreaterThan(expandedWidth);
+  await page.mouse.move(0, 0);
+  await saveEvidence(page, testInfo, 'hub-sidebar-collapsed');
+  await nav.getByRole('link', { name: 'Architecture' }).click();
+  await expect(page.getByRole('heading', { name: 'Architecture', exact: true })).toBeVisible();
+  await expect(expand).toBeVisible();
+  await catalogueLink.click();
+  await expect(catalogueLink).toHaveAttribute('aria-current', 'page');
+  await expand.click();
+  await expect(catalogueLink.getByText('Catalogue')).toBeVisible();
+  await nav.getByRole('link', { name: 'Catalogue' }).press('Escape');
+  await expect(expand).toBeFocused();
+  await expand.press('Enter');
+  await expect(nav).toBeVisible();
+
+  const search = page.getByRole('searchbox', { name: 'Search workspace' });
+  await search.fill('architecture');
+  await expect(page.getByRole('list', { name: 'Search destinations' }).getByRole('link', { name: 'Architecture', exact: true })).toBeVisible();
+  await saveEvidence(page, testInfo, 'hub-workspace-search');
+  await search.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Architecture', exact: true })).toBeVisible();
+
+  await search.fill('Demo Notes');
+  await page.getByRole('link', { name: 'Find “Demo Notes” in the catalogue' }).click();
+  await expect(page.getByRole('searchbox', { name: 'Find an application' })).toHaveValue('Demo Notes');
+  await expect(page.getByRole('heading', { name: 'Demo Notes' })).toBeVisible();
+});
+
+test('PW-03 testing dashboard groups cases and filters by execution status', async ({ page }, testInfo) => {
+  await page.goto('/?view=testing');
+  const title = page.getByRole('heading', { name: 'Testing dashboard', level: 1 });
+  await expect(title).toHaveCSS('font-size', '26px');
+  await expect(title.locator('.material-icons-outlined')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Test cases by area' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Playwright evidence' })).toBeVisible();
+
+  const groups = page.locator('.test-group');
+  const legend = page.getByRole('region', { name: 'Status legend' });
+  await expect(legend).toBeVisible();
+  await expect(legend.locator('dt')).toHaveText([
+    'checkPassed', 'closeFailed', 'schedulePending', 'remove_circle_outlineBlocked',
+  ]);
+  const totals = legend.locator('dl');
+  const total = (await totals.locator('dd').allTextContents()).reduce((sum, count) => sum + Number(count), 0);
+  const cases = groups.getByRole('button');
+  const headings = groups.getByRole('heading', { level: 3 });
+  const areas = [
+    'Build & delivery', 'Catalogue & Hub', 'Identity & access',
+    'Releases & operations', 'Provisioning & app runtimes',
+  ];
+  await expect(headings).toHaveCount(areas.length);
+  for (const [index, area] of areas.entries()) {
+    await expect(headings.nth(index)).toHaveAccessibleName(area);
+  }
+  await expect(cases).toHaveCount(total);
+  const buildGroup = page.getByRole('region', { name: 'Build & delivery' });
+  const positions = await groups.evaluateAll(boxes => boxes.map(box => ({
+    top: box.getBoundingClientRect().top,
+    left: box.getBoundingClientRect().left,
+    right: box.getBoundingClientRect().right,
+  })));
+  for (const [index, box] of positions.entries()) {
+    expect(box.top).toBe(positions[0].top);
+    if (index > 0) expect(box.left).toBeGreaterThan(positions[index - 1].right);
+  }
+  const row = page.getByRole('region', { name: 'Test areas', exact: true });
+  expect(await row.evaluate(element => element.scrollWidth)).toBe(await row.evaluate(element => element.clientWidth));
+  await expect(headings.last()).toBeInViewport({ ratio: 1 });
+  await saveEvidence(page, testInfo, 'hub-testing');
+
+  await page.setViewportSize({ width: 1152, height: 900 });
+  expect(await row.evaluate(element => element.scrollWidth)).toBeGreaterThan(await row.evaluate(element => element.clientWidth));
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1152);
+  await row.press('ArrowRight');
+  await groups.last().scrollIntoViewIfNeeded();
+  await expect.poll(() => row.evaluate(element => element.scrollLeft)).toBeGreaterThan(0);
+  await expect(groups.last()).toBeInViewport();
+  await row.evaluate(element => {
+    element.scrollTo(0, 0);
+    element.blur();
+    window.scrollTo(0, 0);
+  });
+  await page.setViewportSize({ width: 1440, height: 900 });
+
+  const buildCase = buildGroup.getByRole('button', { name: /Install locked dependencies/ });
+  const dialog = page.getByRole('dialog', { name: 'Install locked dependencies' });
+  const evidence = dialog.getByRole('link', { name: 'Evidence for Install locked dependencies' });
+  await expect(evidence).toBeHidden();
+  await expect(buildCase.getByRole('img', { name: 'Passed' })).toHaveText('check');
+  const caseTitle = buildCase.getByText('Install locked dependencies');
+  await expect(caseTitle).toHaveCSS('font-weight', '400');
+  await expect(caseTitle).toHaveCSS('line-height', '17.5px');
+  await expect(buildCase).not.toContainText('Passed');
+  await buildCase.click();
+  await expect(dialog).toBeVisible();
+  await expect(evidence).toBeVisible();
+  await expect(dialog.getByText('BUILD-01', { exact: true })).toBeVisible();
+  await expect(dialog.getByText('GitHub Actions', { exact: true })).toBeVisible();
+  await expect(dialog.getByText('Clean npm ci completed', { exact: false })).toBeVisible();
+  await saveEvidence(page, testInfo, 'hub-testing-case');
+
+  const close = dialog.getByRole('button', { name: 'Close test case' });
+  await close.click();
+  await expect(dialog).toBeHidden();
+  await expect(buildCase).toBeFocused();
+
+  await buildCase.press('Enter');
+  await expect(close).toBeFocused();
+  await close.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(buildCase).toBeFocused();
+
+  const filter = page.getByRole('combobox', { name: 'Execution status' });
+  for (const status of ['Passed', 'Failed', 'Pending', 'Blocked']) {
+    const count = Number(await totals.locator(`[data-status="${status}"] dd`).textContent());
+    await filter.selectOption(status);
+    await expect(cases).toHaveCount(count);
+    await expect(cases.getByRole('img', { name: status, exact: true })).toHaveCount(count);
+    const empty = page.getByText('No test cases match this status.');
+    if (count === 0) await expect(empty).toBeVisible();
+    else await expect(empty).toBeHidden();
+  }
+  await filter.selectOption('');
+  await expect(cases).toHaveCount(total);
+  await page.setViewportSize({ width: 1440, height: 700 });
+  await page.evaluate(() => window.scrollTo(0, 160));
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  const sidebarToggle = page.getByRole('button', { name: 'Collapse workspace navigation' });
+  const toggleBox = await sidebarToggle.boundingBox();
+  expect(toggleBox.y + toggleBox.height).toBeCloseTo(684, 0);
+  await sidebarToggle.click();
+
+  await page.setViewportSize({ width: 1440, height: 1440 });
+  await page.mouse.move(0, 0);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await saveEvidence(page, testInfo, 'hub-testing-full-row');
+});
+
+test('PW-04 operations reports health and the running revision', async ({ page }, testInfo) => {
+  await page.goto('/?view=operations');
+  await expect(page.getByText('Responding', { exact: true })).toBeVisible();
+  await expect(page.getByText('Healthy', { exact: true })).toBeVisible();
+  await expect(page.getByText('Disabled', { exact: true })).toBeVisible();
+  await expect(page.getByText('local-test-fixture', { exact: true })).toBeVisible();
+  await saveEvidence(page, testInfo, 'hub-operations');
+});
+
+test('PW-05 architecture shows platform and independent release flows', async ({ page }, testInfo) => {
+  await page.goto('/?view=architecture');
+  await expect(page.getByRole('heading', { name: 'Platform request path' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'PostgreSQL' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Independent app release path' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Versioned preview' })).toBeVisible();
+  await saveEvidence(page, testInfo, 'hub-architecture');
+});
+
+test('PW-07 workspace requires a session and catalogue access', async ({ page }, testInfo) => {
+  const anonymous = { mode: 'oidc', signedIn: false, permissions: [] };
+  let session = anonymous;
+  const apiRequests = [];
+  await page.route('**/api/v1/**', route => {
+    const path = new URL(route.request().url()).pathname;
+    apiRequests.push(path);
+    if (path === '/api/v1/auth/session') {
+      return route.fulfill({ json: session });
+    }
+    if (path === '/api/v1/auth/logout' && route.request().method() === 'POST') {
+      session = anonymous;
+      return route.fulfill({ status: 204 });
+    }
+    return route.abort();
+  });
+
+  await page.goto('/');
+  await page.getByRole('navigation', { name: 'Main navigation' })
+    .getByRole('link', { name: 'Sign in to workspace' }).click();
+  await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toHaveAttribute('href', '/api/v1/auth/login?view=catalogue');
+  for (const view of ['catalogue', 'progress', 'operations', 'testing', 'releases', 'architecture']) {
+    await page.goto('/?view=' + view);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('Sign in to Limestreet');
+    await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toHaveAttribute('href', '/api/v1/auth/login?view=' + view);
+    await expect(page.getByRole('navigation', { name: 'Workspace navigation' })).toBeHidden();
+    await expect(page.getByRole('search')).toBeHidden();
+  }
+  const topbar = page.getByRole('banner');
+  await expect(topbar.locator('.account-name')).toHaveCount(0);
+  expect(new Set(apiRequests)).toEqual(new Set(['/api/v1/auth/session']));
+  await saveEvidence(page, testInfo, 'hub-sign-in');
+
+  session = { ...anonymous, signedIn: true };
+  await page.reload();
+  await expect(page.getByText('Your account does not have catalogue access.')).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Workspace navigation' })).toBeHidden();
+  await expect(page.getByRole('search')).toBeHidden();
+
+  await expect(topbar.getByText('Signed-in user')).toBeVisible();
+
+  session = { ...anonymous, signedIn: true, displayName: 'Morgan Lee', permissions: ['catalogue:read'] };
+  await page.goto('/?view=testing');
+  await expect(topbar.getByText('Morgan Lee')).toBeVisible();
+  const signOut = topbar.getByRole('button', { name: 'Sign out' });
+  await expect(signOut).toBeVisible();
+  await saveEvidence(page, testInfo, 'hub-signed-in-user');
+
+  await signOut.click();
+  await expect(page).toHaveURL('/');
+  await expect(topbar.getByText('Morgan Lee')).toHaveCount(0);
+  await expect(signOut).toHaveCount(0);
+});

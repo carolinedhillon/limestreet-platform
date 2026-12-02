@@ -1,0 +1,13 @@
+{
+  "name": "limestreet-business-template",
+  "version": "0.1.0",
+  "private": true,
+  "engines": { "node": ">=22.12 <23" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "package": "npm run build && node scripts/package.mjs",
+    "db:migrate": "node --env-file-if-exists=.env scripts/migrate.mjs",
+    "start": "node --env-file-if-exists=.env scripts/server.mjs"
+  },
+  "dependencies": { "pg": "8.23.1", "openid-client": "6.9.1" }
+}

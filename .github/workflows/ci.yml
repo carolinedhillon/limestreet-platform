@@ -1,0 +1,96 @@
+name: Foundation CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: limestreet
+          POSTGRES_USER: limestreet
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U limestreet -d limestreet -h 127.0.0.1"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - run: npm test
+      - run: npm run test:integration
+      - run: npm audit --audit-level=high
+      - name: Package the reference application
+        run: node scripts/build-reference-release.mjs
+      - name: Upload the reference preview artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: discussion-studio-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: dist/discussion-studio
+          if-no-files-found: error
+          retention-days: 30
+      - name: Package the tested staging build
+        if: github.event_name == 'push' && github.ref == 'refs/heads/sprint-1/foundation'
+        run: bash deploy/package.sh "$RUNNER_TEMP/limestreet.zip"
+      - name: Upload the staging package
+        if: github.event_name == 'push' && github.ref == 'refs/heads/sprint-1/foundation'
+        uses: actions/upload-artifact@v4
+        with:
+          name: staging-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/limestreet.zip
+          if-no-files-found: error
+          retention-days: 7
+
+  deploy-staging:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/sprint-1/foundation' && vars.AZURE_STAGING_CLIENT_ID != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: limestreet-azure-staging
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AZURE_STAGING_RESOURCE_GROUP: ${{ vars.AZURE_STAGING_RESOURCE_GROUP }}
+      AZURE_STAGING_REGISTRY: ${{ vars.AZURE_STAGING_REGISTRY }}
+      AZURE_STAGING_APP: ${{ vars.AZURE_STAGING_APP }}
+      AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: staging-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/staging-package
+      - name: Build the staging image
+        run: |
+          mkdir -p "$RUNNER_TEMP/image/release"
+          unzip -q "$RUNNER_TEMP/staging-package/limestreet.zip" -d "$RUNNER_TEMP/image/release"
+          docker build --platform linux/amd64 --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            -f deploy/Dockerfile -t "limestreet-platform:$GITHUB_SHA" "$RUNNER_TEMP/image"
+      - name: Authenticate to Azure
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_STAGING_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Deploy and verify staging
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash deploy/azure-staging.sh

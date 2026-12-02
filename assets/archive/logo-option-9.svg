@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Lime and slice — gradient modern style">
+  <!-- Option 9: Soft gradients, modern app-icon feel -->
+  <defs>
+    <linearGradient id="body9" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#84cc16"/>
+      <stop offset="1" stop-color="#4d7c0f"/>
+    </linearGradient>
+    <radialGradient id="flesh9" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#f7fee7"/>
+      <stop offset="1" stop-color="#d9f99d"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="120" fill="#f7fee7"/>
+  <!-- Full lime -->
+  <ellipse cx="188" cy="276" rx="122" ry="106" fill="url(#body9)"/>
+  <ellipse cx="150" cy="236" rx="46" ry="30" fill="#ffffff" opacity="0.25"/>
+  <path d="M212 162 Q 248 104 316 116 Q 292 174 222 172 Z" fill="#365314"/>
+  <!-- Slice -->
+  <g transform="translate(366 326)">
+    <circle r="100" fill="url(#body9)"/>
+    <circle r="82" fill="url(#flesh9)"/>
+    <g stroke="#a3e635" stroke-width="9" stroke-linecap="round">
+      <line x1="0" y1="0" x2="0" y2="-70"/>
+      <line x1="0" y1="0" x2="61" y2="-35"/>
+      <line x1="0" y1="0" x2="61" y2="35"/>
+      <line x1="0" y1="0" x2="0" y2="70"/>
+      <line x1="0" y1="0" x2="-61" y2="35"/>
+      <line x1="0" y1="0" x2="-61" y2="-35"/>
+    </g>
+    <circle r="12" fill="#a3e635"/>
+  </g>
+</svg>

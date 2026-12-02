@@ -1,0 +1,89 @@
+<div class="dashboard">
+  <div class="dashboard-toolbar">
+    <p role="status">
+      @if (pingLoading() || detailsLoading()) {
+        Checking services…
+      } @else if (ping(); as result) {
+        Last checked {{ (details()?.checkedAt ?? result.checkedAt) | date:'medium' }}
+      }
+    </p>
+    <button type="button" class="button icon-button tooltip-end" [disabled]="pingLoading() || detailsLoading()" (click)="refresh()" hubTooltip="Refresh checks"><span class="material-icons-outlined" aria-hidden="true">refresh</span></button>
+  </div>
+  <section aria-labelledby="service-health">
+    <div class="section-heading"><h2 id="service-health"><span class="material-icons-outlined heading-icon" aria-hidden="true">monitor_heart</span><span>Service health</span></h2></div>
+    <ul class="health-list">
+      <li><span>Angular Hub</span><span class="status-label" data-state="healthy">Loaded</span></li>
+      <li>
+        <span>Control API</span>
+        <span class="status-label" [attr.data-state]="ping()?.status ?? 'in-progress'">
+          {{ ping()?.status === 'healthy' ? 'Responding' : ping()?.status === 'unavailable' ? 'Unavailable' : 'Checking' }}
+        </span>
+      </li>
+      @if (canRead()) {
+        <li>
+          <span>PostgreSQL registry</span>
+          <span class="status-label" [attr.data-state]="details()?.registry ?? (detailsLoading() ? 'in-progress' : 'unknown')">
+            {{ details()?.registry === 'healthy' ? 'Healthy' : details()?.registry === 'unavailable' ? 'Unavailable' : detailsLoading() ? 'Checking' : 'Unknown' }}
+          </span>
+        </li>
+        <li>
+          <span>Release storage</span>
+          <span class="status-label" [attr.data-state]="details()?.releaseStorage?.status ?? (detailsLoading() ? 'in-progress' : 'unknown')">
+            @switch (details()?.releaseStorage?.status) {
+              @case ('healthy') { Reachable }
+              @case ('unavailable') { Unavailable }
+              @case ('disabled') { Disabled }
+              @default { {{ detailsLoading() ? 'Checking' : 'Unknown' }} }
+            }
+          </span>
+        </li>
+        <li><span>Authentication mode</span><span>{{ details()?.authMode === 'local' ? 'Local development' : details()?.authMode === 'oidc' ? 'OpenID Connect' : 'Unknown' }}</span></li>
+      }
+    </ul>
+  </section>
+  @if (canRead()) {
+    @if (detailsError()) {
+      <p role="alert">{{ detailsError() }}</p>
+    }
+    @if (details(); as result) {
+      <div class="open-sections">
+        <section aria-labelledby="platform-deployment">
+          <div class="section-heading"><h2 id="platform-deployment"><span class="material-icons-outlined heading-icon" aria-hidden="true">cloud_upload</span><span>Platform deployment</span></h2></div>
+          <dl class="deployment-list">
+            <div><dt>Running as</dt><dd>{{ result.deployment.kind === 'checkout' ? 'Local checkout' : result.deployment.kind === 'artifact' ? 'Packaged release' : 'Unrecorded build' }}</dd></div>
+            <div><dt>Source commit</dt><dd>
+              @if (result.deployment.commit; as commit) {
+                <code [title]="commit">{{ commit.slice(0, 12) }}</code>
+                @if (result.deployment.dirty) { <span> · Working tree changes at build or startup</span> }
+              } @else { Unrecorded }
+            </dd></div>
+            <div><dt>Revision</dt><dd>{{ result.deployment.revision ?? 'Unrecorded' }}</dd></div>
+            <div><dt>Artifact built</dt><dd>{{ (result.deployment.builtAt | date:'medium') ?? 'Unrecorded' }}</dd></div>
+            <div><dt>Last deployment</dt><dd>{{ (result.deployment.deployedAt | date:'medium') ?? (result.deployment.kind === 'checkout' ? 'Local development run' : 'Unrecorded') }}</dd></div>
+            <div><dt>API started</dt><dd>{{ result.deployment.startedAt | date:'medium' }}</dd></div>
+          </dl>
+        </section>
+        <section aria-labelledby="app-deployment">
+          <div class="section-heading"><h2 id="app-deployment"><span class="material-icons-outlined heading-icon" aria-hidden="true">inventory_2</span><span>Discussion Studio deployment</span></h2></div>
+          @if (result.releaseStorage.live; as live) {
+            <dl class="deployment-list">
+              <div><dt>Live commit</dt><dd><code [title]="live.commit">{{ live.commit.slice(0, 12) }}</code></dd></div>
+              <div><dt>Last published</dt><dd>{{ live.at | date:'medium' }}</dd></div>
+            </dl>
+          } @else {
+            <p class="dashboard-copy">
+              @switch (result.releaseStorage.status) {
+                @case ('disabled') { Release storage is disabled in this environment. }
+                @case ('unavailable') { The live release could not be verified. }
+                @default { No live release is recorded. }
+              }
+            </p>
+          }
+          @if (result.releaseStorage.status === 'healthy') {
+            <p class="dashboard-copy"><a href="/?view=releases">Open releases and history</a></p>
+          }
+        </section>
+      </div>
+    }
+  }
+</div>

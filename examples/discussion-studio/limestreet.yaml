@@ -1,0 +1,9 @@
+apiVersion: limestreet.io/v1alpha1
+kind: Application
+metadata:
+  id: discussion-studio
+  name: Discussion Studio
+spec:
+  profile: experience
+  presentation: [standalone, embedded]
+  requestedCapabilities: []

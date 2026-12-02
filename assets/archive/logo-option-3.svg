@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Limestreet logo option 3">
+  <!-- Option 3: Street sign — hexagonal lime badge with perspective road -->
+  <polygon points="256,24 460,142 460,370 256,488 52,370 52,142" fill="#65a30d"/>
+  <polygon points="256,56 432,158 432,354 256,456 80,354 80,158" fill="#a3e635"/>
+  <path d="M216 440 L 246 180 H 266 L 296 440 Z" fill="#1a2e05"/>
+  <g fill="#ecfccb">
+    <rect x="251" y="200" width="10" height="34" rx="5"/>
+    <rect x="251" y="266" width="10" height="40" rx="5"/>
+    <rect x="251" y="340" width="10" height="48" rx="5"/>
+  </g>
+  <circle cx="256" cy="130" r="36" fill="#ecfccb"/>
+  <g stroke="#65a30d" stroke-width="7" stroke-linecap="round">
+    <line x1="256" y1="130" x2="256" y2="102"/>
+    <line x1="256" y1="130" x2="280" y2="116"/>
+    <line x1="256" y1="130" x2="280" y2="144"/>
+    <line x1="256" y1="130" x2="256" y2="158"/>
+    <line x1="256" y1="130" x2="232" y2="144"/>
+    <line x1="256" y1="130" x2="232" y2="116"/>
+  </g>
+</svg>

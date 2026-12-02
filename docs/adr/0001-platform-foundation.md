@@ -1,0 +1,2 @@
+# ADR 0001 — Modular monorepo
+Accepted for initial implementation. Angular Hub and NestJS control API are independently buildable npm workspaces. Independent application repositories follow later. Choose npm initially to minimise setup; revisit pnpm if scale warrants. Local registry is deliberately in-memory until PostgreSQL migrations and identity are implemented. No production deployment of this slice.

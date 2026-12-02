@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Option 18: layered waves">
+  <!-- Option 18: Stacked waves / layers -->
+  <rect width="512" height="512" rx="120" fill="#fefce8"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M90 180 Q 176 120 256 180 T 422 180" stroke="#fde047" stroke-width="44"/>
+    <path d="M90 266 Q 176 206 256 266 T 422 266" stroke="#facc15" stroke-width="44"/>
+    <path d="M90 352 Q 176 292 256 352 T 422 352" stroke="#ca8a04" stroke-width="44"/>
+  </g>
+</svg>

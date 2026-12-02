@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "projects": {
+    "hub": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "src",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "src/main.ts",
+            "index": "src/index.html",
+            "tsConfig": "tsconfig.json",
+            "polyfills": [
+              "zone.js"
+            ],
+            "outputPath": "dist",
+            "assets": [
+              { "glob": "logo.svg", "input": "../../assets", "output": "assets" },
+              { "glob": "favicon.ico", "input": "../../assets", "output": "/" }
+            ],
+            "styles": [
+              "src/styles.css"
+            ]
+          }
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "buildTarget": "hub:build"
+          }
+        }
+      }
+    }
+  },
+  "cli": {
+    "analytics": false
+  }
+}

@@ -1,7 +1,156 @@
-# Lime Street Platform
+# Limestreet Platform
 
-An enterprise AI-assisted application development and execution platform. Separate installation per firm; portable infrastructure; independent applications and embedded experiences; existing coding agents.
+Enterprise AI-assisted application development and execution. Each firm runs its own installation. Applications build and deploy independently of the platform.
 
-Clean-room foundation. No employer or client source code, credentials or data may be imported without documented rights.
+## Local development
 
-See ARCHITECTURE.md, BUILD_PLAN.md and AGENTS.md on the Sprint 1 foundation branch when available.
+Use Node.js 22.12 or later in the 22.x line, npm, and Docker with Compose v2. You can also supply an existing PostgreSQL instance.
+
+```sh
+npm ci
+cp .env.example .env
+```
+
+Set `POSTGRES_PASSWORD` in the ignored `.env` file to a password for your local Compose database. Then run:
+
+```sh
+docker compose up -d --wait postgres
+npm run db:migrate
+npm run db:seed
+```
+
+Run `npm run dev:api` and `npm run dev:hub` in separate terminals. The [landing page](http://127.0.0.1:4200) links to the [Hub catalogue](http://127.0.0.1:4200/?view=catalogue), which proxies `/api/**` to the [Control API](http://127.0.0.1:3000/api/v1/health). Both bind to loopback. The seed command adds Discussion Studio and can be rerun safely. Registered applications persist in the database across API restarts; `docker compose down` keeps the database volume.
+
+To use an existing PostgreSQL server, configure `DATABASE_URL` or the standard `PGHOST`, `PGPORT`, `PGUSER`, `PGDATABASE` and `PGPASSWORD` variables in your shell or `.env`, then run the migration and optional seed commands. The example environment selects unauthenticated loopback development mode. Use it with development data and keep both listeners on loopback.
+
+The public landing page is available without a session. In OIDC mode, the **Sign in to workspace** link opens the sign-in screen for anonymous visitors. Workspace pages require the catalogue read grant. The top bar shows the account name when the identity provider supplies it. Loopback mode shows **Local development**.
+
+### Local dashboards
+
+- [Plan & progress](http://127.0.0.1:4200/?view=progress) shows the executive summary, open release gates, next steps, and milestone acceptance criteria.
+- [Operations](http://127.0.0.1:4200/?view=operations) runs checks when the view opens and on **Refresh checks**. An already open Operations view can report API downtime. Opening the view requires a successful workspace access check. Registry status checks that the catalogue relation can be queried. Release storage is disabled in local mode.
+- Use the button at the bottom edge of the desktop sidebar to switch the workspace sidebar between full labels and a slim icon rail. [Testing](http://127.0.0.1:4200/?view=testing), [Releases](http://127.0.0.1:4200/?view=releases), and [Architecture](http://127.0.0.1:4200/?view=architecture) are in the sidebar. Testing lays its five groups out in a single horizontal row that scrolls when needed. Architecture shows the platform request path and the independent app release path. The top search bar finds workspace pages or opens the catalogue with a matching name or ID filter.
+
+Operations shows the local API checkout commit captured at startup, working tree status, and the process start time. The local checkout is a development run. Release archives include a build timestamp and source commit when available. To surface deployment metadata for a packaged release, supply `LIMESTREET_REVISION` and `LIMESTREET_DEPLOYED_AT` at deployment time. Use a UTC ISO timestamp, for example `2026-12-01T09:00:00Z`. The cockpit reports unrecorded fields and keeps the runtime start time separate.
+
+## Provision a local app repository
+
+From the platform checkout, run the following commands on Node.js 22 after installing the platform dependencies.
+
+```sh
+node scripts/provision-app.mjs team-notes "Team Notes"
+cd dist/provisioned/team-notes
+npm ci --offline
+npm run build
+python3 -m http.server 4301 --bind 127.0.0.1 --directory dist
+```
+
+The optional third argument selects a different parent directory. The generator uses the application ID as the repository directory name and requires a new directory. It creates a Git repository on `main` with a validated `limestreet.yaml`, a lockfile, and a dependency-free static site template. Serve only the generated `dist/` directory.
+
+Experience is the default profile. Both local profiles generate standalone manifests with no requested capabilities. The GitHub App command provisions Experience repositories. See [ADR 0007](docs/adr/0007-local-repository-provisioning.md).
+
+### Generate a Business app
+
+Run `node scripts/provision-app.mjs --profile business business-notes "Business Notes"` to create the full-stack starter. The generated repository contains a browser UI, Node.js API, PostgreSQL Compose service, initial migration, npm lockfile, and Studio tasks. Its README describes how to configure the local database, build, and start the app. The template uses its own database and a loopback runtime, with optional OIDC and app-specific Reader and Editor roles. Its README documents the test-provider configuration. Run `npm run package` from the generated repository to prepare its standalone HTTPS runtime. The generated README documents the release settings. See [ADR 0010](docs/adr/0010-business-app-template.md).
+
+### Open the app in Studio
+
+Open `studio.code-workspace` from a generated application repository in VS Code. Run **Tasks: Run Task** and select the template’s install task, then use **Tasks: Run Build Task** to build the app. The Business workspace also includes migration and start tasks. These tasks run on demand from the application folder. They require Node.js 22 on the local path.
+
+The generated `AGENTS.md` is the shared source of coding-agent instructions. `CLAUDE.md` imports it and the Copilot instructions point to it. Read the [Studio workspace decision](docs/adr/0009-studio-experience-workspace.md) for the template behavior.
+
+### Provision through a GitHub App
+
+The operator command creates a private repository from a GitHub template and registers its URL with the local catalogue. Apply the database migration and leave the loopback Control API running in local development mode.
+
+Prepare the template with `node scripts/provision-app.mjs template-experience "Limestreet Experience Template"`. In the designated test organization, publish that generated tree on `main` and enable GitHub's template repository setting. Use a dedicated GitHub App installation with access to the template and the newly created repositories. GitHub documents the Repository creation write and Contents permission combination for template creation. The adapter also needs Contents write to initialize the generated app files. [GitHub template creation permissions](https://docs.github.com/en/rest/repos/repos#create-a-repository-using-a-template)
+
+Set these environment variables for the operator process.
+
+| Variable | Value |
+|---|---|
+| `LIMESTREET_GITHUB_CLIENT_ID` | GitHub App client ID |
+| `LIMESTREET_GITHUB_INSTALLATION_ID` | Test installation ID |
+| `LIMESTREET_GITHUB_PRIVATE_KEY_FILE` | Path to the App private key outside the checkout |
+| `LIMESTREET_GITHUB_OWNER` | Destination test organization |
+| `LIMESTREET_GITHUB_TEMPLATE_OWNER` | Template repository owner |
+| `LIMESTREET_GITHUB_TEMPLATE_REPO` | Template repository name |
+| `LIMESTREET_CATALOGUE_ORIGIN` | Optional loopback API origin. Defaults to `http://127.0.0.1:3000` |
+| `LIMESTREET_GITHUB_PROVISION_STATE` | Optional operation state directory. Defaults to the ignored `.limestreet/provisioning/` |
+
+```sh
+node scripts/provision-github-app.mjs team-notes "Team Notes"
+```
+
+If a request fails after GitHub creates the repository, keep the operation state and rerun the same command with the same configuration. The adapter checks the saved marker, confirms the repository is private, and either resumes initialization or retries catalogue registration. A conflicting repository or catalogue entry requires operator review. See [ADR 0008](docs/adr/0008-github-app-provisioning.md).
+
+## OIDC sign-in
+
+1. Register a confidential OpenID Connect web client with the provider. Enable Authorization Code with S256 PKCE and `client_secret_basic`. Register the exact callback URI `http://127.0.0.1:4200/api/v1/auth/callback` for local development.
+2. Configure the provider to include a `limestreet_roles` array claim in ID tokens for this client. Assign `reader` for catalogue access, `registrar` to also register apps, or `publisher` for catalogue access and release promotion and rollback. Roles can be combined. Users without either grant cannot access the catalogue.
+3. In the ignored `.env`, set `AUTH_MODE=oidc`, `HUB_ORIGIN=http://127.0.0.1:4200`, `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` and `SESSION_SECRET`. Generate a session secret with `openssl rand -hex 32`. The issuer can use HTTP only on loopback during local development.
+4. Apply `npm run db:migrate` and start both workspaces. Open the Hub using the exact configured origin. Sign in through the provider. Sign-out ends the Hub session. The provider may still have an active session.
+
+For an HTTPS setup, serve the built Hub and proxy `/api/**` under the same HTTPS origin. Register the corresponding HTTPS callback. Set `NODE_ENV=production` and configure a trusted loopback reverse proxy to overwrite `X-Forwarded-Proto` from the actual connection. Restrict direct access to the API. Identity-provider and proxy verification, audit and the remaining production controls still gate shared access.
+
+## Verification
+
+- `npm run build` builds both workspaces. Run `npm run build -w @limestreet/hub` or `npm run build -w @limestreet/control-api` to build either independently.
+- `npm test` runs the foundation and registration validation tests without PostgreSQL, including validation of the Discussion Studio YAML manifest against the v1alpha1 JSON Schema.
+- `npm run test:integration` uses the configured PostgreSQL server and creates isolated schemas for registry and OIDC integration tests. The OIDC suite starts a loopback issuer fixture. Use a disposable development database and a role with schema creation permissions.
+- `npm audit --audit-level=high` checks the locked dependency tree.
+
+### Desktop browser evidence
+
+With the local PostgreSQL service running, install the Playwright Chromium binary with `npx playwright install chromium` and run `npm run test:browser`. Set `PLAYWRIGHT_CHANNEL=chrome` to use an installed desktop Chrome. The suite starts its own loopback Hub on port 4210 and uses synthetic Hub responses. The packaged Business cases use OpenSSL on the local path to create a temporary HTTPS certificate for the app and the OIDC provider fixture. It also uses an isolated PostgreSQL schema.
+
+Playwright saves the report to `dist/playwright-report/` and screenshots to `dist/playwright-results/`. Open the report with `npx playwright show-report dist/playwright-report`. See [the desktop cases and saved screenshots](docs/TESTING_DASHBOARD.md#desktop-playwright-evidence--1-december-2026).
+
+See [architecture](ARCHITECTURE.md), [build plan](BUILD_PLAN.md), and [coding agent instructions](AGENTS.md).
+
+## Business Notes staging deployment
+
+Package the generated Business app and put the release directory at `release/` in a clean Docker build context. Build the Linux AMD64 image with `docker build --platform linux/amd64 -f deploy/business.Dockerfile -t business-notes <build-context>`. The image runs database migrations on startup and serves port 8080 through trusted HTTPS ingress. The generated Business README documents the application environment.
+
+Use the dedicated Business Notes hostname and Entra callback, a Business-only database login and the app's confidential client. Set the database URL and client credential through deployment secrets. Enable HTTPS ingress and configure a TCP readiness probe for the private listener. Verify public readiness separately on the HTTPS origin at `/api/health`. See the [staging preflight](docs/TESTING_DASHBOARD.md#business-azure-staging-preflight--1-december-2026).
+
+## Staging deployment
+
+`bash deploy/package.sh /absolute/path/to/limestreet.zip` creates a release archive with the built Hub, Control API, migrations, build metadata, and locked production dependencies. Extract it and run `node deploy/start.cjs` on Node.js 22. The launcher applies migrations before opening the configured `PORT` and serves the Hub and API under one origin. Place it behind an ingress that terminates TLS and enforces HTTPS. Set `NODE_ENV=production`, `AUTH_MODE=oidc`, and configure the external HTTPS Hub origin, issuer, confidential client and session secret. Supply PostgreSQL connection settings through the environment and enforce certificate verification with `PGSSLMODE=verify-full`.
+
+For Microsoft Entra ID, use a single-tenant web app registration, the tenant's v2.0 issuer and the exact Hub callback URI. Define user app roles with the values `reader`, `registrar` and `publisher`, and set `OIDC_ROLES_CLAIM=roles`. Assign roles only to staging users or groups. Other OIDC providers can supply the existing `limestreet_roles` claim.
+
+To deploy the release as an OCI image, unpack the ZIP into a `release/` directory under a clean build context. Build with `docker build --platform linux/amd64 -f deploy/Dockerfile -t limestreet-staging <build-context>`. The container listens on port 8080. Configure secrets at deployment time.
+
+## Static reference preview
+
+Run `node scripts/build-reference-release.mjs` from a clean checkout. It copies the standalone Discussion Studio page to `dist/discussion-studio/site/` and writes the source commit and page SHA-256 to `dist/discussion-studio/release.json`. The output directory must be new. Pass a new directory as the first argument to build another copy. The same artifact is available from the GitHub Actions run.
+
+For a local preview, serve only the site directory on its own loopback port, for example `python3 -m http.server 4300 --bind 127.0.0.1 --directory dist/discussion-studio/site`.
+
+### Host the reference preview in Azure
+
+Use a dedicated Azure Storage static website that serves only synthetic Discussion Studio files. The website origin is publicly readable. Authenticate to Azure CLI with an identity that can read the storage account and write blobs in its static website container. Set `AZURE_SUBSCRIPTION`, `AZURE_RESOURCE_GROUP` and `AZURE_STORAGE_ACCOUNT`.
+
+```sh
+node scripts/deploy-reference-release.mjs preview /path/to/extracted-ci-artifact
+node scripts/deploy-reference-release.mjs promote <full-source-commit-sha>
+node scripts/deploy-reference-release.mjs status
+node scripts/deploy-reference-release.mjs rollback
+```
+
+Preview verifies the downloaded artifact and the hosted page. Promotion points the website root at the same verified bytes. Rollback switches to the previous release. If a concurrent promotion changes the pointer, Azure rejects the write. Run `status` before retrying.
+
+### Manage the reference release in the Hub
+
+The staging landing page links to the signed-in catalogue, plan and Releases views. Releases lists Discussion Studio previews and recent pointer versions. The Publisher role can promote a verified preview or roll back to the previous release. The separate CLI remains responsible for uploading build artifacts.
+
+To enable this view, deploy in OIDC mode with an Azure managed identity scoped to read and write the reference site's static website container. Enable Blob versioning on that account. Set `REFERENCE_STORAGE_ACCOUNT`, `REFERENCE_SITE_ORIGIN` and `REFERENCE_IDENTITY_CLIENT_ID`. Local mode leaves the adapter disabled. History starts with the current live pointer and includes subsequent changes made after storage versioning is enabled.
+
+### GitHub Actions deployment to Azure staging
+
+A push to `sprint-1/foundation` runs locked installation, both builds, tests and the dependency audit before packaging the Hub and API. Once configured, the staging job publishes an OCI image, deploys its digest to the existing Container App, and checks the active revision and HTTPS API. Pull requests run CI. Superseded commits skip deployment.
+
+Configure repository Actions variables `AZURE_STAGING_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_STAGING_RESOURCE_GROUP`, `AZURE_STAGING_REGISTRY` and `AZURE_STAGING_APP`. Use a dedicated Azure workload identity with an OIDC credential for only `repo:limestreet-platform/platform:ref:refs/heads/sprint-1/foundation`, `AcrPush` scoped to the staging registry, and `Microsoft.App/containerApps/read` and `Microsoft.App/containerApps/write` scoped to the staging app. The staging job stays disabled until the client ID variable is set.
+
+The workflow updates the image and revision suffix while preserving the rest of the app template. It reports a failed or unverified revision in GitHub Actions. Review migration compatibility before restoring an older platform image.

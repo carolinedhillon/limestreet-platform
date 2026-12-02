@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Option 20: spark asterisk">
+  <!-- Option 20: Rounded spark / asterisk mark -->
+  <rect width="512" height="512" rx="256" fill="#facc15"/>
+  <g stroke="#1c1917" stroke-width="56" stroke-linecap="round">
+    <line x1="256" y1="110" x2="256" y2="402"/>
+    <line x1="130" y1="183" x2="382" y2="329"/>
+    <line x1="130" y1="329" x2="382" y2="183"/>
+  </g>
+  <circle cx="256" cy="256" r="38" fill="#fefce8"/>
+</svg>

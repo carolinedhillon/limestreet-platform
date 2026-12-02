@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Limestreet logo option 4">
+  <!-- Option 4: Map pin with lime-wedge cutout -->
+  <path d="M256 32 C 150 32 72 112 72 212 C 72 332 256 488 256 488 C 256 488 440 332 440 212 C 440 112 362 32 256 32 Z"
+        fill="#65a30d"/>
+  <circle cx="256" cy="210" r="118" fill="#ecfccb"/>
+  <path d="M256 210 L 256 92 A 118 118 0 0 1 358 151 Z" fill="#a3e635"/>
+  <g stroke="#65a30d" stroke-width="12" stroke-linecap="round">
+    <line x1="256" y1="210" x2="256" y2="112"/>
+    <line x1="256" y1="210" x2="341" y2="161"/>
+    <line x1="256" y1="210" x2="256" y2="308"/>
+    <line x1="256" y1="210" x2="171" y2="259"/>
+    <line x1="256" y1="210" x2="171" y2="161"/>
+    <line x1="256" y1="210" x2="341" y2="259"/>
+  </g>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Option 16: street grid">
+  <!-- Option 16: Minimal street grid intersection -->
+  <rect width="512" height="512" rx="110" fill="#facc15"/>
+  <g stroke="#1c1917" stroke-width="54" stroke-linecap="round">
+    <line x1="170" y1="80" x2="170" y2="432"/>
+    <line x1="342" y1="80" x2="342" y2="432"/>
+    <line x1="80" y1="256" x2="432" y2="256"/>
+  </g>
+  <circle cx="342" cy="256" r="44" fill="#fefce8" stroke="#1c1917" stroke-width="16"/>
+</svg>

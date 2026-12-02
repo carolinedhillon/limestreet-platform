@@ -1,0 +1,26 @@
+{
+  "name": "limestreet-platform",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22.12 <23"
+  },
+  "scripts": {
+    "dev:api": "npm run dev -w @limestreet/control-api",
+    "dev:hub": "npm run dev -w @limestreet/hub",
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run build -w @limestreet/control-api && node --test tests/*.test.mjs",
+    "db:migrate": "npm run db:migrate -w @limestreet/control-api",
+    "db:seed": "npm run db:seed -w @limestreet/control-api",
+    "test:browser": "npm run build -w @limestreet/control-api && playwright test",
+    "test:integration": "npm run build -w @limestreet/control-api && node --env-file-if-exists=.env --test tests/*.integration.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "ajv": "^8.20.0",
+    "yaml": "^2.9.1"
+  }
+}

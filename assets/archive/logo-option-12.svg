@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Option 12: yellow street curve">
+  <!-- Option 12: Curved street ribbon on dark tile -->
+  <rect width="512" height="512" rx="110" fill="#292524"/>
+  <path d="M96 420 C 200 420, 190 256, 256 256 S 312 92, 416 92"
+        fill="none" stroke="#facc15" stroke-width="92" stroke-linecap="round"/>
+  <path d="M96 420 C 200 420, 190 256, 256 256 S 312 92, 416 92"
+        fill="none" stroke="#292524" stroke-width="12" stroke-linecap="round" stroke-dasharray="2 56"/>
+</svg>

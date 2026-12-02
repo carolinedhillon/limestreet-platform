@@ -1,0 +1,7 @@
+# ADR 0009 — Experience Studio workspace
+
+Each generated Experience repository has a `studio.code-workspace` file that opens the repository root by relative path. The folder tasks run an offline locked install and a static build with the Node.js and npm on the developer's path. The developer starts each task explicitly. Workspace files contain no machine-specific paths, extension requirements, credentials, or deployment commands.
+
+Keep shared coding-agent guidance in `AGENTS.md`. Claude Code imports the file through `CLAUDE.md`, and GitHub Copilot receives a repository instruction pointing to it. Use one source for build commands and application boundaries. See the [Claude Code import documentation](https://code.claude.com/docs/en/memory#import-additional-files) and the [GitHub Copilot instructions documentation](https://docs.github.com/en/copilot/how-tos/copilot-in-your-ide/customize-copilot/configure-custom-instructions/add-repository-instructions-in-your-ide).
+
+Local and GitHub provisioning use the same Studio files. During initialization, the GitHub adapter adds missing files from the platform template and accepts exact matches. If a file holds custom instructions or workspace configuration, the adapter reports a conflict before writing to the repository. Previously completed provisioning keeps returning the existing catalogue record. The workspace is part of the developer repository. The independent build publishes only the static output.

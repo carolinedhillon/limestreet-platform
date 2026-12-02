@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Limestreet logo option 5">
+  <!-- Option 5: Geometric city grid — four blocks, one lime -->
+  <rect width="512" height="512" rx="120" fill="#1a2e05"/>
+  <g>
+    <rect x="88" y="88" width="152" height="152" rx="36" fill="#365314"/>
+    <rect x="272" y="88" width="152" height="152" rx="36" fill="#4d7c0f"/>
+    <rect x="88" y="272" width="152" height="152" rx="36" fill="#4d7c0f"/>
+    <circle cx="348" cy="348" r="76" fill="#a3e635"/>
+    <circle cx="348" cy="348" r="58" fill="#ecfccb"/>
+    <g stroke="#65a30d" stroke-width="9" stroke-linecap="round">
+      <line x1="348" y1="348" x2="348" y2="300"/>
+      <line x1="348" y1="348" x2="390" y2="324"/>
+      <line x1="348" y1="348" x2="390" y2="372"/>
+      <line x1="348" y1="348" x2="348" y2="396"/>
+      <line x1="348" y1="348" x2="306" y2="372"/>
+      <line x1="348" y1="348" x2="306" y2="324"/>
+    </g>
+  </g>
+</svg>

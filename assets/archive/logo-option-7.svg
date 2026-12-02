@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Lime and slice — line art style">
+  <!-- Option 7: Monoline outline style -->
+  <g fill="none" stroke="#65a30d" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Full lime -->
+    <ellipse cx="180" cy="280" rx="120" ry="104"/>
+    <path d="M196 150 Q 240 92 310 108 Q 282 168 212 164"/>
+    <!-- Slice -->
+    <circle cx="372" cy="330" r="96"/>
+    <circle cx="372" cy="330" r="72"/>
+    <line x1="372" y1="330" x2="372" y2="262"/>
+    <line x1="372" y1="330" x2="431" y2="296"/>
+    <line x1="372" y1="330" x2="431" y2="364"/>
+    <line x1="372" y1="330" x2="372" y2="398"/>
+    <line x1="372" y1="330" x2="313" y2="364"/>
+    <line x1="372" y1="330" x2="313" y2="296"/>
+  </g>
+</svg>

@@ -1,0 +1,9 @@
+# ADR 0004 — Static reference release artifact
+
+The first publishing slice builds the checked-in Discussion Studio experience as an independent release artifact. A build validates the v1alpha1 manifest, packages the explicitly selected static page, and records its source commit and SHA-256. GitHub Actions uploads the result for preview and verification.
+
+Keep the release metadata outside the served site directory. Preview the static content on a separate origin from the Hub. Only the reference example uses this build path. Future application-repository builds need isolated workers and their own scoped credentials. The Azure staging adapter publishes verified bytes under `preview/<source-commit>/index.html`. These paths are write-once through the adapter. It checks the hosted bytes against the stored SHA-256 before promotion. Promotion updates a stable root page with Azure's ETag precondition, and the same write records the previous release for rollback. The adapter runs with an Entra-authenticated operator against a dedicated static website origin. That origin is public and reserved for the synthetic reference application. The operator CLI uses the signed-in Azure identity.
+
+The Hub's optional storage adapter uses a managed identity for reference release operations. Readers can view the release state. A separate publisher grant authorizes promotion and rollback. The API verifies the preview's digest, checks the state confirmed by the user, and writes the live pointer conditionally. Azure Blob versioning retains pointer changes without a separate history write. The Hub displays up to 20 recorded changes. Pointer metadata contains commit IDs and the operation, with no user identifiers.
+
+History starts with the current pointer and subsequent writes after versioning is enabled. This is a staging release history for one synthetic app. Broader application publishing and an actor-attributed audit trail remain future work.
