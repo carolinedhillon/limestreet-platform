@@ -1,10 +1,12 @@
-import { Component, ElementRef, Injector, OnInit, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, Injector, OnInit, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import { HttpClient, HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { Tooltip } from './tooltip';
 import { Architecture } from './architecture';
+import { Article } from './article';
+import { Drive } from './drive';
 import { Operations } from './operations';
 import { milestones, nextSteps, releaseGates } from './roadmap';
 import { summarizeTests, testGroups, testSnapshot, testStatusIcons, type TestCase, type TestStatus } from './testing-cases';
@@ -29,18 +31,22 @@ type Session = {
 
 @Component({
   selector: 'ls-root',
-  imports: [FormsModule, DatePipe, Operations, Architecture, Tooltip],
+  imports: [FormsModule, DatePipe, Operations, Architecture, Drive, Article, Tooltip],
   templateUrl: './hub.html',
 })
 class Hub implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly confirmation = viewChild<ElementRef<HTMLButtonElement>>('confirmRelease');
   private readonly sidebarToggle = viewChild<ElementRef<HTMLButtonElement>>('sidebarToggle');
   private releaseTrigger: HTMLElement | null = null;
+  readonly articleRoute = /^\/articles(?:\/([^/]+))?\/?$/.exec(window.location.pathname);
   readonly view = this.getView();
   readonly primaryLinks = [
     { view: 'catalogue', label: 'Catalogue', icon: 'apps', keywords: 'applications registry register' },
+    { view: 'articles', label: 'Articles', icon: 'article', keywords: 'finance explainer month-end close' },
+    { view: 'drive', label: 'Drive', icon: 'folder_open', keywords: 'google files oauth connection' },
     { view: 'progress', label: 'Plan & progress', icon: 'assignment', keywords: 'roadmap milestones executive next steps' },
     { view: 'operations', label: 'Operations', icon: 'monitor_heart', keywords: 'health database cockpit deployment' },
   ];
@@ -53,7 +59,11 @@ class Hub implements OnInit {
     { label: 'Workspace', links: this.primaryLinks },
     { label: 'Platform', links: this.secondaryLinks },
   ];
-  readonly sidebarOpen = signal(sessionStorage.getItem('limestreet-sidebar') !== 'collapsed');
+  private readonly mobileViewport = window.matchMedia('(max-width: 47rem)');
+  readonly narrowWorkspace = signal(this.mobileViewport.matches);
+  private readonly desktopSidebar = signal(sessionStorage.getItem('limestreet-sidebar') !== 'collapsed');
+  private readonly mobileSidebar = signal(false);
+  readonly sidebarOpen = computed(() => this.narrowWorkspace() ? this.mobileSidebar() : this.desktopSidebar());
   readonly workspaceQuery = signal('');
   readonly searchOpen = signal(false);
   readonly matchingPages = computed(() => {
@@ -114,14 +124,28 @@ class Hub implements OnInit {
   name = '';
   profile: Profile = 'experience';
 
+  pageUrl(view: string) {
+    return view === 'articles' ? '/articles' : '/?view=' + view;
+  }
+
   private getView() {
+    if (this.articleRoute) return 'articles';
     const view = new URLSearchParams(window.location.search).get('view');
+    if (view === 'articles') {
+      window.history.replaceState(null, '', '/articles');
+      return view;
+    }
+    if (view === 'drive') return view;
     return view === 'catalogue' || view === 'progress' || view === 'releases' || view === 'testing' || view === 'operations' || view === 'architecture' ? view : 'home';
   }
 
   toggleSidebar() {
-    this.sidebarOpen.update(open => !open);
-    sessionStorage.setItem('limestreet-sidebar', this.sidebarOpen() ? 'expanded' : 'collapsed');
+    if (this.narrowWorkspace()) {
+      this.mobileSidebar.update(open => !open);
+      return;
+    }
+    this.desktopSidebar.update(open => !open);
+    sessionStorage.setItem('limestreet-sidebar', this.desktopSidebar() ? 'expanded' : 'collapsed');
   }
 
   closeSidebar(event: Event) {
@@ -147,11 +171,17 @@ class Hub implements OnInit {
     const query = this.workspaceQuery().trim().toLowerCase();
     if (!query) return;
     const page = this.matchingPages().find(link => link.label.toLowerCase() === query);
-    window.location.assign(page ? '/?view=' + page.view : this.catalogueSearchUrl());
+    window.location.assign(page ? this.pageUrl(page.view) : this.catalogueSearchUrl());
   }
 
   ngOnInit() {
-    if (this.view !== 'home') this.loadSession();
+    const onViewportChange = (event: MediaQueryListEvent) => {
+      this.narrowWorkspace.set(event.matches);
+      this.mobileSidebar.set(false);
+    };
+    this.mobileViewport.addEventListener('change', onViewportChange);
+    this.destroyRef.onDestroy(() => this.mobileViewport.removeEventListener('change', onViewportChange));
+    if (this.view !== 'home' && this.view !== 'articles') this.loadSession();
   }
 
   loadSession(loadCatalogue = true) {

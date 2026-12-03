@@ -1,0 +1,300 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-03T22:58:33.871660+00:00",
+  "title": "Design System: Limestreet Hub",
+  "extensions": {
+    "colorMeta": {
+      "workspace-divider": {
+        "role": "neutral",
+        "displayName": "Workspace divider",
+        "canonical": "#cfcdc9",
+        "tonalRamp": [
+          "#3e3e3c",
+          "#686664",
+          "#91908d",
+          "#cfcdc9",
+          "#dad8d5",
+          "#e4e2e0",
+          "#eeeeec",
+          "#f8f8f7"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#eee8de",
+        "tonalRamp": [
+          "#474643",
+          "#77746f",
+          "#a7a29b",
+          "#eee8de",
+          "#f2ede5",
+          "#f5f2ec",
+          "#f9f7f3",
+          "#fdfcfa"
+        ]
+      },
+      "control": {
+        "role": "neutral",
+        "displayName": "Control",
+        "canonical": "#dcd3c5",
+        "tonalRamp": [
+          "#423f3b",
+          "#6e6a62",
+          "#9a948a",
+          "#dcd3c5",
+          "#e4ddd2",
+          "#ebe6de",
+          "#f3f0eb",
+          "#faf9f7"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#172438",
+        "tonalRamp": [
+          "#070b11",
+          "#0c121c",
+          "#101927",
+          "#172438",
+          "#4a5464",
+          "#7b828e",
+          "#aeb2b9",
+          "#dfe0e3"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted",
+        "canonical": "#515863",
+        "tonalRamp": [
+          "#181a1e",
+          "#282c32",
+          "#393e45",
+          "#515863",
+          "#777d85",
+          "#9ca0a6",
+          "#c2c5c8",
+          "#e7e8e9"
+        ]
+      },
+      "nav": {
+        "role": "neutral",
+        "displayName": "Nav",
+        "canonical": "#152238",
+        "tonalRamp": [
+          "#060a11",
+          "#0a111c",
+          "#0f1827",
+          "#152238",
+          "#485364",
+          "#7a818e",
+          "#adb2b9",
+          "#dee0e3"
+        ]
+      },
+      "nav-text": {
+        "role": "neutral",
+        "displayName": "Nav text",
+        "canonical": "#efe6d8",
+        "tonalRamp": [
+          "#484541",
+          "#78736c",
+          "#a7a197",
+          "#efe6d8",
+          "#f3ece1",
+          "#f6f1e9",
+          "#f9f6f1",
+          "#fdfcfa"
+        ]
+      },
+      "nav-muted": {
+        "role": "neutral",
+        "displayName": "Nav muted",
+        "canonical": "#c5c1be",
+        "tonalRamp": [
+          "#3b3a39",
+          "#62605f",
+          "#8a8785",
+          "#c5c1be",
+          "#d2cfcc",
+          "#dedcda",
+          "#ebe9e8",
+          "#f7f6f6"
+        ]
+      },
+      "nav-current": {
+        "role": "neutral",
+        "displayName": "Nav current",
+        "canonical": "#2d3a50",
+        "tonalRamp": [
+          "#0e1118",
+          "#161d28",
+          "#1f2938",
+          "#2d3a50",
+          "#5b6576",
+          "#878f9b",
+          "#b6bac2",
+          "#e2e3e6"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Accent",
+        "canonical": "#26466e",
+        "tonalRamp": [
+          "#0b1521",
+          "#132337",
+          "#1b314d",
+          "#26466e",
+          "#566f8e",
+          "#8396ac",
+          "#b3becc",
+          "#e1e5eb"
+        ]
+      },
+      "accent-hover": {
+        "role": "primary",
+        "displayName": "Accent hover",
+        "canonical": "#1a3557",
+        "tonalRamp": [
+          "#08101a",
+          "#0d1a2c",
+          "#12253d",
+          "#1a3557",
+          "#4c617c",
+          "#7c8c9f",
+          "#afb8c4",
+          "#dfe3e7"
+        ]
+      },
+      "focus": {
+        "role": "neutral",
+        "displayName": "Focus",
+        "canonical": "#315991",
+        "tonalRamp": [
+          "#0f1b2c",
+          "#182c48",
+          "#223e66",
+          "#315991",
+          "#5e7ea9",
+          "#8aa0c0",
+          "#b7c5d8",
+          "#e2e8f0"
+        ]
+      },
+      "status-positive": {
+        "role": "neutral",
+        "displayName": "Status positive",
+        "canonical": "#184375",
+        "tonalRamp": [
+          "#071423",
+          "#0c223a",
+          "#112f52",
+          "#184375",
+          "#4b6c93",
+          "#7b94b0",
+          "#aebdcf",
+          "#dfe5ec"
+        ]
+      },
+      "status-negative": {
+        "role": "neutral",
+        "displayName": "Status negative",
+        "canonical": "#8c3030",
+        "tonalRamp": [
+          "#2a0e0e",
+          "#461818",
+          "#622222",
+          "#8c3030",
+          "#a55e5e",
+          "#bd8989",
+          "#d7b7b7",
+          "#efe2e2"
+        ]
+      },
+      "status-warning": {
+        "role": "neutral",
+        "displayName": "Status warning",
+        "canonical": "#74440e",
+        "tonalRamp": [
+          "#231404",
+          "#3a2207",
+          "#51300a",
+          "#74440e",
+          "#936d43",
+          "#b09476",
+          "#cebeab",
+          "#ece5dd"
+        ]
+      },
+      "status-progress": {
+        "role": "neutral",
+        "displayName": "Status progress",
+        "canonical": "#554084",
+        "tonalRamp": [
+          "#1a1328",
+          "#2a2042",
+          "#3b2d5c",
+          "#554084",
+          "#7a6a9f",
+          "#9e92b9",
+          "#c4bcd4",
+          "#e7e4ee"
+        ]
+      },
+      "status-neutral": {
+        "role": "neutral",
+        "displayName": "Status neutral",
+        "canonical": "#515863",
+        "tonalRamp": [
+          "#181a1e",
+          "#282c32",
+          "#393e45",
+          "#515863",
+          "#777d85",
+          "#9ca0a6",
+          "#c2c5c8",
+          "#e7e8e9"
+        ]
+      }
+    },
+    "breakpoints": [
+      {
+        "name": "workspace-sidebar",
+        "value": "47rem"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary action",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Apply the current form settings.",
+      "html": "<button>Save connection</button>",
+      "css": "button { background:#26466e;color:#efe6d8;border:0;border-radius:.25rem;min-height:2.75rem;padding-inline:.75rem;font:650 .875rem system-ui; } button:hover { background:#1a3557; }"
+    },
+    {
+      "name": "Text field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "A labelled settings field.",
+      "html": "<label>Base folder link or ID <input type=\"text\"></label>",
+      "css": "label { display:grid;gap:.25rem;font:650 .875rem system-ui;color:#172438; } input { background:#dcd3c5;color:#172438;border:0;border-radius:.25rem;padding:.45rem .625rem;min-height:2.625rem;box-sizing:border-box;font:1rem system-ui; } input:focus-visible {outline:3px solid #315991;outline-offset:3px; }"
+    }
+  ],
+  "narrative": {
+    "overview": "Limestreet uses warm paper surfaces, navy navigation, and compact typography for a desktop enterprise workspace. Headings, spacing, and tonal changes separate content and controls.",
+    "dos": [
+      "Use the gold Limestreet mark on navy and write Limestreet as one word.",
+      "Pair each page title with an outlined icon and a sentence explaining the page.",
+      "Keep desktop workspace search centred and give keyboard focus a visible outline."
+    ],
+    "donts": [
+      "Avoid raised cards for routine workspace sections.",
+      "Avoid relying on colour alone for status."
+    ]
+  }
+}

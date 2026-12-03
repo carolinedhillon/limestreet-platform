@@ -1,0 +1,121 @@
+<main class="article-layout">
+  @if (content(); as article) {
+    <article aria-labelledby="article-title">
+      <header>
+        <a class="article-back" href="/articles">All articles</a>
+        <h1 id="article-title"><span class="material-icons-outlined heading-icon" aria-hidden="true">article</span><span>{{ article.title }}</span></h1>
+        <p class="context">{{ article.subtitle }}</p>
+      </header>
+      <section class="answer">
+        <h2><span class="material-icons-outlined heading-icon" aria-hidden="true">lightbulb</span><span>The answer</span></h2>
+        <p>{{ article.illustrative_response }}</p>
+      </section>
+      <section id="scenario">
+        <h2><span class="material-icons-outlined heading-icon" aria-hidden="true">description</span><span>The scenario</span></h2>
+        <p class="context">{{ article.scenario?.context }} · {{ article.scenario?.time }}</p>
+        <p>{{ article.scenario?.issue }}</p>
+        <blockquote>{{ article.scenario?.user_question }}</blockquote>
+        <dl>
+          @for (finding of findings; track finding.key) {
+            @if (article.scenario?.illustrative_findings?.[finding.key]; as value) {
+              <div><dt>{{ finding.label }}</dt><dd>{{ value }}</dd></div>
+            }
+          }
+        </dl>
+      </section>
+      <section id="evidence">
+        <h2><span class="material-icons-outlined heading-icon" aria-hidden="true">fact_check</span><span>Evidence paths</span></h2>
+        @for (entry of article.evidence_paths; track $index) {
+          <div class="entry">
+            <h3>{{ entry.name }}</h3>
+            <p class="context">{{ entry.components?.join(' · ') }}</p>
+            <ul>
+              @for (item of entry.data ?? entry.source_material; track $index) { <li>{{ item }}</li> }
+            </ul>
+            @if (entry.retrieval) { <p>{{ entry.retrieval }}</p> }
+            @if (entry.useful_metadata?.length) {
+              <h4>Useful metadata</h4>
+              <ul>@for (item of entry.useful_metadata; track $index) { <li>{{ item }}</li> }</ul>
+            }
+            @if (entry.example_relationships?.length) {
+              <h4>Example relationships</h4>
+              <ul>@for (item of entry.example_relationships; track $index) { <li>{{ item }}</li> }</ul>
+            }
+            @if (entry.ontology_definitions?.length) {
+              <h4>Ontology definitions</h4>
+              <ul>@for (item of entry.ontology_definitions; track $index) { <li>{{ item }}</li> }</ul>
+            }
+            @if (entry.result) { <p><strong>Result.</strong> {{ entry.result }}</p> }
+          </div>
+        }
+      </section>
+      <section id="steps">
+        <h2><span class="material-icons-outlined heading-icon" aria-hidden="true">format_list_numbered</span><span>Investigation steps</span></h2>
+        <ol>
+          @for (step of article.investigation_steps; track $index) {
+            <li class="entry">
+              <h3>{{ step.name }}</h3>
+              <p class="context">{{ step.component }}</p>
+              <p>{{ step.action }}</p>
+              @if (step.technical_detail) { <p>{{ step.technical_detail }}</p> }
+              @if (step.output) { <p><strong>Output.</strong> {{ step.output }}</p> }
+            </li>
+          }
+        </ol>
+      </section>
+      <section id="toolkit">
+        <h2><span class="material-icons-outlined heading-icon" aria-hidden="true">build</span><span>AI toolkit</span></h2>
+        @for (tool of article.modern_ai_toolkit; track $index) {
+          <div class="entry">
+            <h3>{{ tool.name }} @if (tool.full_name) { · {{ tool.full_name }} }</h3>
+            <p>{{ tool.role }}</p>
+            @if (tool.insurance_finance_example) { <p><strong>Example.</strong> {{ tool.insurance_finance_example }}</p> }
+            @if (tool.does_not) { <p>{{ tool.does_not }}</p> }
+            @if (tool.search_methods?.length) {
+              <h4>Search methods</h4>
+              <ul>@for (method of tool.search_methods; track $index) { <li>{{ method }}</li> }</ul>
+            }
+          </div>
+        }
+      </section>
+      <section id="controls">
+        <h2><span class="material-icons-outlined heading-icon" aria-hidden="true">verified_user</span><span>Close controls</span></h2>
+        <ul>@for (item of article.controls_and_design_principles; track $index) { <li>{{ item }}</li> }</ul>
+      </section>
+      <section id="summary">
+        <h2><span class="material-icons-outlined heading-icon" aria-hidden="true">summarize</span><span>Summary</span></h2>
+        <p>{{ article.core_message }}</p>
+        <p>{{ article.pyramid_summary?.main_point }}</p>
+        <ul>@for (item of article.pyramid_summary?.supporting_points; track $index) { <li>{{ item }}</li> }</ul>
+      </section>
+      <footer><a [href]="sourceUrl()">Source YAML in Google Drive</a></footer>
+    </article>
+    <nav aria-label="On this page">
+      <strong>On this page</strong>
+      <ul>@for (section of sections; track section.id) { <li><a [href]="'#' + section.id">{{ section.label }}</a></li> }</ul>
+    </nav>
+  } @else if (!slug() && articles(); as entries) {
+    <div>
+      <h1><span class="material-icons-outlined heading-icon" aria-hidden="true">article</span><span>Articles</span></h1>
+      <p class="context">Browse published Limestreet articles and explainers.</p>
+      <ul class="article-index">
+        @for (entry of entries; track entry.slug) {
+          <li><a [href]="'/articles/' + entry.slug">{{ entry.title }}</a></li>
+        } @empty {
+          <li>No articles have been published yet.</li>
+        }
+      </ul>
+    </div>
+  } @else {
+    <div>
+      <h1><span class="material-icons-outlined heading-icon" aria-hidden="true">article</span><span>Articles</span></h1>
+      @if (error()) {
+        <p role="alert">{{ error() }}</p>
+        @if (slug()) { <a href="/articles">All articles</a> }
+        <button type="button" class="button retry" (click)="load()">Retry article</button>
+      } @else {
+        <p role="status">Loading the article from Google Drive…</p>
+      }
+    </div>
+  }
+</main>

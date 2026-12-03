@@ -10,6 +10,7 @@
   },
   "scripts": {
     "dev:api": "npm run dev -w @limestreet/control-api",
+    "drive:upload": "npm run build -w @limestreet/control-api && node apps/control-api/dist/google-drive-upload.js",
     "dev:hub": "npm run dev -w @limestreet/hub",
     "build": "npm run build --workspaces --if-present",
     "test": "npm run build -w @limestreet/control-api && node --test tests/*.test.mjs",

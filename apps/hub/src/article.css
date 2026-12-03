@@ -1,0 +1,29 @@
+.article-layout {
+  width: min(64rem, calc(100% - 2.5rem));
+  margin: 2.75rem auto 4rem;
+}
+article { max-width: 68ch; min-width: 0; overflow-wrap: anywhere; }
+section { margin-top: 2rem; scroll-margin-top: 1rem; }
+.answer { border-block: 1px solid var(--workspace-divider); padding-block: 1rem; }
+p, ul, ol, h4 { margin-block: .5rem 0; }
+ul, ol { padding-inline-start: 1.35rem; }
+.context { color: var(--muted); }
+.entry { margin-top: 1rem; }
+.entry p { margin-top: .3rem; }
+blockquote { margin: .85rem 0; padding-inline-start: 1rem; border-inline-start: 3px solid var(--accent); }
+dl { display: grid; gap: .5rem; }
+dl div { display: grid; grid-template-columns: minmax(8rem, 12rem) 1fr; gap: .5rem; }
+dt { font-weight: 650; }
+dd { margin: 0; }
+nav ul { list-style: none; padding: 0; }
+nav a { display: inline-block; padding-block: .25rem; }
+footer { margin-top: 2rem; font-size: .875rem; }
+.retry { width: auto; padding-inline: .75rem; margin-top: .75rem; }
+@media (min-width: 58rem) {
+  .article-layout { display: grid; grid-template-columns: minmax(0, 1fr) 12rem; gap: 3rem; }
+  nav { position: sticky; top: 2rem; align-self: start; }
+}
+
+.article-index { list-style: none; padding: 0; margin-top: 1.25rem; }
+.article-index li { padding-block: .65rem; border-block-end: 1px solid var(--workspace-divider); }
+.article-back { display: inline-block; margin-bottom: 1rem; }

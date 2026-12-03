@@ -18,7 +18,11 @@ async function start() {
   }
 
   const app = await createApp();
-  app.useStaticAssets(resolve(__dirname, '../apps/hub/dist/browser'));
+  const hubDirectory = resolve(__dirname, '../apps/hub/dist/browser');
+  app.useStaticAssets(hubDirectory);
+  app.getHttpAdapter().get(/^\/articles(?:\/[^/]+)?\/?$/, (_request, response) => {
+    response.sendFile(resolve(hubDirectory, 'index.html'));
+  });
   await app.listen(0, '127.0.0.1');
   const upstream = new URL(await app.getUrl());
   const server = createServer((incoming, outgoing) => {

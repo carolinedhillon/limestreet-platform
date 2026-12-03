@@ -11,6 +11,7 @@
   "dependencies": {
     "@azure/identity": "^4.14.1",
     "@azure/storage-blob": "^12.34.0",
+    "@googleapis/drive": "^27.1.0",
     "@nestjs/common": "^11.0.0",
     "@nestjs/core": "^11.0.0",
     "@nestjs/platform-express": "^11.0.0",
@@ -19,7 +20,8 @@
     "openid-client": "^6.9.1",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
-    "rxjs": "^7.8.1"
+    "rxjs": "^7.8.1",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@types/connect-pg-simple": "^7.0.3",

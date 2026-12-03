@@ -8,3 +8,5 @@ coverage/
 *.log
 .DS_Store
 .limestreet/provisioning/
+key.json
+/keys/google.key.json
