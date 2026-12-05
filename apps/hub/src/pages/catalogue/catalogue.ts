@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { PageHeading } from '../../page-heading';
 import { SessionStore } from '../../session';
 import { Tooltip } from '../../tooltip';
-import { type AppRecord, setupUrl } from './apps';
+import { type AppKind, type AppRecord, kindLabels, setupUrl } from './apps';
 
 type ActionNotice = { message: string; state: 'healthy' | 'unavailable' };
 
@@ -23,12 +23,12 @@ export class CataloguePage implements OnInit {
   readonly canRegister = this.session.canRegister;
   readonly apps = signal<AppRecord[]>([]);
   readonly query = signal(new URLSearchParams(window.location.search).get('q')?.slice(0, 120) ?? '');
-  readonly backendFilter = signal<'' | 'backend' | 'static'>('');
+  readonly kindFilter = signal<'' | AppKind>('');
   readonly visibleApps = computed(() => {
     const query = this.query().trim().toLowerCase();
-    const filter = this.backendFilter();
+    const filter = this.kindFilter();
     return this.apps().filter(app =>
-      (!filter || app.backend === (filter === 'backend')) &&
+      (!filter || app.kind === filter) &&
       (app.name.toLowerCase().includes(query) || app.id.includes(query)),
     );
   });
@@ -43,8 +43,9 @@ export class CataloguePage implements OnInit {
   private idEdited = false;
   id = '';
   name = '';
-  backend = true;
+  kind: AppKind = 'application';
   readonly setupUrl = setupUrl;
+  readonly kindLabels = kindLabels;
 
   ngOnInit() {
     this.load();
@@ -79,7 +80,7 @@ export class CataloguePage implements OnInit {
     if (!this.canRegister()) return;
     this.id = '';
     this.name = '';
-    this.backend = true;
+    this.kind = 'application';
     this.idEdited = false;
     this.registrationError.set('');
     this.registerDialog()?.nativeElement.showModal();
@@ -156,7 +157,7 @@ export class CataloguePage implements OnInit {
     this.http.post<AppRecord>('/api/v1/apps', {
       id: this.id,
       name: this.name.trim(),
-      backend: this.backend,
+      kind: this.kind,
     }).subscribe({
       next: app => {
         this.saving.set(false);
@@ -175,10 +176,10 @@ export class CataloguePage implements OnInit {
           return;
         }
         const message = error.status === 409
-          ? 'This application ID is already registered.'
+          ? 'This ID is already registered.'
           : error.status === 400
-            ? 'Check the application name, ID and backend.'
-            : 'The application could not be added. Check the catalogue before retrying.';
+            ? 'Check the name, ID and type.'
+            : 'The entry could not be added. Check the catalogue before retrying.';
         this.registrationError.set(message);
       },
     });

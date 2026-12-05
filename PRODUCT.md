@@ -37,7 +37,7 @@ Limestreet runs in desktop-first local and shared deployments. Teams register an
 
 ## Key workflows
 
-- Find an application or workspace page through the catalogue, sidebar, or centred header search.
+- Find a page or application through the catalogue, sidebar, or centred header search.
 - Review delivery milestones, test results, and release evidence. Check which version is live before publishing a change.
 - Check platform health in Operations and use Architecture to understand how services and independently deployed applications fit together.
 - Open Drive from the sidebar to configure the local Google Drive connection. Set the base folder, validate the service account key and folder access, then save the connection.

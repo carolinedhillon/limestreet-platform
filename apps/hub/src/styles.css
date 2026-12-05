@@ -76,19 +76,30 @@ body:has(.article-layout .offering-columns) .topbar-article { padding-inline: ma
 .brand img { flex: none; }
 .brand:hover { color: inherit; }
 .brand-context { color: var(--nav-muted); font-weight: 400; }
+.api-env {
+  flex: none;
+  padding: .1rem .45rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  color: var(--nav-muted);
+  font-size: .72rem;
+  letter-spacing: .02em;
+  opacity: .8;
+  white-space: nowrap;
+}
+.api-env-prod { color: #f5b971; opacity: 1; }
 .topbar-account {
   display: flex;
   align-items: center;
   gap: .45rem;
   min-width: 0;
-  margin-inline-start: auto;
   font-size: .8125rem;
 }
 .topbar-account .account-icon { flex: none; color: var(--nav-muted); font-size: 1.25rem; }
 .account-name { overflow: hidden; max-width: min(16rem, 24vw); text-overflow: ellipsis; white-space: nowrap; }
 .topbar-account .button { flex: none; }
 
-.workspace-search { position: relative; flex: 1 1 24rem; max-width: 32rem; min-width: 0; }
+.workspace-search { position: relative; flex: 1 1 24rem; max-width: 32rem; min-width: 0; margin-inline: auto; }
 .workspace-search-field {
   display: flex;
   align-items: center;
@@ -400,6 +411,20 @@ form .button, .form-status:not(:empty) { margin-top: .75rem; }
 .release-controls > .button, .release-confirm { margin-top: .65rem; }
 .release-confirm { padding: .75rem; border: 1px solid var(--workspace-divider); background: var(--tint); }
 .release-confirm .button { margin: .5rem .5rem 0 0; }
+.access-form { max-width: 32rem; }
+.access-roles { margin-top: 1rem; }
+.access-roles legend { margin-bottom: .25rem; padding: 0; font-size: .8125rem; font-weight: 500; }
+.access-roles .empty { font-size: .8125rem; }
+label.access-role { display: flex; align-items: flex-start; gap: .65rem; min-height: 2.75rem; margin: 0; padding-block: .5rem; font-weight: 400; cursor: pointer; }
+.access-role input { flex: none; width: 1.125rem; min-height: 0; height: 1.125rem; margin: .1rem 0 0; padding: 0; accent-color: var(--ink); }
+.access-role-name { font-weight: 500; }
+.access-role code { margin-inline-start: .4rem; }
+.access-role small { margin-top: .1rem; }
+.access-form .release-confirm { margin-top: 1rem; }
+.access-list li { align-items: center; }
+.access-list li > div:first-child { flex: 1 1 auto; min-width: 0; }
+.access-confirm { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .5rem; font-size: .8125rem; }
+.access-confirm .button { margin: 0; }
 
 
 

@@ -1,6 +1,6 @@
 import type { Type } from '@angular/core';
 
-export type Permission = 'catalogue:read' | 'catalogue:register' | 'release:publish' | 'connector:manage';
+export type Permission = 'catalogue:read' | 'catalogue:register' | 'release:publish' | 'connector:manage' | 'access:manage';
 
 /** Sidebar sections, in display order. */
 export const navGroups = ['Workspace', 'Pages', 'Platform'] as const;
@@ -31,6 +31,7 @@ export type HubPage = {
 export const reservedPaths: readonly string[] = ['api', 'apps', 'assets'];
 
 const article = () => import('./articles/article').then(module => module.Article);
+const studio = () => import('./articles/article-studio').then(module => module.ArticleStudio);
 
 export const pages: readonly HubPage[] = [
   {
@@ -41,6 +42,10 @@ export const pages: readonly HubPage[] = [
   {
     path: 'articles', label: 'Articles', icon: 'article', keywords: 'finance explainer month-end close', group: 'Pages',
     public: true, load: article, subpages: [{ path: ':slug', load: article }],
+  },
+  {
+    path: 'studio', label: 'Article builder', icon: 'edit_note', keywords: 'article builder create edit drive publish explainer', group: 'Workspace',
+    permission: 'catalogue:register', load: studio, subpages: [{ path: 'articles', load: studio }, { path: 'articles/:slug', load: studio }],
   },
   {
     path: 'testing', label: 'Testing', icon: 'fact_check', keywords: 'test cases results evidence', group: 'Platform',
@@ -61,6 +66,10 @@ export const pages: readonly HubPage[] = [
   {
     path: 'logos', label: 'Client logos', icon: 'business', keywords: 'client logo brand favicon assets', group: 'Platform',
     permission: 'connector:manage', load: () => import('./logos/logos').then(module => module.LogosPage),
+  },
+  {
+    path: 'access', label: 'People & access', icon: 'manage_accounts', keywords: 'users roles permissions entra invite assign', group: 'Platform',
+    permission: 'access:manage', load: () => import('./access/access').then(module => module.AccessPage),
   },
   {
     path: 'progress', label: 'Plan & progress', icon: 'assignment', keywords: 'roadmap milestones executive next steps', group: 'Platform',

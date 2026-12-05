@@ -42,6 +42,30 @@
       }
     </ul>
   </section>
+  @if (canManageDrive()) {
+    <section aria-labelledby="drive-articles">
+      <div class="section-heading"><h2 id="drive-articles"><span>Articles on Google Drive</span></h2></div>
+      @if (driveError()) {
+        <p role="alert">{{ driveError() }}</p>
+      }
+      @if (drive(); as check) {
+        <dl class="deployment-list">
+          <div><dt>Status</dt><dd>
+            <span class="status-label" [attr.data-state]="check.canAddChildren && check.canEdit ? 'healthy' : 'unavailable'">
+              {{ check.canAddChildren && check.canEdit ? 'Can edit' : 'Read only' }}
+            </span>
+          </dd></div>
+          <div><dt>Folder</dt><dd>{{ check.folderName }}</dd></div>
+          <div><dt>Service account</dt><dd>{{ check.serviceAccount ?? 'Unknown' }}</dd></div>
+          <div><dt>Storage</dt><dd>
+            @if (check.sharedDrive) { Shared Drive } @else { My Drive folder. Service accounts cannot create files here; use a Shared Drive. }
+          </dd></div>
+          <div><dt>Last tested</dt><dd>{{ check.checkedAt | date:'medium' }}</dd></div>
+        </dl>
+      }
+      <p><button type="button" class="button text-button" [disabled]="driveLoading()" (click)="testDrive()">{{ driveLoading() ? 'Testing…' : 'Test Drive connection' }}</button></p>
+    </section>
+  }
   @if (canRead()) {
     @if (detailsError()) {
       <p role="alert">{{ detailsError() }}</p>

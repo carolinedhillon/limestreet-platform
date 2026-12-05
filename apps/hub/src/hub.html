@@ -1,10 +1,13 @@
 @if (view !== 'home') {
-<header class="topbar" [class.topbar-workspace]="canRead() && !publicPage" [class.topbar-article]="publicPage">
+<header class="topbar" [class.topbar-workspace]="canRead()" [class.topbar-article]="publicPage && !canRead()">
   <a class="brand" href="/">
     <img src="assets/logo.svg?v=transparent" width="30" height="30" alt="">
     <span>Limestreet<span class="brand-context"> / Hub</span></span>
   </a>
-  @if (publicPage) {
+  @if (session(); as api) {
+    <span class="api-env" [class.api-env-prod]="api.environment === 'production'" [title]="'Control API: ' + (api.environment === 'production' ? 'production' : 'local')">{{ api.environment === 'production' ? 'Prod API' : 'Local API' }}</span>
+  }
+  @if (publicPage && !canRead()) {
     <a class="button text-button topbar-signin" href="/catalogue">Sign in</a>
   } @else {
     @if (canRead()) {
@@ -48,7 +51,7 @@
 }
 @if (view === 'home') {
   <ls-landing [app]="appRoute?.[1] ?? null" />
-} @else if (publicPage) {
+} @else if (publicPage && !canRead()) {
   <router-outlet />
 } @else if (!canRead()) {
   <main class="landing workspace-access">

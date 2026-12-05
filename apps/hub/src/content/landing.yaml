@@ -332,7 +332,7 @@ release:
   lede: Each application builds and deploys independently, on its own origin and schedule.
   steps:
     - title: Register
-      text: Add the application to the catalogue with its name, ID and whether it has a backend.
+      text: Add the page or application to the catalogue with its name, ID and type.
     - title: Preview
       text: Review the verified build on a versioned URL while the current release stays live.
     - title: Release

@@ -1,0 +1,112 @@
+<ls-page-heading heading="People & access" description="Give people roles in Limestreet applications. Changes are made in Microsoft Entra ID and apply the next time the person signs in." />
+@if (!canManage()) {
+  <p role="status">You do not have permission to manage access.</p>
+} @else if (loadError()) {
+  <p role="alert">{{ loadError() }}</p>
+  <button type="button" class="button icon-button" (click)="load()" hubTooltip="Retry"><span class="material-icons-outlined" aria-hidden="true">refresh</span></button>
+} @else if (overview(); as state) {
+  @if (!state.enabled) {
+    <p role="status">Access management is not configured in this environment. Assign roles in the Microsoft Entra admin center instead.</p>
+  } @else {
+    <div class="workspace">
+      <section aria-labelledby="access-add-heading">
+        <div class="section-heading"><h2 id="access-add-heading"><span>Add a person</span></h2></div>
+        <form class="access-form" (ngSubmit)="assign()">
+          <fieldset [disabled]="saving()">
+            <label for="access-email">Email</label>
+            <input id="access-email" name="email" type="email" required maxlength="254" autocomplete="off" spellcheck="false"
+              autocapitalize="none" placeholder="name@company.com" [ngModel]="email()" (ngModelChange)="emailChanged($event)">
+            <label for="access-app">Application</label>
+            <select id="access-app" name="app" [ngModel]="appId()" (ngModelChange)="chooseApp($event)">
+              @for (app of state.apps; track app.id) {
+                <option [value]="app.id">{{ app.name }}</option>
+              }
+            </select>
+            <fieldset class="access-roles">
+              <legend>Roles</legend>
+              @for (role of selectedApp()?.roles ?? []; track role.id) {
+                <label class="access-role">
+                  <input type="checkbox" [name]="'role-' + role.value" [checked]="roles().includes(role.value)"
+                    (change)="toggleRole(role.value, $any($event.target).checked)">
+                  <span>
+                    <span class="access-role-name">{{ role.name }}</span> <code>{{ role.value }}</code>
+                    @if (role.description) { <small>{{ role.description }}</small> }
+                  </span>
+                </label>
+              } @empty {
+                <p class="empty">This application has no roles that can be given to people.</p>
+              }
+            </fieldset>
+            @if (notFound(); as address) {
+              <div class="release-confirm" role="group" aria-label="Invite guest">
+                <p role="status"><bdi>{{ address }}</bdi> is not in your directory yet. Inviting them sends an email from Microsoft, and they get access once they accept.</p>
+                <button type="button" class="button text-button primary" (click)="assign(true)">
+                  <span class="material-icons-outlined" aria-hidden="true">send</span>Invite and add
+                </button>
+                <button type="button" class="button text-button" (click)="notFound.set('')">Cancel</button>
+              </div>
+            } @else {
+              <button type="submit" class="button text-button primary" [disabled]="!email().trim() || !roles().length">
+                <span class="material-icons-outlined" aria-hidden="true">person_add</span>{{ saving() ? 'Adding…' : 'Add access' }}
+              </button>
+            }
+          </fieldset>
+        </form>
+        <p class="form-status" role="status" [attr.data-state]="notice()?.state">{{ notice()?.message }}</p>
+      </section>
+
+      @for (app of state.apps; track app.id) {
+        <section [attr.aria-labelledby]="'access-app-' + app.id">
+          <div class="section-heading">
+            <h2 [id]="'access-app-' + app.id"><span>{{ app.name }}</span></h2>
+            <span class="count">{{ app.assignments.length }} {{ app.assignments.length === 1 ? 'assignment' : 'assignments' }}</span>
+          </div>
+          <ul class="app-list access-list" [attr.aria-label]="app.name + ' access'">
+            @for (assignment of app.assignments; track assignment.id) {
+              <li>
+                <div>
+                  <strong><bdi>{{ assignment.name }}</bdi></strong>
+                  <small>{{ assignment.principalType === 'Group' ? 'Group' : (assignment.email ?? assignment.principalType) }}</small>
+                </div>
+                <span class="app-kind">{{ assignment.role ?? 'default access' }}</span>
+                @if (removing()?.assignment?.id === assignment.id) {
+                  <div class="access-confirm" role="group" [attr.aria-label]="'Confirm removing ' + assignment.name">
+                    <span>Remove?</span>
+                    <button type="button" class="button text-button" [disabled]="saving()" (click)="removing.set(null)">Cancel</button>
+                    <button type="button" class="button text-button danger" [disabled]="saving()" (click)="remove()">Remove</button>
+                  </div>
+                } @else {
+                  <button type="button" class="button icon-button tooltip-end catalogue-delete" [disabled]="saving()"
+                    [attr.aria-label]="'Remove ' + (assignment.role ?? 'access') + ' from ' + assignment.name"
+                    [hubTooltip]="'Remove ' + (assignment.role ?? 'access') + ' from ' + assignment.name" (click)="confirmRemove(app, assignment)">
+                    <span class="material-icons-outlined" aria-hidden="true">person_remove</span>
+                  </button>
+                }
+              </li>
+            } @empty {
+              <li class="empty">Nobody has a role in this application yet.</li>
+            }
+          </ul>
+        </section>
+      }
+
+      <section aria-labelledby="access-recent-heading">
+        <div class="section-heading"><h2 id="access-recent-heading"><span>Recent changes</span></h2></div>
+        <ol class="app-list">
+          @for (change of state.recent; track change.id) {
+            <li>
+              <div>
+                <span><bdi>{{ change.actor }}</bdi> {{ describe(change) }}</span>
+                <small>{{ change.at | date:'medium' }}</small>
+              </div>
+            </li>
+          } @empty {
+            <li class="empty">No changes have been made from the Hub yet.</li>
+          }
+        </ol>
+      </section>
+    </div>
+  }
+} @else {
+  <p role="status">Loading access…</p>
+}

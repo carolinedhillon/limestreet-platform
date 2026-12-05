@@ -2,9 +2,18 @@
   @if (content(); as article) {
     <article class="article-reader" aria-labelledby="article-title">
       <header class="article-intro">
-        <a class="article-back" href="/articles">
+        <a class="article-back" [href]="builder() ? '/studio' : '/articles'">
           <span class="material-icons-outlined" aria-hidden="true">arrow_back</span>All articles
         </a>
+        @if (builder()) {
+          <p class="article-builder" role="note">
+            <span>Builder preview</span>
+            <a [href]="'/articles/' + slug()">View public page</a>
+            @if (sourceUrl()) {
+              <a [href]="sourceUrl()" target="_blank" rel="noopener">Edit in Google Drive</a>
+            }
+          </p>
+        }
         <h1 id="article-title" [class.visually-hidden]="article.titleHidden"><span>{{ article.title }}</span></h1>
         @if (article.subtitle) { <p class="subtitle">{{ article.subtitle }}</p> }
       </header>
@@ -264,15 +273,86 @@
     </article>
   } @else if (!slug() && articles(); as entries) {
     <div>
-      <h1><span>Articles</span></h1>
-      <p class="context">Browse published Limestreet articles and explainers.</p>
-      <ul class="article-index">
+      <div class="articles-heading">
+        <div>
+          <h1><span>{{ builder() ? 'Article builder' : 'Articles' }}</span></h1>
+          <p class="context">{{ builder() ? 'Create and edit Drive articles. Published articles are listed at /articles.' : 'Browse published Limestreet articles and explainers.' }}</p>
+        </div>
+        @if (canManage()) {
+          <button type="button" class="button text-button primary article-add" aria-haspopup="dialog" (click)="openNew()">
+            <span class="material-icons-outlined" aria-hidden="true">add</span>New article
+          </button>
+        }
+      </div>
+      @if (notice(); as current) {
+        <p class="form-status article-notice" role="status" [attr.data-state]="current.state">{{ current.message }}</p>
+      }
+      @if (createdSnippet()) {
+        <pre class="article-snippet" aria-label="Catalogue entry to add to GOOGLE_DRIVE_ARTICLES"><code>{{ createdSnippet() }}</code></pre>
+      }
+      <ul class="article-index article-list">
         @for (entry of entries; track entry.slug) {
-          <li><a [href]="'/articles/' + entry.slug">{{ entry.title }}</a></li>
+          <li class="article-row">
+            <a [href]="articleUrl(entry.slug)">{{ entry.title }}</a>
+            @if (canManage() && entry.editUrl; as editUrl) {
+              <span class="article-actions">
+                <a class="article-edit" [href]="editUrl" target="_blank" rel="noopener" [attr.aria-label]="'Edit ' + entry.title + ' in Google Drive'">
+                  <span class="material-icons-outlined" aria-hidden="true">edit</span>
+                </a>
+                <button type="button" class="button icon-button tooltip-end article-delete" aria-haspopup="dialog"
+                  [hubTooltip]="'Delete ' + entry.title" (click)="requestDelete(entry)">
+                  <span class="material-icons-outlined" aria-hidden="true">delete</span>
+                </button>
+              </span>
+            }
+          </li>
         } @empty {
           <li>No articles have been published yet.</li>
         }
       </ul>
+      @if (canManage()) {
+        <dialog #newDialog class="catalogue-dialog" aria-labelledby="new-article-heading" (cancel)="holdWhileBusy($event, saving())">
+          <div class="catalogue-dialog-heading">
+            <h2 id="new-article-heading"><span>New article</span></h2>
+            <button type="button" class="button icon-button tooltip-end" hubTooltip="Close" [disabled]="saving()" (click)="closeNew()">
+              <span class="material-icons-outlined" aria-hidden="true">close</span>
+            </button>
+          </div>
+          <form #newForm="ngForm" (ngSubmit)="newForm.valid && newTitle.trim() && create()">
+            <fieldset [disabled]="saving()">
+              <label for="article-title">Title</label>
+              <input id="article-title" name="title" [ngModel]="newTitle" (ngModelChange)="titleChanged($event)" required maxlength="200" autocomplete="off" autofocus>
+              <label for="article-slug">Slug</label>
+              <input id="article-slug" name="slug" [ngModel]="newSlug" (ngModelChange)="slugChanged($event)" required maxlength="128"
+                pattern="[a-z0-9]+(-[a-z0-9]+)*" aria-describedby="article-slug-hint" autocapitalize="none" autocomplete="off" spellcheck="false">
+              <small id="article-slug-hint">Lowercase letters, numbers and hyphens. Used in the article address.</small>
+              @if (createError()) {
+                <p class="form-status" role="alert">{{ createError() }}</p>
+              }
+              <div class="catalogue-dialog-actions">
+                <button type="button" class="button text-button" (click)="closeNew()">Cancel</button>
+                <button type="submit" class="button text-button primary" [disabled]="newForm.invalid || !newTitle.trim()">{{ saving() ? 'Creating…' : 'Create in Drive' }}</button>
+              </div>
+            </fieldset>
+          </form>
+        </dialog>
+        <dialog #deleteDialog class="catalogue-dialog" role="alertdialog" aria-labelledby="delete-article-heading" aria-describedby="delete-article-detail"
+          (cancel)="holdWhileBusy($event, deleting())" (close)="pendingDelete.set(null)">
+          @if (pendingDelete(); as entry) {
+            <div class="catalogue-dialog-heading">
+              <h2 id="delete-article-heading"><span>Delete {{ entry.title }}?</span></h2>
+            </div>
+            <p id="delete-article-detail">This moves the article’s YAML file in Google Drive to the trash. Its entry in <code>GOOGLE_DRIVE_ARTICLES</code> must then be removed and the API restarted.</p>
+            @if (deleteError()) {
+              <p class="form-status" role="alert">{{ deleteError() }}</p>
+            }
+            <div class="catalogue-dialog-actions">
+              <button type="button" class="button text-button" [disabled]="deleting()" (click)="closeDelete()" autofocus>Cancel</button>
+              <button type="button" class="button text-button danger" [disabled]="deleting()" (click)="confirmDelete()">{{ deleting() ? 'Deleting…' : 'Delete article' }}</button>
+            </div>
+          }
+        </dialog>
+      }
     </div>
   } @else {
     <div>

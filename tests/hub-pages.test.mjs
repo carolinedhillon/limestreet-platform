@@ -20,9 +20,17 @@ test('Hub URLs resolve to their page only when a subpage pattern matches', () =>
   assert.equal(matchPage('/catalogue')?.path, 'catalogue');
   assert.equal(matchPage('/catalogue/programme-portal/setup/')?.path, 'catalogue');
   assert.equal(matchPage('/articles/offerings')?.path, 'articles');
+  assert.equal(matchPage('/studio/articles/month-end-close-ai-explainer')?.path, 'studio');
+  assert.equal(matchPage('/studio/articles')?.path, 'studio');
   assert.equal(matchPage('/catalogue/programme-portal'), undefined);
   assert.equal(matchPage('/drive/extra'), undefined);
   assert.equal(matchPage('/unknown'), undefined);
+});
+
+test('the article builder requires sign-in and catalogue registration', () => {
+  const studio = pages.find(page => page.path === 'studio');
+  assert.equal(studio?.public, undefined);
+  assert.equal(studio?.permission, 'catalogue:register');
 });
 
 test('Hub pages do not import other pages', async () => {

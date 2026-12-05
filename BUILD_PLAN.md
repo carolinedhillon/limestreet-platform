@@ -24,6 +24,7 @@ Sprint 1 has locked dependencies, passing Angular and NestJS builds on Node.js 2
 | LS-018 | AI | Gateway, evaluations, model budgets | Provider-neutral governed gateway, model allowlist, per-application budgets, tool-policy grants and persistent evaluation records are live in revision `limestreet-staging--c7e56b3ebd4e5-r46770490695-1` |
 | LS-019 | Marketplace | Approved versioned skills and templates | Immutable artifact metadata, approval/revocation lifecycle, per-application grants and install audit are live in revision `limestreet-staging--c1134e40a8e90-r46772097688-1` |
 | LS-020 | External access | Guest scope, expiry and separate gateway | Scoped one-time invitations, 24-hour default expiry, bearer guest sessions, redemption, revocation and access audit are live in revision `limestreet-staging--c1f0aefe4a122-r46773071414-1` |
+| LS-021 | Access management | Publishers manage Entra app roles from the Hub with audit | Allowlisted Graph assignment, guest invitation, self-removal guard and audit verified by unit tests; Hub page verified in desktop and mobile Playwright. Azure identity and Graph permissions not yet configured in staging |
 
 The Hub **Testing** view shows recorded Sprint 1 cases in five columns in a single horizontal row. Desktop checks cover status filters, case details and evidence in a dialog, sidebar controls, and the public landing and signed-in workspace. See the [Sprint 1 execution notes](docs/TESTING_DASHBOARD.md) for verification by objective.
 

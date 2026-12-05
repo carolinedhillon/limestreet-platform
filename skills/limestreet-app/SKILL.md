@@ -7,12 +7,12 @@ description: Set up, run and deploy a Limestreet application from its own reposi
 
 A Limestreet application is registered in the Limestreet catalogue and lives in its own Git repository, next to a checkout of the Limestreet platform. The platform provides the scripts that create, prepare and deploy the app. App code never goes into the platform repository.
 
-The request should give you the application's **ID**, **name**, whether it **has a backend**, and its **repository URL** if one exists. The catalogue setup page at `/catalogue/<app-id>/setup` shows the same details. If the ID or backend setting is missing, ask before you start.
+The request should give you the application's **ID**, **name**, and its **repository URL** if one exists. The catalogue setup page at `/catalogue/<app-id>/setup` shows the same details. If the ID is missing, ask before you start. This skill covers applications only. A catalogue **page** is a route in the Hub, built in the platform checkout with `node scripts/setup-page.mjs <id> "<name>"`.
 
 ## Ground rules
 
 - Ask the user before any step that acts outside this machine: creating or pushing a GitHub repository, creating Azure resources, changing DNS or starting a deployment. Reading state is fine.
-- Never change the app ID, the backend setting, requested capabilities or the hosting boundary in `limestreet.yaml` without the user's approval.
+- Never change the app ID, requested capabilities or the hosting boundary in `limestreet.yaml` without the user's approval.
 - Keep secrets, client data and employer-owned code out of every repository. `.env` files stay local and untracked. Do not print secrets or tokens.
 - Use synthetic data only. Keep local services bound to `127.0.0.1`.
 - Report command failures honestly with the relevant output. Do not claim a step worked without evidence.
@@ -25,7 +25,7 @@ Every app needs Node.js 22, Git and the GitHub CLI signed in to the user's organ
 node --version && git --version && gh auth status
 ```
 
-Apps with a backend also need Docker running, and the Azure CLI for staging:
+Every application needs Docker running and the Azure CLI for staging:
 
 ```sh
 docker info --format "{{.ServerVersion}}" && az account show --query name -o tsv
@@ -52,7 +52,7 @@ Quote the app name for the shell.
   node scripts/setup-app.mjs [--backend] <app-id> "<app name>"
   ```
 
-Pass `--backend` only when the app has a backend. The script checks that an existing directory's `limestreet.yaml` matches the ID and backend setting. It then installs and builds the app. For a backend app it also writes a local `.env` with a generated database password, starts the app's own PostgreSQL with Docker and runs the migrations.
+Pass `--backend`, because every application has a server and database. The script checks that an existing directory's `limestreet.yaml` matches the ID and backend setting. It then installs and builds the app. It also writes a local `.env` with a generated database password, starts the app's own PostgreSQL with Docker and runs the migrations.
 
 ## 4. Run it locally
 

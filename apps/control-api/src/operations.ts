@@ -1,8 +1,9 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { Controller, Get, Header } from '@nestjs/common';
+import { Controller, Get, Header, Post } from '@nestjs/common';
 import { access, Identity } from './auth';
+import { articlesFolderId, GoogleDriveClient } from './google-drive';
 import { Registry } from './registry';
 import { commitId, Publishing } from './releases';
 
@@ -47,7 +48,12 @@ export class OperationsController {
     : null;
   private readonly deployedAt = timestamp(process.env.LIMESTREET_DEPLOYED_AT);
 
-  constructor(private readonly registry: Registry, private readonly identity: Identity, private readonly publishing: Publishing) {}
+  constructor(
+    private readonly registry: Registry,
+    private readonly identity: Identity,
+    private readonly publishing: Publishing,
+    private readonly google: GoogleDriveClient,
+  ) {}
 
   @access('catalogue:read')
   @Get()
@@ -61,5 +67,15 @@ export class OperationsController {
       releaseStorage,
       deployment: { ...this.build, startedAt: this.startedAt, revision: this.revision, deployedAt: this.deployedAt },
     };
+  }
+
+  // Read-only: confirms the Drive key and articles folder without creating or changing files.
+  @access('catalogue:register')
+  @Post('drive-test')
+  @Header('Cache-Control', 'no-store')
+  async driveTest() {
+    const folderId = articlesFolderId();
+    const [serviceAccount, folder] = await Promise.all([this.google.serviceAccountEmail(), this.google.checkArticlesFolder(folderId)]);
+    return { checkedAt: new Date().toISOString(), serviceAccount, ...folder };
   }
 }

@@ -10,4 +10,5 @@ coverage/
 .limestreet/provisioning/
 key.json
 /keys/google.key.json
+/keys/limestreet-*.json
 /keys/client_secret*.json

@@ -16,6 +16,8 @@
   margin-bottom: 1.5rem;
   font-size: .875rem;
 }
+.article-builder { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin: -.75rem 0 1.5rem; font-size: .875rem; }
+.article-builder span { font-weight: 600; }
 .article-back .material-icons-outlined { font-size: 1rem; }
 .article-intro h1 { font-size: 1.375rem; text-wrap: balance; }
 .visually-hidden {
@@ -158,6 +160,13 @@ blockquote {
 .article-body footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--workspace-divider); color: var(--muted); font-size: .8125rem; }
 .article-index { list-style: none; padding: 0; margin-top: 1.25rem; }
 .article-index li { padding-block: .65rem; border-bottom: 1px solid var(--workspace-divider); }
+.articles-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.article-add { width: auto; padding-inline: .75rem; }
+.article-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.article-actions { display: inline-flex; align-items: center; gap: .25rem; flex: none; }
+.article-edit { display: inline-flex; padding: .25rem; color: inherit; }
+.article-notice { margin-top: 1rem; }
+.article-snippet { margin-top: 1rem; padding: .75rem; overflow-x: auto; background: var(--workspace-divider); font-size: .85rem; }
 .retry { width: auto; padding-inline: .75rem; margin-top: .75rem; }
 
 @media (min-width: 58rem) {

@@ -115,7 +115,7 @@ class Hub implements OnInit {
     };
     this.mobileViewport.addEventListener('change', onViewportChange);
     this.destroyRef.onDestroy(() => this.mobileViewport.removeEventListener('change', onViewportChange));
-    if (this.view !== 'home' && !this.publicPage) this.store.load();
+    if (this.view !== 'home') this.store.load();
   }
 
   signOut() {

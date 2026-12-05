@@ -22,6 +22,15 @@ type OperationsStatus = {
   };
 };
 
+type DriveCheck = {
+  checkedAt: string;
+  serviceAccount: string | null;
+  folderName: string;
+  canEdit: boolean;
+  canAddChildren: boolean;
+  sharedDrive: boolean;
+};
+
 @Component({
   selector: 'ls-operations',
   host: { class: 'hub-page' },
@@ -31,11 +40,15 @@ type OperationsStatus = {
 export class Operations implements OnInit {
   private readonly http = inject(HttpClient);
   readonly canRead = inject(SessionStore).canRead;
+  readonly canManageDrive = inject(SessionStore).canRegister;
   readonly ping = signal<{ status: Health; checkedAt: Date } | null>(null);
   readonly pingLoading = signal(false);
   readonly details = signal<OperationsStatus | null>(null);
   readonly detailsLoading = signal(false);
   readonly detailsError = signal('');
+  readonly drive = signal<DriveCheck | null>(null);
+  readonly driveLoading = signal(false);
+  readonly driveError = signal('');
 
   ngOnInit() {
     this.refresh();
@@ -44,6 +57,26 @@ export class Operations implements OnInit {
   refresh() {
     this.checkApi();
     if (this.canRead()) this.checkDetails();
+    if (this.canManageDrive()) this.testDrive();
+  }
+
+  testDrive() {
+    if (this.driveLoading()) return;
+    this.driveLoading.set(true);
+    this.driveError.set('');
+    this.http.post<DriveCheck>('/api/v1/operations/drive-test', {}, { timeout: 15000 }).subscribe({
+      next: data => {
+        this.drive.set(data);
+        this.driveLoading.set(false);
+      },
+      error: (error: HttpErrorResponse) => {
+        this.drive.set(null);
+        this.driveLoading.set(false);
+        this.driveError.set(typeof error.error?.message === 'string' && error.status < 500
+          ? error.error.message
+          : 'The Google Drive check could not run. Check the Control API, then test again.');
+      },
+    });
   }
 
   private checkApi() {

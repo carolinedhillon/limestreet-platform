@@ -3,7 +3,7 @@ import { Component, computed, inject, input, OnInit, signal } from '@angular/cor
 import { PageHeading } from '../../page-heading';
 import { SessionStore } from '../../session';
 import { Tooltip } from '../../tooltip';
-import { setupUrl, type AppRecord } from './apps';
+import { kindLabels, setupUrl, type AppRecord } from './apps';
 
 type SetupStep = { title: string; detail: string; command?: string };
 type SetupSection = { title: string; intro: string; start: number; steps: SetupStep[] };
@@ -12,7 +12,33 @@ function shellQuote(value: string) {
   return /^[\w./:-]+$/.test(value) ? value : "'" + value.replaceAll("'", "'\\''") + "'";
 }
 
+function pageSections(app: AppRecord): SetupSection[] {
+  return [
+    {
+      title: 'Before you start', intro: 'A page ships with the Hub. It lives in the platform repository, so it needs no repository, sign-in or database of its own.', start: 1,
+      steps: [{ title: 'Check your tools', detail: 'You need Node.js 22 and Git. Run the commands on this page from your platform checkout.', command: 'node --version && git --version' }],
+    },
+    {
+      title: 'Create the page', intro: 'Creates a placeholder route and registers it in the Hub. Safe to rerun.', start: 2,
+      steps: [{
+        title: 'Scaffold the route',
+        detail: 'Creates apps/hub/src/pages/' + app.id + ' with placeholder content and adds it to the Hub page registry.',
+        command: 'node scripts/setup-page.mjs ' + app.id + ' ' + shellQuote(app.name),
+      }],
+    },
+    {
+      title: 'Build it in VS Code', intro: 'Build the page with your coding agent in the platform checkout.', start: 3,
+      steps: [
+        { title: 'Open the platform in VS Code', detail: 'Open the platform checkout so the agent can see the Hub and the platform services.', command: 'code .' },
+        { title: 'Ask your agent to build the page', detail: 'Describe what the page should show. The agent can use Angular for the front end and the platform front-end and back-end services for data. Ask it to keep the placeholder route and its registry entry.' },
+        { title: 'Run the Hub locally', detail: 'Start the Hub and open the page at its route.', command: 'npm run dev --workspace apps/hub' },
+      ],
+    },
+  ];
+}
+
 function setupSections(app: AppRecord): SetupSection[] {
+  if (app.kind === 'page') return pageSections(app);
   const folder = '../' + app.id;
   const business = app.backend;
   const repo = '<org>/' + app.id;
@@ -107,11 +133,23 @@ function setupSections(app: AppRecord): SetupSection[] {
 }
 
 export function agentPrompt(app: AppRecord, origin: string) {
+  if (app.kind === 'page') {
+    return [
+      'Build the Limestreet page "' + app.name + '" in my platform checkout.',
+      '',
+      '- Page ID: ' + app.id,
+      '- Type: page, a Hub route with no repository, sign-in or database',
+      '- Setup guide: ' + origin + setupUrl(app),
+      '',
+      'Start from the placeholder route that the setup script created, use Angular and the platform services for data, and run the Hub locally so I can see the page.',
+      'Ask me before you change shared platform code or push to GitHub.',
+    ].join('\n');
+  }
   const lines = [
     'Use the limestreet-app skill to set up the Limestreet application "' + app.name + '".',
     '',
     '- Application ID: ' + app.id,
-    '- Backend: ' + (app.backend ? 'yes, with its own API and PostgreSQL database' : 'no, a static web app'),
+    '- Type: application, with its own repository, API and PostgreSQL database',
     '- Repository: ' + (app.repositoryUrl ?? 'none yet, create it from the Limestreet template'),
     '- Setup guide: ' + origin + setupUrl(app),
     '',
@@ -144,6 +182,11 @@ export class SetupPage implements OnInit {
     const app = this.setupApp();
     return app ? agentPrompt(app, window.location.origin) : '';
   });
+  readonly kindLabel = computed(() => {
+    const app = this.setupApp();
+    return app ? kindLabels[app.kind] : '';
+  });
+  readonly isApplication = computed(() => this.setupApp()?.kind === 'application');
   readonly installSkill = 'npx skills add limestreet-platform/platform --skill limestreet-app';
   readonly copiedCommand = signal<string | null>(null);
 

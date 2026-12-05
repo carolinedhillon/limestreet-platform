@@ -379,3 +379,23 @@ test('partial articles show contents links only for available sections', async (
   await expect(nav.getByRole('link', { name: 'Evidence paths' })).toHaveAttribute('href', '/articles/evidence-note#evidence');
   await expect(page.locator('#scenario, #toolkit, #investigation-map')).toHaveCount(0);
 });
+
+test('article builder adds management controls only under /studio', async ({ page }) => {
+  const entries = [{ slug, title: article.title, editUrl: 'https://drive.google.com/file/d/test/edit' }];
+  await page.route('**/api/v1/auth/session', route => route.fulfill({ json: { signedIn: true, permissions: ['catalogue:read', 'catalogue:register'] } }));
+  await page.route('**/api/v1/drive/articles/manage', route => route.fulfill({ json: entries }));
+  await page.route('**/api/v1/drive/articles', route => route.fulfill({ json: entries.map(({ slug, title }) => ({ slug, title })) }));
+  await page.route(endpoint, route => route.fulfill({ json: { article, sourceUrl } }));
+
+  await page.goto('/articles');
+  await expect(page.locator('.article-row a').first()).toHaveAttribute('href', path);
+  await expect(page.locator('.article-edit, .article-add')).toHaveCount(0);
+
+  await page.goto('/studio');
+  await expect(page.locator('.article-edit')).toHaveAttribute('href', entries[0].editUrl);
+  await expect(page.locator('.article-row a').first()).toHaveAttribute('href', '/studio' + path);
+
+  await page.goto('/studio' + path);
+  await expect(page.getByRole('link', { name: 'View public page' })).toHaveAttribute('href', path);
+  await expect(page.getByRole('link', { name: 'Edit in Google Drive' })).toHaveAttribute('href', sourceUrl);
+});

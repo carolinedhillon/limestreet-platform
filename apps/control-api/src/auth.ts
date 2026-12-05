@@ -14,11 +14,13 @@ import { createPool } from './database';
 type Permission =
   'catalogue:read' | 'catalogue:register' | 'release:publish' |
   'connector:manage' | 'execution:submit' | 'execution:worker' | 'execution:audit' |
-  'agent:manage' | 'ai:use' | 'ai:manage' | 'marketplace:manage' | 'external:manage';
+  'agent:manage' | 'ai:use' | 'ai:manage' | 'marketplace:manage' | 'external:manage' | 'access:manage';
 type Access = Permission | 'public';
-type ReturnView = 'progress' | 'releases' | 'testing' | 'operations' | 'architecture' | 'drive' | 'logos';
+type ReturnView = 'progress' | 'releases' | 'testing' | 'operations' | 'architecture' | 'drive' | 'logos' | 'access';
 type PendingLogin = { state: string; nonce: string; verifier: string; expiresAt: number; progress?: boolean; view?: ReturnView };
-type Member = { permissions: Permission[]; expiresAt: number; displayName?: string };
+type Member = { permissions: Permission[]; expiresAt: number; displayName?: string; subject?: string; objectId?: string };
+/** The signed-in person recorded against audited changes. */
+export type Actor = { subject: string; name: string; objectId?: string };
 
 declare module 'express-session' {
   interface SessionData {
@@ -28,7 +30,7 @@ declare module 'express-session' {
 }
 
 function isReturnView(view: unknown): view is ReturnView {
-  return view === 'progress' || view === 'releases' || view === 'testing' || view === 'operations' || view === 'architecture' || view === 'drive' || view === 'logos';
+  return view === 'progress' || view === 'releases' || view === 'testing' || view === 'operations' || view === 'architecture' || view === 'drive' || view === 'logos' || view === 'access';
 }
 
 const policy = Symbol('route-access');
@@ -39,7 +41,7 @@ export const catalogueToken = () => SetMetadata(cataloguePolicy, true);
 const permissions: Permission[] = [
   'catalogue:read', 'catalogue:register', 'release:publish',
   'connector:manage', 'execution:submit', 'execution:worker', 'execution:audit',
-  'agent:manage', 'ai:use', 'ai:manage', 'marketplace:manage', 'external:manage',
+  'agent:manage', 'ai:use', 'ai:manage', 'marketplace:manage', 'external:manage', 'access:manage',
 ];
 const lifetime = 60 * 60 * 1_000;
 const callbackPath = '/api/v1/auth/callback';
@@ -86,6 +88,7 @@ function rolePermissions(roles: unknown): Permission[] {
     granted.push('ai:manage');
     granted.push('marketplace:manage');
     granted.push('external:manage');
+    granted.push('access:manage');
   }
   if (roles.includes('worker')) granted.push('execution:worker');
   return granted;
@@ -182,9 +185,21 @@ export class Identity implements OnModuleDestroy {
     const signedIn = !!member && member.expiresAt > Date.now();
     return {
       mode: this.mode,
+      environment: process.env.NODE_ENV === 'production' ? 'production' : 'local',
       signedIn: this.local || signedIn,
       permissions: this.local ? permissions : signedIn ? member.permissions : [],
       ...(signedIn && member.displayName ? { displayName: member.displayName } : {}),
+    };
+  }
+
+  actor(request: Request): Actor {
+    if (this.local) return { subject: 'local-development', name: 'Local development' };
+    const member = request.session?.member;
+    if (!member?.subject || member.expiresAt <= Date.now()) throw new UnauthorizedException('Sign in to continue');
+    return {
+      subject: member.subject,
+      name: member.displayName ?? member.subject,
+      ...(member.objectId ? { objectId: member.objectId } : {}),
     };
   }
 
@@ -237,11 +252,14 @@ export class Identity implements OnModuleDestroy {
     }
     if (!claims?.sub) throw new UnauthorizedException('Sign-in returned no identity');
     const displayName = typeof claims.name === 'string' ? claims.name.trim() : '';
+    const objectId = typeof claims.oid === 'string' ? claims.oid : undefined;
     await sessionOperation(done => request.session.regenerate(done));
     request.session.member = {
       permissions: rolePermissions(claims[this.rolesClaim]),
       expiresAt: Date.now() + lifetime,
       ...(displayName ? { displayName } : {}),
+      subject: claims.sub,
+      ...(objectId ? { objectId } : {}),
     };
     await sessionOperation(done => request.session.save(done));
     const view = login.view ?? (login.progress ? 'progress' : undefined);

@@ -4,10 +4,11 @@ import {
 import { loopback } from './auth';
 import { createPool } from './database';
 
-const fields = 'id, name, backend, repository_url AS "repositoryUrl"';
+const fields = 'id, name, kind, backend, repository_url AS "repositoryUrl"';
 const registryProbe = 'SELECT ' + fields + ' FROM applications LIMIT 0';
 const legacyProfiles = { experience: false, business: true, intelligent: true } as const;
-type AppRecord = { id: string; name: string; backend: boolean; repositoryUrl?: string };
+type Kind = 'page' | 'application';
+type AppRecord = { id: string; name: string; kind: Kind; backend: boolean; repositoryUrl?: string };
 type AppRow = Omit<AppRecord, 'repositoryUrl'> & { repositoryUrl: string | null };
 
 function toRecord({ repositoryUrl, ...record }: AppRow): AppRecord {
@@ -27,24 +28,32 @@ function validateRepositoryUrl(value: unknown): string {
 // Older shared catalogues still send the retired profile field.
 function readBackend(backend: unknown, profile: unknown): boolean | undefined {
   if (typeof backend === 'boolean') return backend;
-  if (backend === undefined && typeof profile === 'string' && Object.hasOwn(legacyProfiles, profile)) {
+  if (backend !== undefined) throw new BadRequestException('Invalid id, name or kind');
+  if (typeof profile === 'string' && Object.hasOwn(legacyProfiles, profile)) {
     return legacyProfiles[profile as keyof typeof legacyProfiles];
   }
   return undefined;
+}
+
+// Only applications have a backend, so a missing kind is derived from it for older catalogues.
+function readKind(kind: unknown, backend: boolean | undefined): Kind | undefined {
+  if (kind === undefined) return backend === undefined ? undefined : backend ? 'application' : 'page';
+  if (kind !== 'page' && kind !== 'application') return undefined;
+  return backend === undefined || backend === (kind === 'application') ? kind : undefined;
 }
 
 export function validateRegistration(body: unknown): AppRecord {
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
     throw new BadRequestException('Invalid body');
   }
-  const { id, name, backend: requestedBackend, profile, repositoryUrl } = body as Record<string, unknown>;
-  const backend = readBackend(requestedBackend, profile);
+  const { id, name, kind: requestedKind, backend: requestedBackend, profile, repositoryUrl } = body as Record<string, unknown>;
+  const kind = readKind(requestedKind, readBackend(requestedBackend, profile));
   if (typeof id !== 'string' || !/^[a-z0-9][a-z0-9-]{0,62}$/.test(id) ||
       typeof name !== 'string' || !name.trim() || name.length > 120 ||
-      name.includes('\u0000') || backend === undefined) {
-    throw new BadRequestException('Invalid id, name or backend');
+      name.includes('\u0000') || kind === undefined) {
+    throw new BadRequestException('Invalid id, name or kind');
   }
-  const record = { id, name: name.trim(), backend };
+  const record = { id, name: name.trim(), kind, backend: kind === 'application' };
   return repositoryUrl === undefined ? record : { ...record, repositoryUrl: validateRepositoryUrl(repositoryUrl) };
 }
 
@@ -117,8 +126,8 @@ export class Registry implements OnModuleInit, OnModuleDestroy {
   async create(app: AppRecord) {
     if (!this.pool) return this.fromUpstream(await this.remote('POST', app));
     const { rows } = await this.pool.query<AppRow>(
-      'INSERT INTO applications (id, name, backend, repository_url) VALUES ($1, $2, $3, $4) ON CONFLICT (id) DO NOTHING RETURNING ' + fields,
-      [app.id, app.name, app.backend, app.repositoryUrl ?? null],
+      'INSERT INTO applications (id, name, kind, backend, repository_url) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (id) DO NOTHING RETURNING ' + fields,
+      [app.id, app.name, app.kind, app.backend, app.repositoryUrl ?? null],
     );
     if (!rows.length) throw new ConflictException('Application exists');
     return toRecord(rows[0]);
@@ -157,7 +166,7 @@ export class Registry implements OnModuleInit, OnModuleDestroy {
       throw new BadGatewayException('The shared catalogue is unavailable');
     }
     if (response.status === 409) throw new ConflictException('Application exists');
-    if (response.status === 400) throw new BadRequestException('Invalid id, name or backend');
+    if (response.status === 400) throw new BadRequestException('Invalid id, name or kind');
     if (response.status === 404 && method === 'DELETE') throw new NotFoundException('Application not found');
     if (!response.ok) throw new BadGatewayException('The shared catalogue is unavailable');
     if (method === 'DELETE') return undefined;

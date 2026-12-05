@@ -1,7 +1,18 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { afterNextRender, Component, computed, DestroyRef, inject, Injector, input, OnInit, signal } from '@angular/core';
+import { afterNextRender, Component, computed, DestroyRef, effect, ElementRef, inject, Injector, input, OnInit, signal, untracked, viewChild } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { ClientLogos } from '../../client-logos';
+import { SessionStore } from '../../session';
+import { Tooltip } from '../../tooltip';
+
+type ArticleEntry = { slug: string; title: string; editUrl?: string };
+type ArticleNotice = { message: string; state: 'healthy' | 'unavailable' };
+
+const api = '/api/v1/drive/articles';
+
+const slugify = (value: string) => value.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 128).replace(/-+$/, '');
 
 type ArticleContent = {
   title: string;
@@ -50,7 +61,7 @@ type ContentsEntry = SectionLink & { children: SectionLink[] };
 
 @Component({
   selector: 'ls-article',
-  imports: [NgTemplateOutlet, ClientLogos],
+  imports: [FormsModule, NgTemplateOutlet, ClientLogos, Tooltip],
   templateUrl: './article.html',
   styleUrl: './article.css',
 })
@@ -58,8 +69,24 @@ export class Article implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly session = inject(SessionStore);
+  private readonly newDialog = viewChild<ElementRef<HTMLDialogElement>>('newDialog');
+  private readonly deleteDialog = viewChild<ElementRef<HTMLDialogElement>>('deleteDialog');
   readonly slug = input<string | null | undefined>(null);
-  readonly articles = signal<{ slug: string; title: string }[] | null>(null);
+  readonly builder = input(false);
+  readonly canManage = computed(() => this.builder() && this.session.canRegister());
+  readonly articles = signal<ArticleEntry[] | null>(null);
+  readonly notice = signal<ArticleNotice | null>(null);
+  readonly createdSnippet = signal('');
+  readonly saving = signal(false);
+  readonly createError = signal('');
+  readonly pendingDelete = signal<ArticleEntry | null>(null);
+  readonly deleting = signal(false);
+  readonly deleteError = signal('');
+  private slugEdited = false;
+  private indexManaged: boolean | null = null;
+  newTitle = '';
+  newSlug = '';
   readonly content = signal<ArticleContent | null>(null);
   readonly sourceUrl = signal('');
   readonly error = signal('');
@@ -107,19 +134,139 @@ export class Article implements OnInit {
     this.load();
   }
 
+  constructor() {
+    // Session permissions arrive after the page loads, so the list is refreshed once management becomes available.
+    effect(() => {
+      const manage = this.canManage();
+      untracked(() => {
+        if (!this.slug() && this.indexManaged !== manage) this.loadIndex();
+      });
+    });
+  }
+
+  private loadIndex(force = false) {
+    const managed = this.canManage();
+    if (!force && this.indexManaged === managed) return;
+    this.indexManaged = managed;
+    this.http.get<ArticleEntry[]>(managed ? api + '/manage' : api).subscribe({
+      next: articles => {
+        if (this.indexManaged === managed) this.articles.set(articles);
+      },
+      error: (error: HttpErrorResponse) => this.showError(error),
+    });
+  }
+
+  openNew() {
+    if (!this.canManage()) return;
+    this.newTitle = '';
+    this.newSlug = '';
+    this.slugEdited = false;
+    this.createError.set('');
+    this.newDialog()?.nativeElement.showModal();
+  }
+
+  titleChanged(title: string) {
+    this.newTitle = title;
+    if (!this.slugEdited) this.newSlug = slugify(title);
+  }
+
+  slugChanged(slug: string) {
+    this.newSlug = slug;
+    this.slugEdited = !!slug;
+  }
+
+  holdWhileBusy(event: Event, busy: boolean) {
+    if (busy) event.preventDefault();
+  }
+
+  closeNew() {
+    if (!this.saving()) this.newDialog()?.nativeElement.close();
+  }
+
+  create() {
+    if (this.saving() || !this.canManage()) return;
+    this.saving.set(true);
+    this.createError.set('');
+    this.http.post<ArticleEntry & { catalogueEntry: ArticleEntry }>(api, { slug: this.newSlug, title: this.newTitle.trim() }).subscribe({
+      next: created => {
+        this.saving.set(false);
+        this.newDialog()?.nativeElement.close();
+        this.notice.set({
+          message: created.title + ' was created in Google Drive. Add this entry to GOOGLE_DRIVE_ARTICLES and restart the API to publish it.',
+          state: 'healthy',
+        });
+        this.createdSnippet.set(JSON.stringify(created.catalogueEntry, null, 2));
+      },
+      error: (error: HttpErrorResponse) => {
+        this.saving.set(false);
+        if (error.status === 401 || error.status === 403) {
+          this.newDialog()?.nativeElement.close();
+          this.notice.set({ message: 'Your access changed. Check your permissions before retrying.', state: 'unavailable' });
+          return;
+        }
+        this.createError.set(error.status === 409
+          ? 'An article with this slug already exists.'
+          : error.status === 400
+            ? 'Check the slug and title.'
+            : 'The article could not be created. Check the articles folder in Google Drive and try again.');
+      },
+    });
+  }
+
+  requestDelete(entry: ArticleEntry) {
+    if (!this.canManage()) return;
+    this.deleteError.set('');
+    this.pendingDelete.set(entry);
+    afterNextRender(() => this.deleteDialog()?.nativeElement.showModal(), { injector: this.injector });
+  }
+
+  closeDelete() {
+    if (!this.deleting()) this.deleteDialog()?.nativeElement.close();
+  }
+
+  confirmDelete() {
+    const entry = this.pendingDelete();
+    if (!entry || this.deleting() || !this.canManage()) return;
+    this.deleting.set(true);
+    this.deleteError.set('');
+    this.http.delete<unknown>(api + '/' + encodeURIComponent(entry.slug)).subscribe({
+      next: () => {
+        this.deleting.set(false);
+        this.deleteDialog()?.nativeElement.close();
+        this.createdSnippet.set('');
+        this.notice.set({
+          message: entry.title + ' was moved to the Google Drive trash. Remove its entry from GOOGLE_DRIVE_ARTICLES and restart the API to stop listing it.',
+          state: 'healthy',
+        });
+      },
+      error: (error: HttpErrorResponse) => {
+        this.deleting.set(false);
+        if (error.status === 404) {
+          this.deleteDialog()?.nativeElement.close();
+          this.notice.set({ message: entry.title + ' was not found. The list has been refreshed.', state: 'unavailable' });
+          this.loadIndex(true);
+
+          this.notice.set({ message: 'Your access changed. Check your permissions before retrying.', state: 'unavailable' });
+          return;
+        }
+        this.deleteError.set(entry.title + ' could not be deleted. Check the Drive file and try again.');
+      },
+    });
+  }
+
+  articleUrl(slug: string) {
+    return (this.builder() ? '/studio/articles/' : '/articles/') + slug;
+  }
+
   sectionUrl(id: string) {
     return window.location.pathname + '#' + id;
   }
 
   load() {
     this.error.set('');
-    const api = '/api/v1/drive/articles';
     const slug = this.slug();
     if (!slug) {
-      this.http.get<{ slug: string; title: string }[]>(api).subscribe({
-        next: articles => this.articles.set(articles),
-        error: (error: HttpErrorResponse) => this.showError(error),
-      });
+      this.loadIndex();
       document.title = 'Articles | Limestreet';
       return;
     }

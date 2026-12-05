@@ -4,6 +4,7 @@ import type { Permission } from './pages/registry';
 
 export type Session = {
   mode: 'local' | 'oidc';
+  environment: 'local' | 'production';
   signedIn: boolean;
   displayName?: string;
   permissions: Permission[];
@@ -18,6 +19,7 @@ export class SessionStore {
   readonly canRegister = computed(() => this.can('catalogue:register'));
   readonly canPublish = computed(() => this.can('release:publish'));
   readonly canManageLogos = computed(() => this.can('connector:manage'));
+  readonly canManageAccess = computed(() => this.can('access:manage'));
 
   can(permission: Permission) {
     return this.session()?.permissions.includes(permission) ?? false;

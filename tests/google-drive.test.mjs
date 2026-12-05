@@ -1,13 +1,19 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
-import { DriveConnections, GoogleDriveClient } from '../apps/control-api/dist/google-drive.js';
+import { parse } from 'yaml';
+import { articleTemplate, DriveConnections, GoogleDriveClient } from '../apps/control-api/dist/google-drive.js';
 
 const client = {
   clientId: 'test.apps.googleusercontent.com',
   clientSecret: 'fixture',
   redirectUri: 'http://localhost:4200/api/v1/drive/callback',
 };
+
+test('a new article template keeps quotes and colons in the title as valid YAML', () => {
+  const title = 'Claims: "close" & reserves\nnext line';
+  assert.equal(parse(articleTemplate(title)).title, title);
+});
 
 test('binds consent to one browser and exchanges a matching state only once', async () => {
   const exchanges = [];
@@ -93,6 +99,20 @@ test('requests only untrashed file metadata from the Google Drive API', async t 
   assert.deepEqual(await new GoogleDriveClient().list('fixture'), { files: [], nextPageToken: 'more' });
 });
 
+test('the articles folder check reports edit rights and whether it is in a Shared Drive, without writing', async t => {
+  t.mock.method(GoogleDriveClient.prototype, 'folderToken', async () => 'fixture');
+  const requests = [];
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    requests.push({ method: options.method ?? 'GET', url: url.toString() });
+    return Response.json({ name: 'limestreet', mimeType: 'application/vnd.google-apps.folder', capabilities: { canEdit: true, canAddChildren: false } });
+  });
+  assert.deepEqual(await new GoogleDriveClient().checkArticlesFolder('folder-1'), {
+    folderName: 'limestreet', canEdit: true, canAddChildren: false, sharedDrive: false,
+  });
+  assert.deepEqual(requests.map(request => request.method), ['GET']);
+  assert.match(decodeURIComponent(requests[0].url), /fields=name,mimeType,trashed,driveId,capabilities\(canEdit,canAddChildren\)/);
+});
+
 test('publishes multiple articles by slug without exposing Drive IDs in the index', async t => {
   const { DriveController } = await import('../apps/control-api/dist/google-drive.js');
   const previous = process.env.GOOGLE_DRIVE_ARTICLES;
@@ -109,6 +129,7 @@ test('publishes multiple articles by slug without exposing Drive IDs in the inde
   const controller = new DriveController(null, null, { readArticle: id => { read.push(id); return id; } });
   assert.deepEqual(controller.articles(), [...entries.map(({ slug, title }) => ({ slug, title })), { slug: 'offerings', title: 'Offerings' }]);
   assert.equal(controller.article('finance-controls'), 'drive-file-2');
+  assert.deepEqual(controller.manageArticles()[1], { slug: 'finance-controls', title: 'Finance controls', editUrl: 'https://drive.google.com/file/d/drive-file-2/edit' });
   assert.throws(() => controller.article('drive-file-1'), /Article not found/);
   assert.deepEqual(read, ['drive-file-2']);
   const offerings = { slug: 'offerings', title: 'Our practice', fileId: 'drive-offerings' };
