@@ -20,7 +20,8 @@ async function start() {
   const app = await createApp();
   const hubDirectory = resolve(__dirname, '../apps/hub/dist/browser');
   app.useStaticAssets(hubDirectory);
-  app.getHttpAdapter().get(/^\/(?:articles(?:\/[^/]+)?|catalogue(?:\/[a-z0-9-]+\/setup)?)\/?$/, (_request, response) => {
+  // Hub page routes have no file extension; static assets do and are served above.
+  app.getHttpAdapter().get(/^\/(?!api(?:\/|$))[a-z0-9-]+(?:\/[a-z0-9-]+){0,2}\/?$/, (_request, response) => {
     response.sendFile(resolve(hubDirectory, 'index.html'));
   });
   await app.listen(0, '127.0.0.1');

@@ -12,20 +12,16 @@ const source = readFileSync(
 );
 const validate = new Ajv2020({ allErrors: true }).compile(schema);
 
-test('manifest schema declares all three profiles', () => {
-  assert.deepEqual(schema.properties.spec.properties.profile.enum, ['experience', 'business', 'intelligent']);
-});
-
 test('Discussion Studio manifest satisfies the complete v1alpha1 schema', () => {
   assert.equal(validate(parse(source)), true, JSON.stringify(validate.errors));
 });
 
-test('manifest schema rejects invalid versions, metadata, profiles, and presentation', () => {
+test('manifest schema rejects invalid versions, metadata, backend, and presentation', () => {
   const manifest = parse(source);
   manifest.apiVersion = 'limestreet.io/v2';
   manifest.metadata.id = 'Invalid ID';
   delete manifest.metadata.name;
-  manifest.spec.profile = 'unknown';
+  manifest.spec.backend = 'unknown';
   manifest.spec.presentation = ['standalone', 'standalone'];
   manifest.spec.unexpected = true;
 
@@ -35,7 +31,7 @@ test('manifest schema rejects invalid versions, metadata, profiles, and presenta
     ['/apiVersion', 'const'],
     ['/metadata', 'required'],
     ['/metadata/id', 'pattern'],
-    ['/spec/profile', 'enum'],
+    ['/spec/backend', 'type'],
     ['/spec/presentation', 'uniqueItems'],
     ['/spec', 'additionalProperties'],
   ]) {

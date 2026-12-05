@@ -157,6 +157,7 @@ body:has(.article-layout .offering-columns) .topbar-article { padding-inline: ma
   margin: var(--workspace-top-gap) auto 5rem;
 }
 .workspace-main { flex: 1 1 auto; min-width: 0; width: 100%; margin: 0; }
+.hub-page, ls-page-heading { display: block; }
 .workspace-sidebar { flex: 0 0 12rem; }
 .sidebar-compact { gap: 1.25rem; }
 .sidebar-compact .workspace-sidebar { flex-basis: 2.25rem; }
@@ -280,7 +281,7 @@ body:has(.article-layout .offering-columns) .topbar-article { padding-inline: ma
   .catalogue-filter { flex: 1 1 9rem; }
   .catalogue-add { flex: 1 1 100%; }
   .app-list.catalogue-list li { grid-template-columns: minmax(0, 1fr) auto; }
-  .catalogue-list .profile { grid-row: 2; }
+  .catalogue-list .app-backend { grid-row: 2; }
   .catalogue-list .catalogue-actions { grid-column: 2; grid-row: 1 / span 2; }
 }
 
@@ -308,7 +309,7 @@ body:has(.article-layout .offering-columns) .topbar-article { padding-inline: ma
 .setup-command { display: flex; align-items: stretch; border: 1px solid var(--workspace-divider); background: var(--tint); }
 .setup-command code { flex: 1; min-width: 0; padding: .5rem .75rem; color: var(--ink); font-family: var(--font-mono); white-space: pre-wrap; }
 .setup-command .button { flex: none; min-height: 0; border-width: 0 0 0 1px; }
-.profile { flex-shrink: 0; color: var(--muted); font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .12em; text-transform: uppercase; }
+.app-backend { flex-shrink: 0; color: var(--muted); font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .12em; text-transform: uppercase; }
 .empty { margin-block: .75rem; color: var(--muted); }
 .empty p { margin-bottom: .75rem; }
 form { max-width: 30rem; }

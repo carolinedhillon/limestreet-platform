@@ -18,9 +18,9 @@ const validate = new Ajv2020({ allErrors: true }).compile(JSON.parse(schemaText)
 if (!validate(manifest)) {
   throw new Error('Invalid Discussion Studio manifest: ' + JSON.stringify(validate.errors));
 }
-if (manifest.spec.profile !== 'experience' || !manifest.spec.presentation.includes('standalone') ||
+if (manifest.spec.backend !== false || !manifest.spec.presentation.includes('standalone') ||
     manifest.spec.requestedCapabilities?.length) {
-  throw new Error('The reference release requires a standalone experience with no requested capabilities');
+  throw new Error('The reference release requires a standalone app without a backend or requested capabilities');
 }
 const sourceCommit = execFileSync('git', ['rev-parse', 'HEAD'], {
   cwd: new URL('../', import.meta.url), encoding: 'utf8',

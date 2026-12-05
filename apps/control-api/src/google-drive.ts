@@ -330,7 +330,7 @@ export class DriveController {
     } catch (error) {
       if (!(error instanceof BadGatewayException || error instanceof ConflictException)) throw error;
     }
-    response.redirect(303, connected ? '/?view=drive' : '/?view=drive&connection=failed');
+    response.redirect(303, connected ? '/drive' : '/drive?connection=failed');
   }
 
   @access('public')

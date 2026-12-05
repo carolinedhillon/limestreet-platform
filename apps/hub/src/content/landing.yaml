@@ -110,7 +110,7 @@ engine:
     - name: Catalogue & registry
       icon: apps
       points:
-        - Every application gets a stable ID and profile in your firm’s own PostgreSQL registry.
+        - Every application gets a stable ID in your firm’s own PostgreSQL registry.
         - New apps can be provisioned as standalone GitHub repositories that build and deploy independently.
     - name: Preview & release
       icon: publish
@@ -146,7 +146,7 @@ levels:
       text: Tailor skills, templates and review criteria while the shared services and approved connections stay underneath.
     - icon: construction
       title: Turn expertise into an application
-      text: Register an Experience or Business app with its own origin, preview and release. Intelligent apps with approved AI are coming next.
+      text: Add a page inside the Hub, or register an application with its own repository, origin, preview and release.
 
 examples:
   icon: widgets
@@ -332,7 +332,7 @@ release:
   lede: Each application builds and deploys independently, on its own origin and schedule.
   steps:
     - title: Register
-      text: Add the application to the catalogue with its name, ID and profile.
+      text: Add the application to the catalogue with its name, ID and whether it has a backend.
     - title: Preview
       text: Review the verified build on a versioned URL while the current release stays live.
     - title: Release

@@ -80,7 +80,7 @@ export async function createBusinessAppFixture({ name = 'Business Runtime', lega
   try {
     await admin.query('CREATE SCHEMA ' + schema);
     schemaCreated = true;
-    execFileSync(process.execPath, ['scripts/provision-app.mjs', '--profile', 'business', 'business-runtime', name, parent], { cwd: root });
+    execFileSync(process.execPath, ['scripts/provision-app.mjs', '--backend', 'business-runtime', name, parent], { cwd: root });
     const source = join(parent, 'business-runtime');
     const port = await freePort();
     const origin = new URL((packaged ? 'https' : 'http') + '://127.0.0.1:' + port);

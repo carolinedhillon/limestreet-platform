@@ -1,6 +1,6 @@
 # Sprint 1 testing dashboard
 
-In the Hub, open **Testing** from the navigation or **Plan & progress**. The view reads a versioned results snapshot. Update the [case records](../apps/hub/src/testing-cases.ts) with the new execution date, outcome and evidence after each verification round.
+In the Hub, open **Testing** from the navigation or **Plan & progress**. The view reads a versioned results snapshot. Update the [case records](../apps/hub/src/pages/testing/testing-cases.ts) with the new execution date, outcome and evidence after each verification round.
 
 **Initial baseline** · 30 November 2026 · `sprint-1/foundation` · `a8912e9`
 

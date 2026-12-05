@@ -1,3 +1,3 @@
-INSERT INTO applications (id, name, profile)
-VALUES ('discussion-studio', 'Discussion Studio', 'experience')
+INSERT INTO applications (id, name, backend)
+VALUES ('discussion-studio', 'Discussion Studio', false)
 ON CONFLICT (id) DO NOTHING;

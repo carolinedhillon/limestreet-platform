@@ -245,7 +245,7 @@ export class Identity implements OnModuleDestroy {
     };
     await sessionOperation(done => request.session.save(done));
     const view = login.view ?? (login.progress ? 'progress' : undefined);
-    response.redirect(isReturnView(view) ? '/?view=' + view : '/catalogue');
+    response.redirect(isReturnView(view) ? '/' + view : '/catalogue');
   }
 
   async signOut(request: Request, response: Response) {

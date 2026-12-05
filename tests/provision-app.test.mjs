@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -26,7 +26,7 @@ test('local provisioning creates a Git repository with a valid manifest and inde
   const manifest = parse(await readFile(join(repository, 'limestreet.yaml'), 'utf8'));
   assert.equal(validate(manifest), true, JSON.stringify(validate.errors));
   assert.deepEqual(manifest.metadata, { id: 'team-notes', name });
-  assert.deepEqual(manifest.spec, { profile: 'experience', presentation: ['standalone'], requestedCapabilities: [] });
+  assert.deepEqual(manifest.spec, { backend: false, presentation: ['standalone'], requestedCapabilities: [] });
 
   const workspace = JSON.parse(await readFile(join(repository, 'studio.code-workspace'), 'utf8'));
   assert.deepEqual(workspace.folders, [{ path: '.' }]);
@@ -76,15 +76,15 @@ test('local provisioning rejects invalid inputs before creating a repository', a
   assert.deepEqual(await readdir(parent), []);
 });
 
-test('local Business provisioning includes an independent runtime, lockfile and Studio tasks', async t => {
+test('local provisioning with a backend includes an independent runtime, lockfile and Studio tasks', async t => {
   const parent = await mkdtemp(join(tmpdir(), 'limestreet-business-'));
   t.after(() => rm(parent, { recursive: true, force: true }));
-  const args = ['scripts/provision-app.mjs', '--profile', 'business', 'business-test', 'Business Test', parent];
+  const args = ['scripts/provision-app.mjs', '--backend', 'business-test', 'Business Test', parent];
   execFileSync(process.execPath, args, { cwd: root });
   const repository = join(parent, 'business-test');
   const manifest = parse(await readFile(join(repository, 'limestreet.yaml'), 'utf8'));
   assert.equal(validate(manifest), true, JSON.stringify(validate.errors));
-  assert.deepEqual(manifest.spec, { profile: 'business', presentation: ['standalone'], requestedCapabilities: [] });
+  assert.deepEqual(manifest.spec, { backend: true, presentation: ['standalone'], requestedCapabilities: [] });
 
   const pkg = JSON.parse(await readFile(join(repository, 'package.json'), 'utf8'));
   const lock = JSON.parse(await readFile(join(repository, 'package-lock.json'), 'utf8'));
@@ -105,24 +105,24 @@ test('local Business provisioning includes an independent runtime, lockfile and 
   assert.match(workflow.jobs['deploy-staging'].if, /vars\.AZURE_CLIENT_ID != ''/);
   assert.equal(workflow.jobs['deploy-staging'].permissions['id-token'], 'write');
   assert.match(await readFile(join(repository, 'Dockerfile'), 'utf8'), /TLS_MODE=ingress/);
-  const invalid = spawnSync(process.execPath, [...args.slice(0, 2), 'intelligent', ...args.slice(3)], { cwd: root, encoding: 'utf8' });
-  assert.equal(invalid.status, 1);
-  assert.match(invalid.stderr, /supported local profiles/i);
 });
 
-test('setup script builds a new app, reuses it on rerun and rejects a different profile', async t => {
+test('setup script builds a new app, reuses it on rerun and rejects a different backend setting', async t => {
   const parent = await mkdtemp(join(tmpdir(), 'limestreet-setup-'));
   t.after(() => rm(parent, { recursive: true, force: true }));
-  const setup = profile => spawnSync(process.execPath, ['scripts/setup-app.mjs', '--profile', profile, '--dir', parent, 'setup-notes', 'Setup Notes'], { cwd: root, encoding: 'utf8' });
-  const first = setup('experience');
+  const setup = (...flags) => spawnSync(process.execPath, ['scripts/setup-app.mjs', ...flags, '--dir', parent, 'setup-notes', 'Setup Notes'], { cwd: root, encoding: 'utf8' });
+  const first = setup();
   assert.equal(first.status, 0, first.stderr);
   assert.deepEqual(await readdir(join(parent, 'setup-notes/dist')), ['index.html']);
-  const rerun = setup('experience');
+  const manifestPath = join(parent, 'setup-notes/limestreet.yaml');
+  const manifest = await readFile(manifestPath, 'utf8');
+  await writeFile(manifestPath, manifest.replace('backend: false', 'profile: experience'));
+  const rerun = setup();
   assert.equal(rerun.status, 0, rerun.stderr);
   assert.match(rerun.stdout, /Using the existing repository/);
-  const mismatch = setup('business');
+  const mismatch = setup('--backend');
   assert.equal(mismatch.status, 1);
-  assert.match(mismatch.stderr, /not the business app setup-notes/);
+  assert.match(mismatch.stderr, /not the app with a backend setup-notes/);
 });
 
 test('setup script writes a business .env with a generated password and per-app ports', async () => {

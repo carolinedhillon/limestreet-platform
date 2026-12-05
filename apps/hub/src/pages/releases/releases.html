@@ -1,0 +1,67 @@
+<ls-page-heading heading="Releases" description="Preview builds, check the live version and review changes to Discussion Studio." />
+@if (releasesFailed()) {
+  <p role="alert">Release storage could not be reached.</p>
+  <button type="button" class="button icon-button" (click)="loadReleases()" hubTooltip="Retry"><span class="material-icons-outlined" aria-hidden="true">refresh</span></button>
+} @else if (releases(); as state) {
+  @if (!state.enabled) {
+    <p>Release storage is unavailable in this environment.</p>
+  } @else {
+    <div class="workspace">
+      <section aria-labelledby="previews-heading">
+        <div class="section-heading">
+          <h2 id="previews-heading"><span>Discussion Studio</span></h2>
+          <a [href]="state.liveUrl">Open live app</a>
+        </div>
+        <div class="release-controls">
+          @if (state.pointer; as pointer) {
+            <p>Live release <code [title]="pointer.current">{{ pointer.current.slice(0, 8) }}</code></p>
+            @if (canPublish() && pointer.previous; as previous) {
+              <button type="button" class="button icon-button" [disabled]="updatingRelease()" (click)="requestReleaseChange('rollback', previous, $event)" hubTooltip="Roll back"><span class="material-icons-outlined" aria-hidden="true">undo</span></button>
+            }
+          }
+          @if (releaseChange(); as change) {
+            <div class="release-confirm" role="group" aria-label="Confirm release change">
+              <p>{{ change.action === 'rollback' ? 'Restore' : 'Publish' }} <code>{{ change.commit.slice(0, 8) }}</code> on the live URL?</p>
+              <button type="button" class="button icon-button primary" #confirmRelease [disabled]="updatingRelease()" (click)="confirmReleaseChange()"
+            [hubTooltip]="updatingRelease() ? 'Updating…' : 'Confirm'"><span class="material-icons-outlined" aria-hidden="true">check</span></button>
+              <button type="button" class="button icon-button" [disabled]="updatingRelease()" (click)="cancelReleaseChange()" hubTooltip="Cancel"><span class="material-icons-outlined" aria-hidden="true">close</span></button>
+            </div>
+          }
+          <p class="form-status" role="status" [attr.data-state]="releaseNotice()?.state">{{ releaseNotice()?.message }}</p>
+        </div>
+        <ul class="app-list" aria-label="Preview builds">
+          @for (preview of state.previews; track preview.commit) {
+            <li>
+              <div>
+                <a [href]="preview.url">Preview <code [title]="preview.commit">{{ preview.commit.slice(0, 8) }}</code></a>
+                <small>{{ preview.at | date:'medium' }}</small>
+              </div>
+              @if (canPublish() && preview.commit !== state.pointer?.current) {
+                <button type="button" class="button icon-button tooltip-end" [disabled]="updatingRelease()" (click)="requestReleaseChange('promote', preview.commit, $event)" hubTooltip="Promote"><span class="material-icons-outlined" aria-hidden="true">publish</span></button>
+              }
+            </li>
+          } @empty {
+            <li class="empty">No preview builds have been published.</li>
+          }
+        </ul>
+      </section>
+      <section aria-labelledby="history-heading">
+        <div class="section-heading"><h2 id="history-heading"><span>Deployment history</span></h2></div>
+        <ol class="app-list">
+          @for (event of state.history; track event.id) {
+            <li>
+              <div>
+                <h3><span>{{ event.action === 'rollback' ? 'Rolled back to' : event.action === 'promote' ? 'Promoted' : 'Live pointer' }} <code [title]="event.current">{{ event.current.slice(0, 8) }}</code></span></h3>
+                <small>{{ event.at | date:'medium' }}</small>
+              </div>
+            </li>
+          } @empty {
+            <li class="empty">No deployment events are available.</li>
+          }
+        </ol>
+      </section>
+    </div>
+  }
+} @else {
+  <p role="status">Loading releases…</p>
+}

@@ -4,11 +4,10 @@ import {
 import { loopback } from './auth';
 import { createPool } from './database';
 
-const fields = 'id, name, profile, repository_url AS "repositoryUrl"';
+const fields = 'id, name, backend, repository_url AS "repositoryUrl"';
 const registryProbe = 'SELECT ' + fields + ' FROM applications LIMIT 0';
-const profiles = ['experience', 'business', 'intelligent'] as const;
-type Profile = typeof profiles[number];
-type AppRecord = { id: string; name: string; profile: Profile; repositoryUrl?: string };
+const legacyProfiles = { experience: false, business: true, intelligent: true } as const;
+type AppRecord = { id: string; name: string; backend: boolean; repositoryUrl?: string };
 type AppRow = Omit<AppRecord, 'repositoryUrl'> & { repositoryUrl: string | null };
 
 function toRecord({ repositoryUrl, ...record }: AppRow): AppRecord {
@@ -25,21 +24,27 @@ function validateRepositoryUrl(value: unknown): string {
   throw new BadRequestException('Invalid repository URL');
 }
 
-function isProfile(value: unknown): value is Profile {
-  return profiles.some(profile => profile === value);
+// Older shared catalogues still send the retired profile field.
+function readBackend(backend: unknown, profile: unknown): boolean | undefined {
+  if (typeof backend === 'boolean') return backend;
+  if (backend === undefined && typeof profile === 'string' && Object.hasOwn(legacyProfiles, profile)) {
+    return legacyProfiles[profile as keyof typeof legacyProfiles];
+  }
+  return undefined;
 }
 
 export function validateRegistration(body: unknown): AppRecord {
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
     throw new BadRequestException('Invalid body');
   }
-  const { id, name, profile, repositoryUrl } = body as Record<string, unknown>;
+  const { id, name, backend: requestedBackend, profile, repositoryUrl } = body as Record<string, unknown>;
+  const backend = readBackend(requestedBackend, profile);
   if (typeof id !== 'string' || !/^[a-z0-9][a-z0-9-]{0,62}$/.test(id) ||
       typeof name !== 'string' || !name.trim() || name.length > 120 ||
-      name.includes('\u0000') || !isProfile(profile)) {
-    throw new BadRequestException('Invalid id, name or profile');
+      name.includes('\u0000') || backend === undefined) {
+    throw new BadRequestException('Invalid id, name or backend');
   }
-  const record = { id, name: name.trim(), profile };
+  const record = { id, name: name.trim(), backend };
   return repositoryUrl === undefined ? record : { ...record, repositoryUrl: validateRepositoryUrl(repositoryUrl) };
 }
 
@@ -112,8 +117,8 @@ export class Registry implements OnModuleInit, OnModuleDestroy {
   async create(app: AppRecord) {
     if (!this.pool) return this.fromUpstream(await this.remote('POST', app));
     const { rows } = await this.pool.query<AppRow>(
-      'INSERT INTO applications (id, name, profile, repository_url) VALUES ($1, $2, $3, $4) ON CONFLICT (id) DO NOTHING RETURNING ' + fields,
-      [app.id, app.name, app.profile, app.repositoryUrl ?? null],
+      'INSERT INTO applications (id, name, backend, repository_url) VALUES ($1, $2, $3, $4) ON CONFLICT (id) DO NOTHING RETURNING ' + fields,
+      [app.id, app.name, app.backend, app.repositoryUrl ?? null],
     );
     if (!rows.length) throw new ConflictException('Application exists');
     return toRecord(rows[0]);
@@ -152,7 +157,7 @@ export class Registry implements OnModuleInit, OnModuleDestroy {
       throw new BadGatewayException('The shared catalogue is unavailable');
     }
     if (response.status === 409) throw new ConflictException('Application exists');
-    if (response.status === 400) throw new BadRequestException('Invalid id, name or profile');
+    if (response.status === 400) throw new BadRequestException('Invalid id, name or backend');
     if (response.status === 404 && method === 'DELETE') throw new NotFoundException('Application not found');
     if (!response.ok) throw new BadGatewayException('The shared catalogue is unavailable');
     if (method === 'DELETE') return undefined;

@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, ElementRef, OnInit, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { PageHeading } from '../../page-heading';
 
 type DriveFile = { id: string; name: string; mimeType: string; modifiedTime?: string; webViewLink?: string };
 type FilePage = { files: DriveFile[]; nextPageToken?: string };
@@ -10,7 +11,8 @@ const api = '/api/v1/drive';
 
 @Component({
   selector: 'ls-drive',
-  imports: [DatePipe, FormsModule],
+  host: { class: 'hub-page' },
+  imports: [DatePipe, FormsModule, PageHeading],
   templateUrl: './drive.html',
   styles: [`
     form { display: grid; gap: 1rem; max-width: 36rem; }

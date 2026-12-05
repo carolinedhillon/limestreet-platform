@@ -3,11 +3,10 @@
 ## Product direction
 Limestreet Hub (Angular), Studio (VS Code and agent skills), Runtime (web/server workers), Connect (connectors), Agent (local device), Control (NestJS control plane). Each firm installs its own stack and owns its applications, source, secrets and data. No central telemetry dependency. GitHub is source control; provider interfaces isolate hosting and identity.
 
-## Application profiles
-- Experience: independently built static SPA or embedded experience.
-- Business: adds backend, database, roles and workflows.
-- Intelligent: adds approved AI, server scripts, local execution and orchestration.
-Profiles are defaults, not permission grants. All capabilities require centrally enforced grants.
+## Pages and Applications
+- Page: a lazily loaded route and module inside the Hub. No repository or deployment of its own; it ships with the Hub and may call the Control API.
+- Application: its own repository, access, CI, sign-in and deployment on its own origin. `spec.backend` adds a server, database and roles.
+AI, server scripts and local execution are requested capabilities, not a kind of app. All capabilities require centrally enforced grants. See [ADR 0021](docs/adr/0021-pages-and-applications.md).
 
 ## Boundaries
 Hub -> control API -> registry and deployment adapters. Application code never accesses control-plane database. Per-app origins and identities; sandboxed cross-origin iframe with validated postMessage contract. External guests have scoped access through separate gateway. OIDC, workload identity, network isolation, signed artifacts, ephemeral builds and audit are required before pilot. No secrets in browser code.

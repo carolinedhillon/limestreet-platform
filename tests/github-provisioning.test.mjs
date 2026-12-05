@@ -137,7 +137,7 @@ test('GitHub provisioning resumes after an ambiguous creation and failed catalog
   await assert.rejects(provisionGithubApp(config), /Control API returned HTTP 503/);
   const registered = await provisionGithubApp(config);
   assert.deepEqual(registered, {
-    id: 'team-notes', name: 'Team Notes', profile: 'experience', repositoryUrl: 'https://github.com/example/team-notes',
+    id: 'team-notes', name: 'Team Notes', backend: false, repositoryUrl: 'https://github.com/example/team-notes',
   });
   assert.deepEqual(await provisionGithubApp(config), registered);
   assert.deepEqual(state.record, registered);
@@ -152,7 +152,7 @@ test('GitHub provisioning refuses unrelated repositories and existing catalogue 
   state.repository = { full_name: 'example/team-notes', private: true, description: 'Unrelated', default_branch: 'main' };
   await assert.rejects(provisionGithubApp(config), /repository name is already in use/i);
   state.repository = null;
-  state.record = { id: 'team-notes', name: 'Team Notes', profile: 'experience' };
+  state.record = { id: 'team-notes', name: 'Team Notes', backend: false };
   await assert.rejects(provisionGithubApp(config), /application ID already exists/i);
   assert.equal(state.creations + state.updates + state.registrations, 0);
 });

@@ -95,7 +95,7 @@ test('OIDC enforces catalogue and publishing grants, validates releases and keep
   t.after(() => app.close());
   await app.listen(port, '127.0.0.1');
   const base = origin + '/api/v1';
-  const item = { id: 'oidc-test', name: 'OIDC test', profile: 'experience' };
+  const item = { id: 'oidc-test', name: 'OIDC test', backend: false };
 
   function request(path, options = {}) {
     return fetch(base + path, { redirect: 'manual', ...options });
@@ -153,7 +153,7 @@ test('OIDC enforces catalogue and publishing grants, validates releases and keep
 
   const reader = await signIn('reader', undefined, '?view=progress');
   assert.equal(reader.response.status, 302);
-  assert.equal(reader.response.headers.get('location'), '/?view=progress');
+  assert.equal(reader.response.headers.get('location'), '/progress');
   const readerCookie = cookieOf(reader.response);
   assert.notEqual(readerCookie, reader.pendingCookie);
   assert.equal((await request('/apps', { headers: { cookie: reader.pendingCookie } })).status, 401);
@@ -165,10 +165,10 @@ test('OIDC enforces catalogue and publishing grants, validates releases and keep
 
   const testing = await signIn('reader', undefined, '?view=testing');
   assert.equal(testing.response.status, 302);
-  assert.equal(testing.response.headers.get('location'), '/?view=testing');
+  assert.equal(testing.response.headers.get('location'), '/testing');
 
   const operations = await signIn('reader', undefined, '?view=operations');
-  assert.equal(operations.response.headers.get('location'), '/?view=operations');
+  assert.equal(operations.response.headers.get('location'), '/operations');
   const authorizedOperations = await request('/operations', { headers: { cookie: cookieOf(operations.response) } });
   assert.equal(authorizedOperations.status, 200);
   assert.deepEqual((await authorizedOperations.json()).releaseStorage, {
@@ -178,7 +178,7 @@ test('OIDC enforces catalogue and publishing grants, validates releases and keep
 
   const architecture = await signIn('reader', undefined, '?view=architecture');
   assert.equal(architecture.response.status, 302);
-  assert.equal(architecture.response.headers.get('location'), '/?view=architecture');
+  assert.equal(architecture.response.headers.get('location'), '/architecture');
 
   const unknownView = await signIn('reader', undefined, '?view=https://wrong.example');
   assert.equal(unknownView.response.status, 302);
@@ -203,7 +203,7 @@ test('OIDC enforces catalogue and publishing grants, validates releases and keep
   assert.equal((await move(registrarCookie, 'promote', reference.next, reference.first)).status, 403);
 
   const publisher = await signIn('publisher', undefined, '?view=releases');
-  assert.equal(publisher.response.headers.get('location'), '/?view=releases');
+  assert.equal(publisher.response.headers.get('location'), '/releases');
   const publisherCookie = cookieOf(publisher.response);
   assert.equal((await register(publisherCookie)).status, 403);
   assert.equal((await move(publisherCookie, 'promote', reference.next, reference.first, 'https://wrong.example')).status, 403);

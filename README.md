@@ -96,17 +96,27 @@ GOOGLE_DRIVE_KEY_FILE="/path/to/key.json" npm run drive:upload -- "/path/to/file
 
 Pass the destination folder ID directly, or configure `GOOGLE_DRIVE_UPLOAD_FOLDER_ID` in the shell. The upload prints the new file's ID and metadata. A folder shared from an individual's My Drive does not provide the pooled storage needed by a service account. See [Google's Shared Drives overview](https://developers.google.com/workspace/drive/api/guides/about-shareddrives).
 
+## Add a Hub page
+
+A page lives inside the Hub and ships with it. It has no repository or deployment of its own. See [ADR 0021](docs/adr/0021-pages-and-applications.md) for when to build an application instead.
+
+1. Create `apps/hub/src/pages/<path>/` with a standalone component. Import shared Hub code from `apps/hub/src/`, never from another page folder.
+2. Add an entry to `pages` in [apps/hub/src/pages/registry.ts](apps/hub/src/pages/registry.ts) with a `load` function that imports the component. The entry sets the top-level URL `/<path>`, the sidebar link and the search keywords. Add `subpages` for deeper URLs; a `:name` segment binds to the component input of the same name. Pages render inside the signed-in workspace unless marked `public`. Use `<ls-page-heading>` for the page title and `SessionStore` for permissions.
+3. Run `npm test`. It checks that page paths are unique, avoid reserved URLs, and that pages do not import each other.
+
+The router loads each page in its own bundle. Pages that call the Control API get the same session permissions as the rest of the Hub. Older `/?view=<page>` links redirect to `/<page>`.
+
 ## Set up a registered application
 
-Each catalogue entry has a **Set up** page at `/catalogue/<app-id>/setup`. It lists numbered steps in three sections. **Before you start** checks the tools. **Local development** creates or clones the app repository, opens it in Studio, runs it and pushes it to GitHub. **Azure staging** (Business apps) adds the staging settings, previews and applies `npm run app:azure`, adds the DNS records and runs the first deployment. Each command has a copy button. The same page is served by local and deployed Hubs.
+Each catalogue entry has a **Set up** page at `/catalogue/<app-id>/setup`. It lists numbered steps in three sections. **Before you start** checks the tools. **Local development** creates or clones the app repository, opens it in Studio, runs it and pushes it to GitHub. **Azure staging** (apps with a backend) adds the staging settings, previews and applies `npm run app:azure`, adds the DNS records and runs the first deployment. Each command has a copy button. The same page is served by local and deployed Hubs.
 
 The page's first command runs the setup script from the platform checkout:
 
 ```sh
-node scripts/setup-app.mjs --profile business programme-portal "Programme Portal"
+node scripts/setup-app.mjs --backend programme-portal "Programme Portal"
 ```
 
-The script creates the app repository next to the platform checkout, for example `../programme-portal`. Use `--dir` to choose another parent directory. For Business apps, it writes `.env` with a generated local database password and per-app ports. Then it starts the app's PostgreSQL container, installs dependencies, applies migrations and builds the app. Experience apps are installed and built. The script reuses an existing repository whose `limestreet.yaml` matches the ID and profile, so you can rerun it or run it after cloning. It prints the local address when it finishes.
+The script creates the app repository next to the platform checkout, for example `../programme-portal`. Use `--dir` to choose another parent directory. For apps with a backend (`--backend`), it writes `.env` with a generated local database password and per-app ports. Then it starts the app's PostgreSQL container, installs dependencies, applies migrations and builds the app. Apps without a backend are installed and built. The script reuses an existing repository whose `limestreet.yaml` matches the ID and backend setting, so you can rerun it or run it after cloning. It prints the local address when it finishes.
 
 ## Provision a local app repository
 
@@ -122,11 +132,11 @@ python3 -m http.server 4301 --bind 127.0.0.1 --directory dist
 
 The optional third argument selects a different parent directory. The generator uses the application ID as the repository directory name and requires a new directory. It creates a Git repository on `main` with a validated `limestreet.yaml`, a lockfile, and a dependency-free static site template. Serve only the generated `dist/` directory.
 
-Experience is the default profile. Both local profiles generate standalone manifests with no requested capabilities. The GitHub App command provisions Experience repositories. See [ADR 0007](docs/adr/0007-local-repository-provisioning.md).
+Apps have no backend by default. Both templates generate standalone manifests with no requested capabilities. The GitHub App command provisions apps without a backend. See [ADR 0007](docs/adr/0007-local-repository-provisioning.md).
 
-### Generate a Business app
+### Generate an app with a backend
 
-Run `node scripts/provision-app.mjs --profile business business-notes "Business Notes"` to create the full-stack starter. The generated repository contains a browser UI, Node.js API, PostgreSQL Compose service, initial migration, npm lockfile, and Studio tasks. Its README describes how to configure the local database, build, and start the app. The template uses its own database and a loopback runtime, with optional OIDC and app-specific Reader and Editor roles. Its README documents the test-provider configuration. Run `npm run package` from the generated repository to prepare its standalone HTTPS runtime. The generated README documents the release settings. See [ADR 0010](docs/adr/0010-business-app-template.md).
+Run `node scripts/provision-app.mjs --backend business-notes "Business Notes"` to create the full-stack starter. The generated repository contains a browser UI, Node.js API, PostgreSQL Compose service, initial migration, npm lockfile, and Studio tasks. Its README describes how to configure the local database, build, and start the app. The template uses its own database and a loopback runtime, with optional OIDC and app-specific Reader and Editor roles. Its README documents the test-provider configuration. Run `npm run package` from the generated repository to prepare its standalone HTTPS runtime. The generated README documents the release settings. See [ADR 0010](docs/adr/0010-business-app-template.md).
 
 ### Open the app in Studio
 
@@ -183,9 +193,9 @@ Playwright saves the report to `dist/playwright-report/` and screenshots to `dis
 
 See [architecture](ARCHITECTURE.md), [build plan](BUILD_PLAN.md), and [coding agent instructions](AGENTS.md).
 
-## Deploy a Business app to Azure staging
+## Deploy an app with a backend to Azure staging
 
-Generated Business apps include `.github/workflows/deploy.yml`, which deploys to staging on every push to `main`. Before the first deploy, push the app to its own GitHub repository. Set `AZURE_STAGING_RESOURCE_GROUP`, `AZURE_STAGING_APP` (the platform Container App) and `LIMESTREET_APP_DOMAIN` in `.env`. Then preview the plan from the platform checkout:
+Generated apps with a backend include `.github/workflows/deploy.yml`, which deploys to staging on every push to `main`. Before the first deploy, push the app to its own GitHub repository. Set `AZURE_STAGING_RESOURCE_GROUP`, `AZURE_STAGING_APP` (the platform Container App) and `LIMESTREET_APP_DOMAIN` in `.env`. Then preview the plan from the platform checkout:
 
 ```sh
 npm run app:azure -- programme-portal "Programme Portal" --repo limestreet-platform/programme-portal
@@ -203,7 +213,7 @@ Each app gets its own Container App (0.25 vCPU, 0.5 GiB, one replica) in the sha
 
 ## Business Notes staging deployment
 
-Package the generated Business app and put the release directory at `release/` in a clean Docker build context. Build the Linux AMD64 image with `docker build --platform linux/amd64 -f deploy/business.Dockerfile -t business-notes <build-context>`. The image runs database migrations on startup and serves port 8080 through trusted HTTPS ingress. The generated Business README documents the application environment.
+Package the generated app and put the release directory at `release/` in a clean Docker build context. Build the Linux AMD64 image with `docker build --platform linux/amd64 -f deploy/business.Dockerfile -t business-notes <build-context>`. The image runs database migrations on startup and serves port 8080 through trusted HTTPS ingress. The generated README documents the application environment.
 
 Use the dedicated Business Notes hostname and Entra callback, a Business-only database login and the app's confidential client. Set the database URL and client credential through deployment secrets. Enable HTTPS ingress and configure a TCP readiness probe for the private listener. Verify public readiness separately on the HTTPS origin at `/api/health`. See the [staging preflight](docs/TESTING_DASHBOARD.md#business-azure-staging-preflight--1-december-2026).
 

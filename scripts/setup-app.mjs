@@ -5,9 +5,10 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { parse } from 'yaml';
+import { manifestBackend } from './app-template.mjs';
 
 const platform = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const usage = 'Usage: node scripts/setup-app.mjs [--profile experience|business] [--dir <parent-directory>] <app-id> "<app name>"';
+const usage = 'Usage: node scripts/setup-app.mjs [--backend] [--dir <parent-directory>] <app-id> "<app name>"';
 
 // Spread apps across ports so several generated apps can run side by side.
 export function localPorts(id) {
@@ -39,27 +40,25 @@ function run(command, args, cwd) {
 async function setup(args) {
   const { values, positionals } = parseArgs({
     args, allowPositionals: true,
-    options: { profile: { type: 'string', default: 'experience' }, dir: { type: 'string', default: resolve(platform, '..') } },
+    options: { backend: { type: 'boolean', default: false }, dir: { type: 'string', default: resolve(platform, '..') } },
   });
   if (positionals.length !== 2) throw new Error(usage);
   const [id, name] = positionals;
-  const { profile } = values;
-  if (profile !== 'experience' && profile !== 'business') {
-    throw new Error('Local setup supports the experience and business profiles');
-  }
+  const { backend } = values;
+  const kind = backend ? 'app with a backend' : 'app without a backend';
   const repository = join(resolve(values.dir), id);
 
   if (await exists(repository)) {
     const manifest = await readFile(join(repository, 'limestreet.yaml'), 'utf8').then(parse, () => null);
-    if (manifest?.metadata?.id !== id || manifest?.spec?.profile !== profile) {
-      throw new Error('The directory exists but is not the ' + profile + ' app ' + id + ': ' + repository);
+    if (manifest?.metadata?.id !== id || manifestBackend(manifest) !== backend) {
+      throw new Error('The directory exists but is not the ' + kind + ' ' + id + ': ' + repository);
     }
     console.log('Using the existing repository at ' + repository);
   } else {
-    run(process.execPath, ['scripts/provision-app.mjs', '--profile', profile, id, name, resolve(values.dir)], platform);
+    run(process.execPath, ['scripts/provision-app.mjs', ...(backend ? ['--backend'] : []), id, name, resolve(values.dir)], platform);
   }
 
-  if (profile === 'experience') {
+  if (!backend) {
     run('npm', ['ci', '--offline', '--no-audit', '--ignore-scripts'], repository);
     run('npm', ['run', 'build'], repository);
     const port = localPorts(id).app;

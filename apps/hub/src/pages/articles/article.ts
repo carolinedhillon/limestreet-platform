@@ -1,7 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { afterNextRender, Component, computed, DestroyRef, inject, Injector, input, OnInit, signal } from '@angular/core';
-import { ClientLogos } from './client-logos';
+import { ClientLogos } from '../../client-logos';
 
 type ArticleContent = {
   title: string;
@@ -58,7 +58,7 @@ export class Article implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
-  readonly slug = input<string | null>(null);
+  readonly slug = input<string | null | undefined>(null);
   readonly articles = signal<{ slug: string; title: string }[] | null>(null);
   readonly content = signal<ArticleContent | null>(null);
   readonly sourceUrl = signal('');

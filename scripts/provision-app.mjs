@@ -6,13 +6,13 @@ import { renderAppTemplate } from './app-template.mjs';
 
 async function provision(args) {
   const { values, positionals } = parseArgs({
-    args, allowPositionals: true, options: { profile: { type: 'string', default: 'experience' } },
+    args, allowPositionals: true, options: { backend: { type: 'boolean', default: false } },
   });
   if (positionals.length < 2 || positionals.length > 3) {
-    throw new Error('Usage: node scripts/provision-app.mjs [--profile experience|business] <app-id> "<app name>" [parent-directory]');
+    throw new Error('Usage: node scripts/provision-app.mjs [--backend] <app-id> "<app name>" [parent-directory]');
   }
   const [id, displayName, parent = 'dist/provisioned'] = positionals;
-  const { files, template } = await renderAppTemplate(id, displayName, values.profile);
+  const { files, template } = await renderAppTemplate(id, displayName, { backend: values.backend });
   const parentDirectory = resolve(parent);
   const destination = join(parentDirectory, id);
   await mkdir(parentDirectory, { recursive: true });

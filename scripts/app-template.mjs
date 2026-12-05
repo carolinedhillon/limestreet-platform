@@ -11,11 +11,18 @@ const schemaUrl = new URL('../packages/application-manifest/schema.json', import
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const json = value => JSON.stringify(value, null, 2) + '\n';
 
-export async function renderAppTemplate(id, displayName, profile = 'experience') {
-  if (profile !== 'experience' && profile !== 'business') {
-    throw new Error('Supported local profiles are experience and business');
-  }
-  const template = profile === 'business' ? businessTemplate : experienceTemplate;
+// Repositories generated before ADR 0021 declare spec.profile instead of spec.backend.
+export function manifestBackend(manifest) {
+  const spec = manifest?.spec;
+  if (typeof spec?.backend === 'boolean') return spec.backend;
+  if (spec?.profile === 'experience') return false;
+  if (spec?.profile === 'business') return true;
+  return undefined;
+}
+
+export async function renderAppTemplate(id, displayName, { backend = false } = {}) {
+  if (typeof backend !== 'boolean') throw new Error('backend must be true or false');
+  const template = backend ? businessTemplate : experienceTemplate;
   const name = displayName.trim();
   if (!name || name.length > 120 || /[\u0000-\u001f\u007f]/u.test(name)) {
     throw new Error('Application name must be a single line of text up to 120 characters');
@@ -25,7 +32,7 @@ export async function renderAppTemplate(id, displayName, profile = 'experience')
     apiVersion: 'limestreet.io/v1alpha1',
     kind: 'Application',
     metadata: { id, name },
-    spec: { profile, presentation: ['standalone'], requestedCapabilities: [] },
+    spec: { backend, presentation: ['standalone'], requestedCapabilities: [] },
   });
   const schema = JSON.parse(await readFile(schemaUrl, 'utf8'));
   const ajv = new Ajv2020({ allErrors: true });
@@ -47,7 +54,7 @@ export async function renderAppTemplate(id, displayName, profile = 'experience')
     requires: true, packages: { '': packageMetadata },
   };
   const files = {};
-  if (profile === 'business') {
+  if (backend) {
     const dependencies = JSON.parse(await readFile(new URL('package.json', template), 'utf8'));
     const locked = JSON.parse(await readFile(new URL('package-lock.json', template), 'utf8'));
     Object.assign(packageJson, { scripts: dependencies.scripts, dependencies: dependencies.dependencies });
@@ -61,7 +68,7 @@ export async function renderAppTemplate(id, displayName, profile = 'experience')
   const safeName = name.replace(/[&<>"']/g, character => entities[character]);
   return {
     template,
-    application: { id, name, profile },
+    application: { id, name, backend },
     files: {
       ...studioFiles,
       ...files,

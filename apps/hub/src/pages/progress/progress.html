@@ -1,0 +1,58 @@
+<ls-page-heading heading="Plan &amp; progress" description="Sprint 1 executive summary, delivery milestones and next steps." />
+<div class="dashboard">
+  <div class="open-sections">
+    <section aria-labelledby="executive-summary">
+      <div class="section-heading"><h2 id="executive-summary"><span>Executive summary</span></h2></div>
+      <div class="dashboard-copy">
+        <p class="executive-lead">The local foundation is verified. Shared rollout still has open gates.</p>
+        <p>The Hub and API build independently, the catalogue persists in PostgreSQL, and Discussion Studio publishes separately. The current focus is running and verifying those workflows locally before expanding deployment.</p>
+        <div class="progress-links">
+          <a href="/testing">Testing dashboard</a>
+          <a href="/operations">Operations cockpit</a>
+        </div>
+      </div>
+    </section>
+    <section aria-labelledby="release-gates">
+      <div class="section-heading">
+        <h2 id="release-gates"><span>Open release gates</span></h2>
+        <span class="status-label" data-state="blocked">{{ releaseGates.length }} open</span>
+      </div>
+      <ul class="dashboard-steps">
+        @for (gate of releaseGates; track gate) { <li>{{ gate }}</li> }
+      </ul>
+    </section>
+  </div>
+  <section aria-labelledby="next-steps">
+    <div class="section-heading"><h2 id="next-steps"><span>Next steps</span></h2></div>
+    <ol class="dashboard-steps">
+      @for (step of nextSteps; track step.title) {
+        <li><strong>{{ step.title }}</strong><p>{{ step.detail }}</p></li>
+      }
+    </ol>
+  </section>
+  <section aria-labelledby="milestones-heading">
+    <div class="dashboard-toolbar">
+      <h2 id="milestones-heading"><span>Delivery milestones</span></h2>
+      <a href="https://github.com/limestreet-platform/platform/blob/sprint-1/foundation/BUILD_PLAN.md">Full build plan</a>
+    </div>
+    <ol class="milestone-list">
+      @for (milestone of milestones; track milestone.title) {
+        <li>
+          <details>
+            <summary>
+              <span>{{ milestone.title }}</span>
+              <span class="status-label" [attr.data-state]="milestone.status === 'Verified' ? 'healthy' : milestone.status === 'In progress' ? 'in-progress' : 'planned'">{{ milestone.status }}</span>
+            </summary>
+            <div class="milestone-content">
+              <p>{{ milestone.outcome }}</p>
+              <ol>
+                @for (step of milestone.steps; track step) { <li>{{ step }}</li> }
+              </ol>
+              <p><strong>Acceptance</strong> · {{ milestone.acceptance }}</p>
+            </div>
+          </details>
+        </li>
+      }
+    </ol>
+  </section>
+</div>

@@ -62,7 +62,7 @@ test('a local API shares the deployed catalogue through a catalogue token', asyn
     method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
   });
 
-  const record = { id: 'programme-portal', name: 'Programme Portal', profile: 'business' };
+  const record = { id: 'programme-portal', name: 'Programme Portal', backend: true };
   const created = await register(record);
   assert.equal(created.status, 201);
   assert.deepEqual(await created.json(), record);

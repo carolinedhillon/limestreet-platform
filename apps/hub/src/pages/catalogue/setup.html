@@ -1,0 +1,41 @@
+<ls-page-heading [heading]="'Set up ' + (setupApp()?.name ?? id())" description="Create, run and deploy this application from its own repository."
+  backUrl="/catalogue" backLabel="Catalogue" />
+<div class="workspace">
+  <section aria-label="Setup steps">
+    @if (loading()) {
+      <p role="status">Loading the application…</p>
+    } @else if (loadFailed()) {
+      <p role="alert">The catalogue could not reach the API.</p>
+      <button type="button" class="button icon-button" (click)="load()" hubTooltip="Retry"><span class="material-icons-outlined" aria-hidden="true">refresh</span></button>
+    } @else if (!setupApp()) {
+      <p class="empty">This application is not registered. <a href="/catalogue">Return to the catalogue</a>.</p>
+    } @else {
+      @for (section of setupGuide(); track section.title) {
+        <div class="setup-section">
+          <div class="section-heading"><h2><span>{{ section.title }}</span></h2>
+            @if ($first && setupApp(); as app) { <span class="app-backend">{{ backendLabel(app) }}</span> }
+          </div>
+          @if (section.intro) { <p class="setup-intro">{{ section.intro }}</p> }
+          <ol class="setup-steps" [attr.start]="section.start">
+            @for (step of section.steps; track step.title) {
+              <li>
+                <h3><span>{{ step.title }}</span></h3>
+                <p>{{ step.detail }}</p>
+                @if (step.command; as command) {
+                  <div class="setup-command">
+                    <code>{{ command }}</code>
+                    <button type="button" class="button icon-button" (click)="copyCommand(command)"
+                      [attr.data-tooltip]="copiedCommand() === command ? 'Copied' : 'Copy command'"
+                      [attr.aria-label]="'Copy command: ' + step.title">
+                      <span class="material-icons-outlined" aria-hidden="true">{{ copiedCommand() === command ? 'check' : 'content_copy' }}</span>
+                    </button>
+                  </div>
+                }
+              </li>
+            }
+          </ol>
+        </div>
+      }
+    }
+  </section>
+</div>

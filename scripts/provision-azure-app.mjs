@@ -7,6 +7,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { parse } from 'yaml';
+import { manifestBackend } from './app-template.mjs';
 
 const platform = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const api = '2025-07-01';
@@ -180,8 +181,8 @@ async function provision(args) {
   if (!group || !platformApp) throw new Error('Set AZURE_STAGING_RESOURCE_GROUP and AZURE_STAGING_APP to the platform staging values');
   const source = resolve(values.source ?? join(platform, '..', id));
   const manifest = parse(await readFile(join(source, 'limestreet.yaml'), 'utf8'));
-  if (manifest?.metadata?.id !== id || manifest?.spec?.profile !== 'business') {
-    throw new Error('Expected the Business app ' + id + ' at ' + source + '. Run scripts/setup-app.mjs first or pass --source.');
+  if (manifest?.metadata?.id !== id || manifestBackend(manifest) !== true) {
+    throw new Error('Expected the app with a backend ' + id + ' at ' + source + '. Run scripts/setup-app.mjs first or pass --source.');
   }
 
   const account = az(['account', 'show']);

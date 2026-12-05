@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { saveEvidence } from './evidence.mjs';
 
 const app = {
-  id: 'demo-notes', name: 'Demo Notes', profile: 'experience',
+  id: 'demo-notes', name: 'Demo Notes', backend: false,
   repositoryUrl: 'https://github.com/example/demo-notes',
 };
 
@@ -138,7 +138,7 @@ test('PW-02c registrars add applications in a dialog and delete them after confi
     }
     if (path === '/api/v1/apps' && request.method() === 'POST') {
       const record = request.postDataJSON();
-      requests.push('POST ' + record.id);
+      requests.push('POST ' + record.id + ' backend:' + JSON.stringify(record.backend));
       apps = [...apps, record];
       return route.fulfill({ status: 201, json: record });
     }
@@ -154,7 +154,7 @@ test('PW-02c registrars add applications in a dialog and delete them after confi
   await page.goto('/catalogue');
   const toolbar = page.locator('.catalogue-toolbar');
   await expect(toolbar.getByRole('searchbox', { name: 'Find an application' })).toBeVisible();
-  await expect(toolbar.getByRole('combobox', { name: 'Profile' })).toBeVisible();
+  await expect(toolbar.getByRole('combobox', { name: 'Backend' })).toBeVisible();
   await saveEvidence(page, testInfo, 'hub-catalogue');
 
   await toolbar.getByRole('button', { name: 'Add application' }).click();
@@ -163,7 +163,8 @@ test('PW-02c registrars add applications in a dialog and delete them after confi
   await expect(addDialog.getByLabel('Name')).toBeFocused();
   await addDialog.getByLabel('Name').fill('Crème Ledger');
   await expect(addDialog.getByLabel('Application ID')).toHaveValue('creme-ledger');
-  await addDialog.getByLabel('Profile').selectOption('business');
+  await expect(addDialog.getByLabel('Backend')).toHaveValue(/true/);
+  await addDialog.getByLabel('Backend').selectOption({ label: 'None, static site' });
   await saveEvidence(page, testInfo, 'hub-catalogue-add');
   await addDialog.getByRole('button', { name: 'Add application' }).click();
   await expect(addDialog).toBeHidden();
@@ -177,14 +178,14 @@ test('PW-02c registrars add applications in a dialog and delete them after confi
   await saveEvidence(page, testInfo, 'hub-catalogue-delete');
   await page.keyboard.press('Escape');
   await expect(confirm).toBeHidden();
-  expect(requests).toEqual(['POST creme-ledger']);
+  expect(requests).toEqual(['POST creme-ledger backend:false']);
 
   await page.getByRole('button', { name: 'Delete Demo Notes' }).click();
   await confirm.getByRole('button', { name: 'Delete application' }).click();
   await expect(confirm).toBeHidden();
   await expect(page.getByRole('heading', { name: 'Demo Notes' })).toHaveCount(0);
   await expect(page.getByRole('status').filter({ hasText: 'Demo Notes was deleted.' })).toBeVisible();
-  expect(requests).toEqual(['POST creme-ledger', 'DELETE demo-notes']);
+  expect(requests).toEqual(['POST creme-ledger backend:false', 'DELETE demo-notes']);
 });
 
 test('PW-02d readers see no add or delete controls', async ({ page }) => {
@@ -196,7 +197,7 @@ test('PW-02d readers see no add or delete controls', async ({ page }) => {
 
 test('PW-02b each catalogue entry links to its own setup page with copyable commands', async ({ page, context }, testInfo) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  const portal = { id: 'programme-portal', name: "Programme's Portal", profile: 'business' };
+  const portal = { id: 'programme-portal', name: "Programme's Portal", backend: true };
   await page.route('**/api/v1/apps', route => route.fulfill({ json: [app, portal] }));
   await page.goto('/catalogue');
 
@@ -207,7 +208,7 @@ test('PW-02b each catalogue entry links to its own setup page with copyable comm
   await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Before you start', 'Local development', 'Azure staging']);
   await expect(page.locator('.setup-steps').nth(2)).toHaveAttribute('start', '6');
   const steps = page.locator('.setup-steps');
-  const setup = "node scripts/setup-app.mjs --profile business programme-portal 'Programme'\\''s Portal'";
+  const setup = "node scripts/setup-app.mjs --backend programme-portal 'Programme'\\''s Portal'";
   await expect(steps.locator('code').nth(1)).toHaveText(setup);
   await expect(steps.getByText('gh repo create <org>/programme-portal', { exact: false })).toBeVisible();
   const azure = "npm run app:azure -- programme-portal 'Programme'\\''s Portal' --repo <org>/programme-portal";
@@ -220,7 +221,7 @@ test('PW-02b each catalogue entry links to its own setup page with copyable comm
 
   await page.goto('/catalogue/demo-notes/setup');
   await expect(page.locator('.setup-steps code').nth(1)).toHaveText(
-    "git clone https://github.com/example/demo-notes ../demo-notes && node scripts/setup-app.mjs --profile experience demo-notes 'Demo Notes'",
+    "git clone https://github.com/example/demo-notes ../demo-notes && node scripts/setup-app.mjs demo-notes 'Demo Notes'",
   );
   await expect(page.getByRole('heading', { name: 'Push to GitHub' })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Azure staging' })).toHaveCount(0);
@@ -340,7 +341,7 @@ test('PW-03 testing dashboard groups cases and filters by execution status', asy
 });
 
 test('PW-04 operations reports health and the running revision', async ({ page }, testInfo) => {
-  await page.goto('/?view=operations');
+  await page.goto('/operations');
   await expect(page.getByText('Responding', { exact: true })).toBeVisible();
   await expect(page.getByText('Healthy', { exact: true })).toBeVisible();
   await expect(page.getByText('Disabled', { exact: true })).toBeVisible();
@@ -349,12 +350,65 @@ test('PW-04 operations reports health and the running revision', async ({ page }
 });
 
 test('PW-05 architecture shows platform and independent release flows', async ({ page }, testInfo) => {
-  await page.goto('/?view=architecture');
+  await page.goto('/architecture');
   await expect(page.getByRole('heading', { name: 'Platform request path' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'PostgreSQL' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Independent app release path' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Versioned preview' })).toBeVisible();
   await saveEvidence(page, testInfo, 'hub-architecture');
+});
+
+test('PW-05b pages use top-level URLs and old view links redirect with their parameters', async ({ page }) => {
+  await page.goto('/?view=operations&from=bookmark#health');
+  await expect(page).toHaveURL(/\/operations\?from=bookmark#health$/);
+  await expect(page.getByText('local-test-fixture', { exact: true })).toBeVisible();
+  const navigation = page.getByRole('navigation', { name: 'Workspace navigation' });
+  await expect(navigation.getByRole('link', { name: 'Operations' })).toHaveAttribute('aria-current', 'page');
+  await expect(navigation.getByRole('link', { name: 'Architecture' })).toHaveAttribute('href', '/architecture');
+  await expect(navigation.getByRole('link', { name: 'Articles' })).toHaveAttribute('href', '/articles');
+  const labels = list => navigation.getByRole('list', { name: list, exact: true }).getByRole('link')
+    .evaluateAll(links => links.map(link => link.querySelector('span:not([aria-hidden])').textContent));
+  expect(await labels('Workspace')).toEqual(['Catalogue']);
+  expect(await labels('Pages')).toEqual(['Articles']);
+  expect(await labels('Platform')).toEqual(['Testing', 'Releases', 'Architecture', 'Drive', 'Plan & progress', 'Operations']);
+});
+
+test('PW-05c plan and releases pages load on their own routes and publishers confirm a promotion', async ({ page }) => {
+  await page.goto('/progress');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Plan & progress');
+  await expect(page.getByRole('link', { name: 'Testing dashboard' })).toHaveAttribute('href', '/testing');
+
+  const current = 'a'.repeat(40);
+  const preview = 'b'.repeat(40);
+  const posts = [];
+  await page.route('**/api/v1/**', route => {
+    const request = route.request();
+    const path = new URL(request.url()).pathname;
+    if (path === '/api/v1/auth/session') {
+      return route.fulfill({ json: { mode: 'local', signedIn: true, permissions: ['catalogue:read', 'release:publish'] } });
+    }
+    if (path === '/api/v1/releases') {
+      return route.fulfill({ json: {
+        enabled: true, liveUrl: 'https://studio.example', pointer: { current, previous: null },
+        previews: [{ commit: preview, url: 'https://preview.example', at: '2026-12-01T12:00:00.000Z' }],
+        history: [{ id: '1', at: '2026-12-01T11:00:00.000Z', current, previous: null, action: 'pointer' }],
+      } });
+    }
+    if (path === '/api/v1/releases/promote') {
+      posts.push(request.postDataJSON());
+      return route.fulfill({ status: 204 });
+    }
+    return route.fulfill({ status: 404, json: {} });
+  });
+  await page.goto('/releases');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Releases');
+  await expect(page.getByRole('navigation', { name: 'Workspace navigation' }).getByRole('link', { name: 'Releases' })).toHaveAttribute('aria-current', 'page');
+  await page.getByRole('button', { name: 'Promote' }).click();
+  const confirm = page.getByRole('group', { name: 'Confirm release change' });
+  await expect(confirm.getByRole('button', { name: 'Confirm' })).toBeFocused();
+  await confirm.getByRole('button', { name: 'Confirm' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Live release updated.' })).toBeVisible();
+  expect(posts).toEqual([{ commit: preview, expectedCurrent: current }]);
 });
 
 test('PW-07 workspace requires a session and catalogue access', async ({ page }, testInfo) => {

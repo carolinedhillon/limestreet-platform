@@ -258,7 +258,7 @@ export class ClientLogosController {
   async callback(@Req() request: Request, @Res() response: Response, @Query('state') state: unknown, @Query('code') code: unknown) {
     const browser = this.browser(request);
     const connected = browser ? await this.connections.complete(browser, state, code) : false;
-    response.redirect(303, '/?view=logos&logoConnection=' + (connected ? 'connected' : 'failed'));
+    response.redirect(303, '/logos?logoConnection=' + (connected ? 'connected' : 'failed'));
   }
 
   @access('connector:manage')

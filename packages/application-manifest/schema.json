@@ -37,17 +37,13 @@
     "spec": {
       "type": "object",
       "required": [
-        "profile",
+        "backend",
         "presentation"
       ],
       "additionalProperties": false,
       "properties": {
-        "profile": {
-          "enum": [
-            "experience",
-            "business",
-            "intelligent"
-          ]
+        "backend": {
+          "type": "boolean"
         },
         "presentation": {
           "type": "array",

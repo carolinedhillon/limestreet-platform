@@ -4,6 +4,6 @@ metadata:
   id: discussion-studio
   name: Discussion Studio
 spec:
-  profile: experience
+  backend: false
   presentation: [standalone, embedded]
   requestedCapabilities: []

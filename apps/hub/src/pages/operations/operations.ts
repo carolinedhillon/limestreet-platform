@@ -1,7 +1,9 @@
 import { DatePipe } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, input, OnChanges, OnInit, SimpleChanges, signal } from '@angular/core';
-import { Tooltip } from './tooltip';
+import { Component, inject, OnInit, signal } from '@angular/core';
+import { PageHeading } from '../../page-heading';
+import { SessionStore } from '../../session';
+import { Tooltip } from '../../tooltip';
 
 type Health = 'healthy' | 'unavailable';
 type OperationsStatus = {
@@ -22,12 +24,13 @@ type OperationsStatus = {
 
 @Component({
   selector: 'ls-operations',
-  imports: [DatePipe, Tooltip],
+  host: { class: 'hub-page' },
+  imports: [DatePipe, PageHeading, Tooltip],
   templateUrl: './operations.html',
 })
-export class Operations implements OnChanges, OnInit {
+export class Operations implements OnInit {
   private readonly http = inject(HttpClient);
-  readonly canRead = input.required<boolean>();
+  readonly canRead = inject(SessionStore).canRead;
   readonly ping = signal<{ status: Health; checkedAt: Date } | null>(null);
   readonly pingLoading = signal(false);
   readonly details = signal<OperationsStatus | null>(null);
@@ -35,11 +38,7 @@ export class Operations implements OnChanges, OnInit {
   readonly detailsError = signal('');
 
   ngOnInit() {
-    this.checkApi();
-  }
-
-  ngOnChanges(changes: SimpleChanges) {
-    if (changes['canRead'] && this.canRead()) this.checkDetails();
+    this.refresh();
   }
 
   refresh() {
