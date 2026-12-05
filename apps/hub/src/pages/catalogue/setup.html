@@ -1,22 +1,21 @@
-<ls-page-heading [heading]="'Set up ' + (setupApp()?.name ?? id())" description="Create, run and deploy this application from its own repository."
+<ls-page-heading [heading]="'Set up ' + (setupApp()?.name ?? id())" [description]="isApplication() ? 'Create, run and deploy this application from its own repository.' : 'Build this page in the Hub and ship it with the platform.'"
   backUrl="/catalogue" backLabel="Catalogue" />
 <div class="workspace">
   <section aria-label="Setup steps">
     @if (loading()) {
-      <p role="status">Loading the application…</p>
+      <p role="status">Loading the catalogue entry…</p>
     } @else if (loadFailed()) {
       <p role="alert">The catalogue could not reach the API.</p>
       <button type="button" class="button icon-button" (click)="load()" hubTooltip="Retry"><span class="material-icons-outlined" aria-hidden="true">refresh</span></button>
     } @else if (!setupApp()) {
-      <p class="empty">This application is not registered. <a href="/catalogue">Return to the catalogue</a>.</p>
+      <p class="empty">Nothing with this ID is in the catalogue. <a href="/catalogue">Return to the catalogue</a>.</p>
     } @else {
       <div class="setup-section setup-agent" aria-labelledby="setup-agent-heading">
         <div class="section-heading"><h2 id="setup-agent-heading"><span>Set up with your agent</span></h2>
           <span class="app-kind">{{ kindLabel() }}</span>
         </div>
-        <p class="setup-intro">@if (isApplication()) { Install the Limestreet skill, then give your coding agent this prompt. It follows the steps below and asks before it pushes code or creates cloud resources. } @else { Give your coding agent this prompt. It builds the page in your platform checkout and asks before it changes shared code. }</p>
+        <p class="setup-intro">Install the Limestreet skill, then give your coding agent this prompt. It follows the steps below and asks before it @if (isApplication()) {pushes code or creates cloud resources.} @else {changes shared platform code or opens a pull request.}</p>
         <ol class="setup-steps">
-          @if (isApplication()) {
           <li>
             <h3><span>Install the skill</span></h3>
             <p>Run it in the folder where you use your agent. It installs from the private platform repository with your GitHub access and detects your agent. Add <code>-a github-copilot</code>, <code>-a claude-code</code> or <code>-a codex</code> to choose one.</p>
@@ -28,7 +27,6 @@
               </button>
             </div>
           </li>
-          }
           <li>
             <h3><span>Give your agent this prompt</span></h3>
             <p>Paste it into Copilot, Claude Code, Codex or another agent that reads skills.</p>

@@ -1,6 +1,16 @@
-# Business app
+# Limestreet application
 
-This app serves a browser UI and a notes API from one Node.js process. Its PostgreSQL database belongs to the application. Use Node.js 22.12 or later in the 22.x line.
+This application serves a browser UI and a notes API from one Node.js process. Its PostgreSQL database belongs to the application. Use Node.js 22.12 or later in the 22.x line. The application is registered in the Limestreet catalogue, which has its setup guide at `/catalogue/<app-id>/setup`.
+
+## Work with a coding agent
+
+Install the Limestreet skill in this repository so Copilot, Claude Code or Codex knows how to run, push and deploy the application:
+
+```sh
+npx skills add limestreet-platform/platform --skill limestreet-app
+```
+
+It needs read access to the private platform repository. Run `npx skills update` to pick up changes. Your agent also reads [AGENTS.md](AGENTS.md) for this repository's rules.
 
 ## Run locally
 

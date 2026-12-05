@@ -13,26 +13,38 @@ function shellQuote(value: string) {
 }
 
 function pageSections(app: AppRecord): SetupSection[] {
+  const branch = 'page/' + app.id;
   return [
     {
-      title: 'Before you start', intro: 'A page ships with the Hub. It lives in the platform repository, so it needs no repository, sign-in or database of its own.', start: 1,
-      steps: [{ title: 'Check your tools', detail: 'You need Node.js 22 and Git. Run the commands on this page from your platform checkout.', command: 'node --version && git --version' }],
+      title: 'Before you start', intro: 'To build the page yourself instead, follow these steps. A page ships with the Hub from the platform repository, so it needs no repository, sign-in or database of its own.', start: 1,
+      steps: [{ title: 'Check your tools', detail: 'You need Node.js 22, Git and the GitHub CLI. Run the commands on this page from your platform checkout.', command: 'node --version && git --version && gh auth status' }],
     },
     {
-      title: 'Create the page', intro: 'Creates a placeholder route and registers it in the Hub. Safe to rerun.', start: 2,
-      steps: [{
-        title: 'Scaffold the route',
-        detail: 'Creates apps/hub/src/pages/' + app.id + ' with placeholder content and adds it to the Hub page registry.',
-        command: 'node scripts/setup-page.mjs ' + app.id + ' ' + shellQuote(app.name),
-      }],
-    },
-    {
-      title: 'Build it in VS Code', intro: 'Build the page with your coding agent in the platform checkout.', start: 3,
+      title: 'Create the page', intro: '', start: 2,
       steps: [
-        { title: 'Open the platform in VS Code', detail: 'Open the platform checkout so the agent can see the Hub and the platform services.', command: 'code .' },
-        { title: 'Ask your agent to build the page', detail: 'Describe what the page should show. The agent can use Angular for the front end and the platform front-end and back-end services for data. Ask it to keep the placeholder route and its registry entry.' },
-        { title: 'Run the Hub locally', detail: 'Start the Hub and open the page at its route.', command: 'npm run dev --workspace apps/hub' },
+        { title: 'Start a branch', detail: 'Pushes to main deploy the Hub, so build the page on its own branch.', command: 'git switch -c ' + branch },
+        {
+          title: 'Scaffold the route',
+          detail: 'Creates apps/hub/src/pages/' + app.id + ' with placeholder content and adds it to the Hub page registry. Safe to rerun.',
+          command: 'node scripts/setup-page.mjs ' + app.id + ' ' + shellQuote(app.name),
+        },
       ],
+    },
+    {
+      title: 'Build and run it', intro: 'Build the page in apps/hub/src/pages/' + app.id + ' with Angular, the shared Hub styles and the Control API for data.', start: 4,
+      steps: [
+        { title: 'Start the Control API', detail: 'In one terminal. The Hub needs it for your session and data.', command: 'npm run dev:api' },
+        { title: 'Start the Hub', detail: 'In a second terminal, then open http://127.0.0.1:4200/' + app.id + '.', command: 'npm run dev:hub' },
+        { title: 'Check the build', detail: 'Builds the Hub and runs the platform tests before you share the page.', command: 'npm run build -w @limestreet/hub && npm test' },
+      ],
+    },
+    {
+      title: 'Share it', intro: '', start: 7,
+      steps: [{
+        title: 'Open a pull request',
+        detail: 'The page deploys with the Hub once the pull request is merged into main.',
+        command: 'git add apps/hub/src/pages && git commit -m ' + shellQuote('feat: add the ' + app.name + ' page') + ' && gh pr create --fill',
+      }],
     },
   ];
 }
@@ -40,19 +52,14 @@ function pageSections(app: AppRecord): SetupSection[] {
 function setupSections(app: AppRecord): SetupSection[] {
   if (app.kind === 'page') return pageSections(app);
   const folder = '../' + app.id;
-  const business = app.backend;
   const repo = '<org>/' + app.id;
-  const setup = 'node scripts/setup-app.mjs ' + (business ? '--backend ' : '') + app.id + ' ' + shellQuote(app.name);
-  const prepares = business
-    ? ', gives it its own PostgreSQL database, then installs, migrates and builds the app.'
-    : ', then installs and builds the app.';
+  const setup = 'node scripts/setup-app.mjs --backend ' + app.id + ' ' + shellQuote(app.name);
+  const prepares = ', gives it its own PostgreSQL database, then installs, migrates and builds the app.';
 
   const prerequisites: SetupStep[] = [{
     title: 'Check your tools',
-    detail: business
-      ? 'You need Node.js 22, Git, Docker, the GitHub CLI signed in to your organization and, for Azure staging, the Azure CLI signed in to the staging subscription. Run the commands on this page from your platform checkout unless a step changes directory.'
-      : 'You need Node.js 22, Git and the GitHub CLI signed in to your organization. Run the commands on this page from your platform checkout unless a step changes directory.',
-    command: business ? 'node --version && docker info --format "{{.ServerVersion}}" && gh auth status && az account show --query name -o tsv' : 'node --version && gh auth status',
+    detail: 'You need Node.js 22, Git, Docker, the GitHub CLI signed in to your organization and, for Azure staging, the Azure CLI signed in to the staging subscription. Run the commands on this page from your platform checkout unless a step changes directory.',
+    command: 'node --version && docker info --format "{{.ServerVersion}}" && gh auth status && az account show --query name -o tsv',
   }];
 
   const local: SetupStep[] = [
@@ -69,17 +76,15 @@ function setupSections(app: AppRecord): SetupSection[] {
       },
     {
       title: 'Open it in Studio',
-      detail: business ? 'Use the workspace tasks to install, migrate, build and start.' : 'Use the workspace tasks to install and build.',
+      detail: 'Use the workspace tasks to install, migrate, build and start. The app\'s AGENTS.md tells your agent how to work in it.',
       command: 'code ' + folder + '/studio.code-workspace',
     },
-    business
-      ? { title: 'Run it locally', detail: 'Open the local address printed by the setup script.', command: 'cd ' + folder + ' && npm start' }
-      : { title: 'Run it locally', detail: 'Serve dist/ with the command printed by the setup script.' },
+    { title: 'Run it locally', detail: 'Open the local address printed by the setup script and check /api/health.', command: 'cd ' + folder + ' && npm start' },
   ];
   if (!app.repositoryUrl) {
     local.push({
       title: 'Push to GitHub',
-      detail: 'Replace <org> with your GitHub organization. The app keeps its own private repository' + (business ? ', which includes the deploy workflow.' : '.'),
+      detail: 'Replace <org> with your GitHub organization. The app keeps its own private repository, which includes the deploy workflow.',
       command: 'cd ' + folder + " && git add -A && git commit -m 'Initial commit' && gh repo create " + repo + ' --private --source . --push',
     });
   }
@@ -89,13 +94,6 @@ function setupSections(app: AppRecord): SetupSection[] {
     { title: 'Local development', intro: 'The app lives in its own repository next to the platform checkout. Its code never goes into the platform repository.', start: 2, steps: local },
   ];
   const next = 2 + local.length;
-  if (!business) {
-    sections.push({
-      title: 'Publish', intro: '', start: next,
-      steps: [{ title: 'Host the build', detail: 'Host the built dist/ directory on its own origin. Automated deployment for apps without a backend is not available yet.' }],
-    });
-    return sections;
-  }
   const azure = 'npm run app:azure -- ' + app.id + ' ' + shellQuote(app.name) + ' --repo ' + repo;
   sections.push({
     title: 'Azure staging',
@@ -135,14 +133,14 @@ function setupSections(app: AppRecord): SetupSection[] {
 export function agentPrompt(app: AppRecord, origin: string) {
   if (app.kind === 'page') {
     return [
-      'Build the Limestreet page "' + app.name + '" in my platform checkout.',
+      'Use the limestreet-app skill to build the Limestreet page "' + app.name + '" in my platform checkout.',
       '',
       '- Page ID: ' + app.id,
       '- Type: page, a Hub route with no repository, sign-in or database',
       '- Setup guide: ' + origin + setupUrl(app),
       '',
-      'Start from the placeholder route that the setup script created, use Angular and the platform services for data, and run the Hub locally so I can see the page.',
-      'Ask me before you change shared platform code or push to GitHub.',
+      'Work on a page/' + app.id + ' branch, scaffold the route, build it with Angular and the platform services, and run the Hub locally so I can see it.',
+      'Ask me before you change shared platform code, push to GitHub or open a pull request.',
     ].join('\n');
   }
   const lines = [
@@ -155,7 +153,7 @@ export function agentPrompt(app: AppRecord, origin: string) {
     '',
     'Set it up next to my Limestreet platform checkout, run it locally and tell me the local address.',
   ];
-  if (app.backend) lines.push('Then preview the Azure staging plan without creating anything.');
+  lines.push('Then preview the Azure staging plan without creating anything.');
   lines.push('Ask me before you push to GitHub, create Azure resources or deploy.');
   return lines.join('\n');
 }

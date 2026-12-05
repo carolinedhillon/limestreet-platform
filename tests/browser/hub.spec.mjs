@@ -230,18 +230,29 @@ test('PW-02b each catalogue entry links to its own setup page with copyable comm
   await page.screenshot({ path: process.env.SETUP_SCREENSHOT ?? testInfo.outputPath('setup.png'), fullPage: true });
 
   await page.goto('/catalogue/demo-notes/setup');
-  await expect(page.locator('.setup-prompt-text')).toContainText('Build the Limestreet page "Demo Notes"');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Set up Demo Notes');
+  await expect(page.getByText('Build this page in the Hub and ship it with the platform.')).toBeVisible();
+  await expect(page.locator('.setup-prompt-text')).toContainText('Use the limestreet-app skill to build the Limestreet page "Demo Notes"');
   await expect(page.locator('.setup-prompt-text')).toContainText('- Type: page, a Hub route with no repository, sign-in or database');
+  await expect(page.locator('.setup-prompt-text')).toContainText('Work on a page/demo-notes branch');
   await expect(page.locator('.setup-prompt-text')).not.toContainText('Azure staging plan');
-  await expect(page.locator('.setup-section:not(.setup-agent) .setup-steps code').nth(1)).toHaveText(
+  const pageSteps = page.locator('.setup-section:not(.setup-agent) .setup-steps');
+  await expect(pageSteps.locator('code')).toHaveText([
+    'node --version && git --version && gh auth status',
+    'git switch -c page/demo-notes',
     "node scripts/setup-page.mjs demo-notes 'Demo Notes'",
-  );
-  await expect(page.getByRole('heading', { name: 'Install the skill' })).toHaveCount(0);
+    'npm run dev:api',
+    'npm run dev:hub',
+    'npm run build -w @limestreet/hub && npm test',
+    "git add apps/hub/src/pages && git commit -m 'feat: add the Demo Notes page' && gh pr create --fill",
+  ]);
+  await expect(pageSteps.nth(3)).toHaveAttribute('start', '7');
+  await expect(page.getByRole('heading', { name: 'Install the skill' })).toHaveCount(1);
   await expect(page.getByRole('heading', { name: 'Push to GitHub' })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Azure staging' })).toHaveCount(0);
 
   await page.goto('/catalogue/missing-app/setup');
-  await expect(page.getByText('This application is not registered.')).toBeVisible();
+  await expect(page.getByText('Nothing with this ID is in the catalogue.')).toBeVisible();
 });
 
 test('PW-03 testing dashboard groups cases and filters by execution status', async ({ page }, testInfo) => {
