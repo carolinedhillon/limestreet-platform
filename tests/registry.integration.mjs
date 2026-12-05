@@ -31,7 +31,7 @@ test('PostgreSQL registry serves seeded records, handles conflicts and persists 
     let response = await fetch(base + '/apps');
     assert.equal(response.status, 200);
     assert.deepEqual(await response.json(), [
-      { id: 'discussion-studio', name: 'Discussion Studio', backend: false },
+      { id: 'discussion-studio', name: 'Discussion Studio', kind: 'page', backend: false },
     ]);
 
     function register(body) {
@@ -44,7 +44,7 @@ test('PostgreSQL registry serves seeded records, handles conflicts and persists 
     assert.equal((await register({ id: 'Bad' })).status, 400);
     assert.equal((await register({ id: 'bad-url', name: 'Bad URL', backend: false, repositoryUrl: 'http://example.test/app' })).status, 400);
     const record = {
-      id: 'test-app', name: 'Registry test', backend: true, repositoryUrl: 'https://github.com/example/test-app',
+      id: 'test-app', name: 'Registry test', kind: 'application', backend: true, repositoryUrl: 'https://github.com/example/test-app',
     };
     const results = await Promise.all([register(record), register(record)]);
     assert.deepEqual(results.map(result => result.status).sort(), [201, 409]);

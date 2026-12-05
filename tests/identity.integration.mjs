@@ -95,7 +95,7 @@ test('OIDC enforces catalogue and publishing grants, validates releases and keep
   t.after(() => app.close());
   await app.listen(port, '127.0.0.1');
   const base = origin + '/api/v1';
-  const item = { id: 'oidc-test', name: 'OIDC test', backend: false };
+  const item = { id: 'oidc-test', name: 'OIDC test', kind: 'page', backend: false };
 
   function request(path, options = {}) {
     return fetch(base + path, { redirect: 'manual', ...options });
@@ -129,7 +129,7 @@ test('OIDC enforces catalogue and publishing grants, validates releases and keep
     });
   }
 
-  const anonymous = { mode: 'oidc', signedIn: false, permissions: [] };
+  const anonymous = { mode: 'oidc', environment: 'local', signedIn: false, permissions: [] };
   assert.deepEqual(await (await request('/auth/session')).json(), anonymous);
   assert.equal((await request('/health')).status, 200);
   assert.equal((await request('/apps')).status, 401);
@@ -158,7 +158,7 @@ test('OIDC enforces catalogue and publishing grants, validates releases and keep
   assert.notEqual(readerCookie, reader.pendingCookie);
   assert.equal((await request('/apps', { headers: { cookie: reader.pendingCookie } })).status, 401);
   assert.deepEqual(await (await request('/auth/session', { headers: { cookie: readerCookie } })).json(), {
-    mode: 'oidc', signedIn: true, permissions: ['catalogue:read'], displayName: 'Morgan Lee',
+    mode: 'oidc', environment: 'local', signedIn: true, permissions: ['catalogue:read'], displayName: 'Morgan Lee',
   });
   assert.equal((await request('/apps', { headers: { cookie: readerCookie } })).status, 200);
   assert.equal((await register(readerCookie)).status, 403);
