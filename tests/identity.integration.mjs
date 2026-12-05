@@ -182,7 +182,7 @@ test('OIDC enforces catalogue and publishing grants, validates releases and keep
 
   const unknownView = await signIn('reader', undefined, '?view=https://wrong.example');
   assert.equal(unknownView.response.status, 302);
-  assert.equal(unknownView.response.headers.get('location'), '/?view=catalogue');
+  assert.equal(unknownView.response.headers.get('location'), '/catalogue');
 
   const registrar = await signIn('registrar');
   assert.equal(registrar.response.status, 302);

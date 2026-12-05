@@ -15,6 +15,112 @@ import { summarizeTests, testGroups, testSnapshot, testStatusIcons, type TestCas
 
 type Profile = 'experience' | 'business' | 'intelligent';
 type AppRecord = { id: string; name: string; profile: Profile; repositoryUrl?: string };
+type SetupStep = { title: string; detail: string; command?: string };
+type SetupSection = { title: string; intro: string; start: number; steps: SetupStep[] };
+
+function shellQuote(value: string) {
+  return /^[\w./:-]+$/.test(value) ? value : "'" + value.replaceAll("'", "'\\''") + "'";
+}
+
+function setupSections(app: AppRecord): SetupSection[] {
+  if (app.profile === 'intelligent') {
+    return [{
+      title: 'Not available yet', intro: '', start: 1,
+      steps: [{ title: 'No starter template yet', detail: 'Intelligent apps do not have a starter template yet. Register a Business app to start from the full-stack template.' }],
+    }];
+  }
+  const folder = '../' + app.id;
+  const business = app.profile === 'business';
+  const repo = '<org>/' + app.id;
+  const setup = 'node scripts/setup-app.mjs --profile ' + app.profile + ' ' + app.id + ' ' + shellQuote(app.name);
+  const prepares = business
+    ? ', gives it its own PostgreSQL database, then installs, migrates and builds the app.'
+    : ', then installs and builds the app.';
+
+  const prerequisites: SetupStep[] = [{
+    title: 'Check your tools',
+    detail: business
+      ? 'You need Node.js 22, Git, Docker, the GitHub CLI signed in to your organization and, for Azure staging, the Azure CLI signed in to the staging subscription. Run the commands on this page from your platform checkout unless a step changes directory.'
+      : 'You need Node.js 22, Git and the GitHub CLI signed in to your organization. Run the commands on this page from your platform checkout unless a step changes directory.',
+    command: business ? 'node --version && docker info --format "{{.ServerVersion}}" && gh auth status && az account show --query name -o tsv' : 'node --version && gh auth status',
+  }];
+
+  const local: SetupStep[] = [
+    app.repositoryUrl
+      ? {
+        title: 'Clone and set up the app',
+        detail: 'Clones the app repository into ' + folder + prepares,
+        command: 'git clone ' + shellQuote(app.repositoryUrl) + ' ' + folder + ' && ' + setup,
+      }
+      : {
+        title: 'Create the app repository',
+        detail: 'Creates ' + folder + ' next to the platform checkout with its own Git history' + prepares + ' Safe to rerun.',
+        command: setup,
+      },
+    {
+      title: 'Open it in Studio',
+      detail: business ? 'Use the workspace tasks to install, migrate, build and start.' : 'Use the workspace tasks to install and build.',
+      command: 'code ' + folder + '/studio.code-workspace',
+    },
+    business
+      ? { title: 'Run it locally', detail: 'Open the local address printed by the setup script.', command: 'cd ' + folder + ' && npm start' }
+      : { title: 'Run it locally', detail: 'Serve dist/ with the command printed by the setup script.' },
+  ];
+  if (!app.repositoryUrl) {
+    local.push({
+      title: 'Push to GitHub',
+      detail: 'Replace <org> with your GitHub organization. The app keeps its own private repository' + (business ? ', which includes the deploy workflow.' : '.'),
+      command: 'cd ' + folder + " && git add -A && git commit -m 'Initial commit' && gh repo create " + repo + ' --private --source . --push',
+    });
+  }
+
+  const sections: SetupSection[] = [
+    { title: 'Before you start', intro: '', start: 1, steps: prerequisites },
+    { title: 'Local development', intro: 'The app lives in its own repository next to the platform checkout. Its code never goes into the platform repository.', start: 2, steps: local },
+  ];
+  const next = 2 + local.length;
+  if (!business) {
+    sections.push({
+      title: 'Publish', intro: '', start: next,
+      steps: [{ title: 'Host the build', detail: 'Host the built dist/ directory on its own origin. Automated deployment for Experience apps is not available yet.' }],
+    });
+    return sections;
+  }
+  const azure = 'npm run app:azure -- ' + app.id + ' ' + shellQuote(app.name) + ' --repo ' + repo;
+  sections.push({
+    title: 'Azure staging',
+    intro: 'Staging serves the app at https://' + app.id + '.<your domain> from its own Container App and database. Do this once per app; after that, pushes to main deploy automatically.',
+    start: next,
+    steps: [
+      {
+        title: 'Add the staging settings',
+        detail: 'Add these lines to .env in your platform checkout, the same file the Control API reads. Do not put them in the app\'s own .env, which only configures its local database and port. Use the resource group and Container App from the platform\'s CI variables, and the parent domain for app subdomains.',
+        command: 'AZURE_STAGING_RESOURCE_GROUP=<resource group>\nAZURE_STAGING_APP=<platform container app>\nLIMESTREET_APP_DOMAIN=<your domain>',
+      },
+      {
+        title: 'Preview the plan',
+        detail: 'Reads Azure and GitHub without changing anything, then lists the resources it would create.',
+        command: azure,
+      },
+      {
+        title: 'Create the staging resources',
+        detail: 'Creates the sign-in registration and roles, the app database, the Container App with its first image, and deploy access for the main branch of the repository. It then prints two DNS records.',
+        command: azure + ' --yes',
+      },
+      {
+        title: 'Add the DNS records',
+        detail: 'At your DNS provider, add the CNAME for ' + app.id + '.<your domain> and the asuid TXT record printed in the previous step. When they resolve, run the previous command again to bind the domain with a managed certificate.',
+        command: 'dig +short CNAME ' + app.id + '.<your domain> && dig +short TXT asuid.' + app.id + '.<your domain>',
+      },
+      {
+        title: 'Run the first deployment',
+        detail: 'Starts the deploy workflow on main and follows it. From then on, every push to main builds the app in GitHub Actions and rolls out a new staging revision. Pull requests only build.',
+        command: 'cd ' + folder + ' && gh workflow run deploy.yml --ref main && sleep 5 && gh run watch',
+      },
+    ],
+  });
+  return sections;
+}
 type ReleaseStatus = { enabled: false } | {
   enabled: true;
   liveUrl: string;
@@ -42,10 +148,14 @@ class Hub implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly confirmation = viewChild<ElementRef<HTMLButtonElement>>('confirmRelease');
   private readonly sidebarToggle = viewChild<ElementRef<HTMLButtonElement>>('sidebarToggle');
+  private readonly registerDialog = viewChild<ElementRef<HTMLDialogElement>>('registerDialog');
+  private readonly deleteDialog = viewChild<ElementRef<HTMLDialogElement>>('deleteDialog');
   readonly logoManager = viewChild(ClientLogos);
   private releaseTrigger: HTMLElement | null = null;
   readonly articleRoute = /^\/articles(?:\/([^/]+))?\/?$/.exec(window.location.pathname);
+  readonly catalogueRoute = /^\/catalogue\/?$/.test(window.location.pathname);
   readonly appRoute = /^\/apps\/([a-z0-9-]+)\/?$/.exec(window.location.pathname);
+  readonly setupRoute = /^\/catalogue\/([a-z0-9-]+)\/setup\/?$/.exec(window.location.pathname);
   readonly view = this.getView();
   readonly primaryLinks = [
     { view: 'catalogue', label: 'Catalogue', icon: 'apps', keywords: 'applications registry register' },
@@ -80,7 +190,7 @@ class Hub implements OnInit {
       (link.label.toLowerCase() + ' ' + link.keywords).includes(query),
     ));
   });
-  readonly catalogueSearchUrl = computed(() => '/?view=catalogue&q=' + encodeURIComponent(this.workspaceQuery().trim()));
+  readonly catalogueSearchUrl = computed(() => '/catalogue?q=' + encodeURIComponent(this.workspaceQuery().trim()));
   readonly signInUrl = '/api/v1/auth/login?view=' + this.view;
   readonly milestones = milestones;
   readonly nextSteps = nextSteps;
@@ -127,25 +237,55 @@ class Hub implements OnInit {
   readonly loading = signal(true);
   readonly loadFailed = signal(false);
   readonly saving = signal(false);
-  readonly registrationNotice = signal<ActionNotice | null>(null);
+  readonly registrationError = signal('');
+  readonly catalogueNotice = signal<ActionNotice | null>(null);
+  readonly pendingDelete = signal<AppRecord | null>(null);
+  readonly deleting = signal(false);
+  readonly deleteError = signal('');
+  private idEdited = false;
+  readonly setupApp = computed(() => this.apps().find(app => app.id === this.setupRoute?.[1]) ?? null);
+  readonly setupGuide = computed(() => {
+    const app = this.setupApp();
+    return app ? setupSections(app) : [];
+  });
+  readonly copiedCommand = signal<string | null>(null);
   id = '';
   name = '';
   profile: Profile = 'experience';
 
+  copyCommand(command: string) {
+    navigator.clipboard.writeText(command).then(
+      () => this.copiedCommand.set(command),
+      () => this.copiedCommand.set(null),
+    );
+  }
+
+  setupUrl(app: AppRecord) {
+    return '/catalogue/' + app.id + '/setup';
+  }
+
   pageUrl(view: string) {
-    return view === 'articles' ? '/articles' : '/?view=' + view;
+    return view === 'articles' || view === 'catalogue' ? '/' + view : '/?view=' + view;
   }
 
   private getView() {
     if (this.articleRoute) return 'articles';
+    if (this.catalogueRoute) return 'catalogue';
     if (this.appRoute) return 'home';
-    const view = new URLSearchParams(window.location.search).get('view');
+    if (this.setupRoute) return 'setup';
+    const params = new URLSearchParams(window.location.search);
+    const view = params.get('view');
     if (view === 'articles') {
       window.history.replaceState(null, '', '/articles');
       return view;
     }
+    if (view === 'catalogue') {
+      const query = params.get('q');
+      window.history.replaceState(null, '', '/catalogue' + (query ? '?q=' + encodeURIComponent(query) : ''));
+      return view;
+    }
     if (view === 'drive' || view === 'logos') return view;
-    return view === 'catalogue' || view === 'progress' || view === 'releases' || view === 'testing' || view === 'operations' || view === 'architecture' ? view : 'home';
+    return view === 'progress' || view === 'releases' || view === 'testing' || view === 'operations' || view === 'architecture' ? view : 'home';
   }
 
   toggleSidebar() {
@@ -199,7 +339,7 @@ class Hub implements OnInit {
       next: current => {
         this.session.set(current);
         if (!loadCatalogue || !this.canRead()) return;
-        if (this.view === 'catalogue') this.load();
+        if (this.view === 'catalogue' || this.view === 'setup') this.load();
         if (this.view === 'releases') this.loadReleases();
       },
       error: () => this.sessionFailed.set(true),
@@ -303,10 +443,84 @@ class Hub implements OnInit {
     });
   }
 
+  openRegistration() {
+    if (!this.canRegister()) return;
+    this.id = '';
+    this.name = '';
+    this.profile = 'experience';
+    this.idEdited = false;
+    this.registrationError.set('');
+    this.registerDialog()?.nativeElement.showModal();
+  }
+
+  holdWhileBusy(event: Event, busy: boolean) {
+    if (busy) event.preventDefault();
+  }
+
+  closeRegistration() {
+    if (!this.saving()) this.registerDialog()?.nativeElement.close();
+  }
+
+  nameChanged(name: string) {
+    this.name = name;
+    if (!this.idEdited) {
+      this.id = name.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 63).replace(/-+$/, '');
+    }
+  }
+
+  idChanged(id: string) {
+    this.id = id;
+    this.idEdited = !!id;
+  }
+
+  requestDelete(app: AppRecord) {
+    if (!this.canRegister()) return;
+    this.deleteError.set('');
+    this.pendingDelete.set(app);
+    afterNextRender(() => this.deleteDialog()?.nativeElement.showModal(), { injector: this.injector });
+  }
+
+  closeDelete() {
+    if (!this.deleting()) this.deleteDialog()?.nativeElement.close();
+  }
+
+  confirmDelete() {
+    const app = this.pendingDelete();
+    if (!app || this.deleting() || !this.canRegister()) return;
+    this.deleting.set(true);
+    this.deleteError.set('');
+    this.http.delete('/api/v1/apps/' + encodeURIComponent(app.id)).subscribe({
+      next: () => this.removed(app),
+      error: (error: HttpErrorResponse) => {
+        this.deleting.set(false);
+        if (error.status === 404) {
+          this.deleteDialog()?.nativeElement.close();
+          this.catalogueNotice.set({ message: app.name + ' was not found in the catalogue. The list has been refreshed.', state: 'unavailable' });
+          this.load();
+          return;
+        }
+        if (error.status === 401 || error.status === 403) {
+          this.deleteDialog()?.nativeElement.close();
+          this.catalogueNotice.set({ message: 'Your access changed. Check your permissions before retrying.', state: 'unavailable' });
+          this.refreshAccess();
+          return;
+        }
+        this.deleteError.set(app.name + ' could not be deleted. Check the catalogue and try again.');
+      },
+    });
+  }
+
+  private removed(app: AppRecord) {
+    this.deleting.set(false);
+    this.deleteDialog()?.nativeElement.close();
+    this.apps.update(apps => apps.filter(item => item.id !== app.id));
+    this.catalogueNotice.set({ message: app.name + ' was deleted.', state: 'healthy' });
+  }
+
   create() {
     if (this.saving() || !this.canRegister()) return;
     this.saving.set(true);
-    this.registrationNotice.set(null);
+    this.registrationError.set('');
     this.http.post<AppRecord>('/api/v1/apps', {
       id: this.id,
       name: this.name.trim(),
@@ -314,7 +528,8 @@ class Hub implements OnInit {
     }).subscribe({
       next: app => {
         this.saving.set(false);
-        this.registrationNotice.set({ message: app.name + ' was registered.', state: 'healthy' });
+        this.registerDialog()?.nativeElement.close();
+        this.catalogueNotice.set({ message: app.name + ' was added.', state: 'healthy' });
         this.id = '';
         this.name = '';
         this.load();
@@ -322,7 +537,8 @@ class Hub implements OnInit {
       error: (error: HttpErrorResponse) => {
         this.saving.set(false);
         if (error.status === 401 || error.status === 403) {
-          this.registrationNotice.set({ message: 'Your access changed. Check your permissions before retrying.', state: 'unavailable' });
+          this.registerDialog()?.nativeElement.close();
+          this.catalogueNotice.set({ message: 'Your access changed. Check your permissions before retrying.', state: 'unavailable' });
           this.refreshAccess();
           return;
         }
@@ -330,8 +546,8 @@ class Hub implements OnInit {
           ? 'This application ID is already registered.'
           : error.status === 400
             ? 'Check the application name, ID and profile.'
-            : 'Registration could not be completed. Check the catalogue before retrying.';
-        this.registrationNotice.set({ message, state: 'unavailable' });
+            : 'The application could not be added. Check the catalogue before retrying.';
+        this.registrationError.set(message);
       },
     });
   }

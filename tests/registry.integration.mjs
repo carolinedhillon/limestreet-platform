@@ -57,6 +57,13 @@ test('PostgreSQL registry serves seeded records, handles conflicts and persists 
     assert.equal(response.status, 200);
     assert.deepEqual((await response.json()).find(row => row.id === record.id), record);
 
+    const remove = id => fetch(base + '/apps/' + id, { method: 'DELETE' });
+    assert.equal((await remove('Bad_ID')).status, 400);
+    assert.equal((await remove('missing-app')).status, 404);
+    assert.equal((await remove(record.id)).status, 204);
+    assert.equal((await remove(record.id)).status, 404);
+    assert.equal((await (await fetch(base + '/apps')).json()).some(row => row.id === record.id), false);
+
     const operations = await fetch(base + '/operations');
     assert.equal(operations.status, 200);
     assert.equal(operations.headers.get('cache-control'), 'no-store');

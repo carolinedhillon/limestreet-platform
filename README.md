@@ -21,13 +21,22 @@ npm run db:seed
 
 On macOS, run `./start.sh` from the platform directory to start the Control API and Hub in separate Terminal windows. Make sure new Terminal windows use the Node.js version required by `package.json`. Press Ctrl+C in either window to stop its server. To launch manually, run `npm run dev:api` and `npm run dev:hub` in separate terminals.
 
-The [landing page](http://127.0.0.1:4200) links to the [Hub catalogue](http://127.0.0.1:4200/?view=catalogue), which proxies `/api/**` to the [Control API](http://127.0.0.1:3000/api/v1/health). Both bind to loopback. The seed command adds Discussion Studio and can be rerun safely. Registered applications persist in the database across API restarts; `docker compose down` keeps the database volume.
+The [landing page](http://127.0.0.1:4200) links to the [Hub catalogue](http://127.0.0.1:4200/catalogue), which proxies `/api/**` to the [Control API](http://127.0.0.1:3000/api/v1/health). Both bind to loopback. The seed command adds Discussion Studio and can be rerun safely. Registered applications persist in the database across API restarts; `docker compose down` keeps the database volume.
 
 To use an existing PostgreSQL server, configure `DATABASE_URL` or the standard `PGHOST`, `PGPORT`, `PGUSER`, `PGDATABASE` and `PGPASSWORD` variables in your shell or `.env`, then run the migration and optional seed commands. The example environment selects unauthenticated loopback development mode. Use it with development data and keep both listeners on loopback.
 
 With `AUTH_MODE=local` in `.env`, open the catalogue directly. The Control API grants the local development session automatically. If the Hub says it could not check your access, check that PostgreSQL is running and that the Control API started successfully. Open the [local session endpoint](http://127.0.0.1:4200/api/v1/auth/session) through the Hub to confirm it reports `"mode":"local"` and `"signedIn":true`.
 
 The public landing page is available without a session. In OIDC mode, the **Sign in to workspace** link opens the sign-in screen for anonymous visitors. Workspace pages require the catalogue read grant. The top bar shows the account name when the identity provider supplies it. Loopback mode shows **Local development**.
+
+### Share the deployed catalogue
+
+Local and deployed Hubs use one catalogue, so registered applications are the same everywhere. The deployed Control API owns the registry. A local Control API forwards catalogue reads and registrations to it.
+
+1. Generate a token with `openssl rand -hex 32`. On the deployed Control API, set it as the `CATALOGUE_API_TOKEN` secret. It must be at least 32 characters. It grants only catalogue reads, registrations and deletions at `/api/v1/apps`.
+2. In your local `.env`, set `CATALOGUE_UPSTREAM` to the deployed Hub origin, for example `https://ls.tarundhillon.com`, and `CATALOGUE_UPSTREAM_TOKEN` to the same token. Restart the API.
+
+The local catalogue then lists the deployed applications, and registrations go to the deployed registry. Operations reports the registry as unavailable when the shared catalogue cannot be reached. Keep the token in `.env` and the deployment secret store only. Leave both variables unset to use the local PostgreSQL registry. See [ADR 0019](docs/adr/0019-shared-catalogue.md).
 
 ### Local dashboards
 
@@ -86,6 +95,18 @@ GOOGLE_DRIVE_KEY_FILE="/path/to/key.json" npm run drive:upload -- "/path/to/file
 ```
 
 Pass the destination folder ID directly, or configure `GOOGLE_DRIVE_UPLOAD_FOLDER_ID` in the shell. The upload prints the new file's ID and metadata. A folder shared from an individual's My Drive does not provide the pooled storage needed by a service account. See [Google's Shared Drives overview](https://developers.google.com/workspace/drive/api/guides/about-shareddrives).
+
+## Set up a registered application
+
+Each catalogue entry has a **Set up** page at `/catalogue/<app-id>/setup`. It lists numbered steps in three sections. **Before you start** checks the tools. **Local development** creates or clones the app repository, opens it in Studio, runs it and pushes it to GitHub. **Azure staging** (Business apps) adds the staging settings, previews and applies `npm run app:azure`, adds the DNS records and runs the first deployment. Each command has a copy button. The same page is served by local and deployed Hubs.
+
+The page's first command runs the setup script from the platform checkout:
+
+```sh
+node scripts/setup-app.mjs --profile business programme-portal "Programme Portal"
+```
+
+The script creates the app repository next to the platform checkout, for example `../programme-portal`. Use `--dir` to choose another parent directory. For Business apps, it writes `.env` with a generated local database password and per-app ports. Then it starts the app's PostgreSQL container, installs dependencies, applies migrations and builds the app. Experience apps are installed and built. The script reuses an existing repository whose `limestreet.yaml` matches the ID and profile, so you can rerun it or run it after cloning. It prints the local address when it finishes.
 
 ## Provision a local app repository
 
@@ -161,6 +182,24 @@ With the local PostgreSQL service running, install the Playwright Chromium binar
 Playwright saves the report to `dist/playwright-report/` and screenshots to `dist/playwright-results/`. Open the report with `npx playwright show-report dist/playwright-report`. See [the desktop cases and saved screenshots](docs/TESTING_DASHBOARD.md#desktop-playwright-evidence--1-december-2026).
 
 See [architecture](ARCHITECTURE.md), [build plan](BUILD_PLAN.md), and [coding agent instructions](AGENTS.md).
+
+## Deploy a Business app to Azure staging
+
+Generated Business apps include `.github/workflows/deploy.yml`, which deploys to staging on every push to `main`. Before the first deploy, push the app to its own GitHub repository. Set `AZURE_STAGING_RESOURCE_GROUP`, `AZURE_STAGING_APP` (the platform Container App) and `LIMESTREET_APP_DOMAIN` in `.env`. Then preview the plan from the platform checkout:
+
+```sh
+npm run app:azure -- programme-portal "Programme Portal" --repo limestreet-platform/programme-portal
+```
+
+Add `--yes` to apply. The command needs `az` signed in with rights to create resources and Entra app registrations, `gh` with admin access to the app repository, and Docker. It reads the local app checkout at `../<app-id>`; use `--source` to point elsewhere. It discovers the Container Apps environment, registry, pull identity and PostgreSQL server from the platform app, then:
+
+1. Creates an Entra app registration with `business_reader` and `business_editor` roles and the callback `https://<app-id>.<domain>/api/auth/callback`. It assigns both roles to you.
+2. Runs a one-shot private job that uses a temporary Entra PostgreSQL administrator to create the app login and its own database. Other logins cannot connect to that database. The job, the administrator grant and the temporary identity are removed afterwards.
+3. Builds the first image from the local checkout and creates the Container App with the database URL, client secret and session key stored as Container App secrets.
+4. Creates a deploy identity trusted only for the repository's `main` branch. It gets AcrPush on the registry and Container Apps Contributor on this app only. It also sets the repository variables used by the workflow.
+5. Prints a CNAME record pointing to the Container App and an `asuid` TXT record. Add both at your DNS provider and rerun the command. It then binds the domain with an Azure-managed certificate.
+
+Each app gets its own Container App (0.25 vCPU, 0.5 GiB, one replica) in the shared environment. The platform Hub stays on Front Door; app subdomains bind directly to their Container Apps because the app checks the request host. See [ADR 0020](docs/adr/0020-business-app-staging.md).
 
 ## Business Notes staging deployment
 

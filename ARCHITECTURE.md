@@ -37,3 +37,7 @@ Shared GitHub App provisioning, immutable release/deployment registry, storage, 
 
 ## Ownership
 Clean-room implementation. Do not import employer/client IP or confidential information without documented rights.
+
+Local and deployed Hubs share one catalogue. When `CATALOGUE_UPSTREAM` is set, the local Control API forwards catalogue list, register and delete calls to the deployed Control API. It uses a server-to-server token that works only on `/api/v1/apps`. The catalogue lives at `/catalogue`; `/?view=catalogue` redirects there. Registrars add applications from a dialog and delete them after confirmation, which also removes the application's platform records through `ON DELETE CASCADE`. Each catalogue entry links to a setup page at `/catalogue/<app-id>/setup`. That page drives `scripts/setup-app.mjs`, which creates or prepares the app's own repository next to the platform checkout. See [ADR 0019](docs/adr/0019-shared-catalogue.md).
+
+Business apps deploy to staging from their own repositories. A generated GitHub Actions workflow builds each push and rolls out `main` to a per-app Container App, which serves `https://<app-id>.<domain>`. `scripts/provision-azure-app.mjs` creates the app's database, Entra registration, Container App and branch-scoped deploy identity in the shared staging environment. See [ADR 0020](docs/adr/0020-business-app-staging.md).

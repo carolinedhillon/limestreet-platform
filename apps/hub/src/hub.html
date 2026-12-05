@@ -5,7 +5,7 @@
     <span>Limestreet<span class="brand-context"> / Hub</span></span>
   </a>
   @if (view === 'articles') {
-    <a class="button text-button topbar-signin" href="/?view=catalogue">Sign in</a>
+    <a class="button text-button topbar-signin" href="/catalogue">Sign in</a>
   } @else {
     @if (canRead()) {
       <form class="workspace-search" role="search" #searchBox aria-label="Workspace"
@@ -84,7 +84,7 @@
           <p class="workspace-nav-label" [hidden]="!sidebarOpen()">{{ group.label }}</p>
           <ul [attr.aria-label]="group.label">
             @for (link of group.links; track link.view) {
-              <li><a [href]="pageUrl(link.view)" [attr.aria-current]="view === link.view ? 'page' : null"
+              <li><a [href]="pageUrl(link.view)" [attr.aria-current]="view === link.view || (view === 'setup' && link.view === 'catalogue') ? 'page' : null"
                 [class.icon-button]="!sidebarOpen()" [hubTooltip]="link.label">
                 <span class="material-icons-outlined" aria-hidden="true">{{ link.icon }}</span>
                 <span [hidden]="!sidebarOpen()">{{ link.label }}</span>
@@ -115,14 +115,16 @@
         } @else if (view === 'releases') {
           <h1><span>Releases</span></h1>
           <p>Preview builds, check the live version and review changes to Discussion Studio.</p>
+        } @else if (view === 'setup') {
+          <a class="back-link" href="/catalogue"><span class="material-icons-outlined" aria-hidden="true">arrow_back</span>Catalogue</a>
+          <h1><span>Set up {{ setupApp()?.name ?? setupRoute?.[1] }}</span></h1>
+          <p>Create, run and deploy this application from its own repository.</p>
         } @else {
           <h1><span>Application catalogue</span></h1>
           <p>Browse and register applications in your development workspace.</p>
         }
       </div>
-      @if (view === 'catalogue' && canRegister()) {
-        <a class="button text-button" href="#register"><span class="material-icons-outlined" aria-hidden="true">add</span>Register application</a>
-      } @else if (view === 'logos') {
+      @if (view === 'logos') {
         <button type="button" class="button text-button primary" (click)="logoManager()?.open()">
           <span class="material-icons-outlined" aria-hidden="true">add</span>Add company
         </button>
@@ -356,81 +358,159 @@
         </ol>
       </section>
     </div>
-  } @else if (view === 'catalogue') {
+  } @else if (view === 'setup') {
     <div class="workspace">
-      <section aria-labelledby="catalogue-heading">
-        <div class="section-heading">
-          <h2 id="catalogue-heading"><span>Applications</span></h2>
-          @if (!loading() && !loadFailed()) {
+      <section aria-label="Setup steps">
+        @if (loading()) {
+          <p role="status">Loading the application…</p>
+        } @else if (loadFailed()) {
+          <p role="alert">The catalogue could not reach the API.</p>
+          <button type="button" class="button icon-button" (click)="load()" hubTooltip="Retry"><span class="material-icons-outlined" aria-hidden="true">refresh</span></button>
+        } @else if (!setupApp()) {
+          <p class="empty">This application is not registered. <a href="/catalogue">Return to the catalogue</a>.</p>
+        } @else {
+          @for (section of setupGuide(); track section.title) {
+            <div class="setup-section">
+              <div class="section-heading"><h2><span>{{ section.title }}</span></h2>
+                @if ($first) { <span class="profile">{{ setupApp()?.profile }}</span> }
+              </div>
+              @if (section.intro) { <p class="setup-intro">{{ section.intro }}</p> }
+              <ol class="setup-steps" [attr.start]="section.start">
+                @for (step of section.steps; track step.title) {
+                  <li>
+                    <h3><span>{{ step.title }}</span></h3>
+                    <p>{{ step.detail }}</p>
+                    @if (step.command; as command) {
+                      <div class="setup-command">
+                        <code>{{ command }}</code>
+                        <button type="button" class="button icon-button" (click)="copyCommand(command)"
+                          [attr.data-tooltip]="copiedCommand() === command ? 'Copied' : 'Copy command'"
+                          [attr.aria-label]="'Copy command: ' + step.title">
+                          <span class="material-icons-outlined" aria-hidden="true">{{ copiedCommand() === command ? 'check' : 'content_copy' }}</span>
+                        </button>
+                      </div>
+                    }
+                  </li>
+                }
+              </ol>
+            </div>
+          }
+        }
+      </section>
+    </div>
+  } @else if (view === 'catalogue') {
+    <section class="catalogue" aria-label="Applications">
+      @if (loading()) {
+        <p class="empty" role="status">Loading applications…</p>
+      } @else if (loadFailed()) {
+        <div class="empty">
+          <p role="alert">The catalogue could not reach the API.</p>
+          <button type="button" class="button icon-button" (click)="load()" hubTooltip="Retry"><span class="material-icons-outlined" aria-hidden="true">refresh</span></button>
+        </div>
+      } @else {
+        <div class="catalogue-toolbar">
+          @if (apps().length) {
+            <div class="catalogue-search">
+              <span class="material-icons-outlined" aria-hidden="true">search</span>
+              <input type="search" aria-label="Find an application" placeholder="Search by name or ID" maxlength="120"
+                autocomplete="off" spellcheck="false" [ngModel]="query()" (ngModelChange)="query.set($event)">
+            </div>
+            <select class="catalogue-filter" aria-label="Profile" [ngModel]="profileFilter()" (ngModelChange)="profileFilter.set($event)">
+              <option value="">All profiles</option>
+              <option value="experience">Experience</option>
+              <option value="business">Business</option>
+              <option value="intelligent">Intelligent</option>
+            </select>
             <span class="count" aria-live="polite">{{ visibleApps().length }} of {{ apps().length }}</span>
           }
+          @if (canRegister()) {
+            <button type="button" class="button text-button primary catalogue-add" aria-haspopup="dialog" (click)="openRegistration()">
+              <span class="material-icons-outlined" aria-hidden="true">add</span>Add application
+            </button>
+          }
         </div>
-        @if (loading()) {
-          <p class="empty" role="status">Loading applications…</p>
-        } @else if (loadFailed()) {
-          <div class="empty">
-            <p role="alert">The catalogue could not reach the API.</p>
-            <button type="button" class="button icon-button" (click)="load()" hubTooltip="Retry"><span class="material-icons-outlined" aria-hidden="true">refresh</span></button>
-          </div>
-        } @else if (!apps().length) {
-          <p class="empty">There are no registered applications yet.</p>
+        <p class="form-status catalogue-notice" role="status" [attr.data-state]="catalogueNotice()?.state">{{ catalogueNotice()?.message }}</p>
+        @if (!apps().length) {
+          <p class="empty">No applications are registered yet.@if (canRegister()) { Add one to get its setup guide.}</p>
         } @else {
-          <div class="catalogue-tools">
-            <label for="search-apps">Find an application
-              <input id="search-apps" type="search" placeholder="Search by name or ID"
-                [ngModel]="query()" (ngModelChange)="query.set($event)">
-            </label>
-            <label for="filter-profile">Profile
-              <select id="filter-profile" [ngModel]="profileFilter()" (ngModelChange)="profileFilter.set($event)">
-                <option value="">All profiles</option>
-                <option value="experience">Experience</option>
-                <option value="business">Business</option>
-                <option value="intelligent">Intelligent</option>
-              </select>
-            </label>
-          </div>
-          <ul class="app-list">
+          <ul class="app-list catalogue-list">
             @for (app of visibleApps(); track app.id) {
               <li>
-                <div>
-                  <h3><span>{{ app.name }}</span></h3>
-                  <code>{{ app.id }}</code>
-                  @if (app.repositoryUrl; as url) {
-                    <small><a [href]="url" [attr.aria-label]="'Open repository for ' + app.name">Open repository</a></small>
-                  }
+                <div class="catalogue-app">
+                  <h2><span>{{ app.name }}</span></h2>
+                  <p><code>{{ app.id }}</code>
+                    @if (app.repositoryUrl; as url) {
+                      <a [href]="url" [attr.aria-label]="'Open repository for ' + app.name">Repository</a>
+                    }
+                  </p>
                 </div>
                 <span class="profile">{{ app.profile }}</span>
+                <div class="catalogue-actions">
+                  <a class="app-setup-link" [href]="setupUrl(app)" [attr.aria-label]="'Set up ' + app.name">Set up</a>
+                  @if (canRegister()) {
+                    <button type="button" class="button icon-button tooltip-end catalogue-delete" aria-haspopup="dialog"
+                      [hubTooltip]="'Delete ' + app.name" (click)="requestDelete(app)">
+                      <span class="material-icons-outlined" aria-hidden="true">delete</span>
+                    </button>
+                  }
+                </div>
               </li>
             } @empty {
               <li class="empty">No applications match your search and profile.</li>
             }
           </ul>
         }
-      </section>
-      @if (canRegister()) {
-        <section id="register" aria-labelledby="register-heading">
-          <div class="section-heading"><h2 id="register-heading"><span>Register an application</span></h2></div>
-          <form #registration="ngForm" (ngSubmit)="registration.valid && name.trim() && create()">
-            <fieldset [disabled]="saving()">
-              <label for="name">Name</label>
-              <input id="name" name="name" [(ngModel)]="name" required maxlength="120">
-              <label for="app-id">Application ID</label>
-              <input id="app-id" name="id" [(ngModel)]="id" required maxlength="63"
-                pattern="[a-z0-9][a-z0-9\-]{0,62}" aria-describedby="id-hint" autocapitalize="none" spellcheck="false">
-              <small id="id-hint">Use lowercase letters, numbers and hyphens. Start with a letter or number.</small>
-              <label for="profile">Profile</label>
-              <select id="profile" name="profile" [(ngModel)]="profile">
-                <option value="experience">Experience</option>
-                <option value="business">Business</option>
-                <option value="intelligent">Intelligent</option>
-              </select>
-              <button type="submit" class="button text-button primary" [disabled]="registration.invalid || !name.trim()">{{ saving() ? 'Registering…' : 'Register' }}</button>
-            </fieldset>
-            <p class="form-status" role="status" [attr.data-state]="registrationNotice()?.state">{{ registrationNotice()?.message }}</p>
-          </form>
-        </section>
       }
-    </div>
+    </section>
+    @if (canRegister()) {
+      <dialog #registerDialog class="catalogue-dialog" aria-labelledby="register-heading" (cancel)="holdWhileBusy($event, saving())">
+        <div class="catalogue-dialog-heading">
+          <h2 id="register-heading"><span>Add an application</span></h2>
+          <button type="button" class="button icon-button tooltip-end" hubTooltip="Close" [disabled]="saving()" (click)="closeRegistration()">
+            <span class="material-icons-outlined" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <form #registration="ngForm" (ngSubmit)="registration.valid && name.trim() && create()">
+          <fieldset [disabled]="saving()">
+            <label for="name">Name</label>
+            <input id="name" name="name" [ngModel]="name" (ngModelChange)="nameChanged($event)" required maxlength="120" autocomplete="off" autofocus>
+            <label for="app-id">Application ID</label>
+            <input id="app-id" name="id" [ngModel]="id" (ngModelChange)="idChanged($event)" required maxlength="63"
+              pattern="[a-z0-9][a-z0-9\-]{0,62}" aria-describedby="id-hint" autocapitalize="none" autocomplete="off" spellcheck="false">
+            <small id="id-hint">Lowercase letters, numbers and hyphens. Used for the repository and subdomain.</small>
+            <label for="profile">Profile</label>
+            <select id="profile" name="profile" [(ngModel)]="profile">
+              <option value="experience">Experience</option>
+              <option value="business">Business</option>
+              <option value="intelligent">Intelligent</option>
+            </select>
+            @if (registrationError()) {
+              <p class="form-status" role="alert">{{ registrationError() }}</p>
+            }
+            <div class="catalogue-dialog-actions">
+              <button type="button" class="button text-button" (click)="closeRegistration()">Cancel</button>
+              <button type="submit" class="button text-button primary" [disabled]="registration.invalid || !name.trim()">{{ saving() ? 'Adding…' : 'Add application' }}</button>
+            </div>
+          </fieldset>
+        </form>
+      </dialog>
+      <dialog #deleteDialog class="catalogue-dialog" role="alertdialog" aria-labelledby="delete-heading" aria-describedby="delete-detail"
+        (cancel)="holdWhileBusy($event, deleting())" (close)="pendingDelete.set(null)">
+        @if (pendingDelete(); as app) {
+          <div class="catalogue-dialog-heading">
+            <h2 id="delete-heading"><span>Delete {{ app.name }}?</span></h2>
+          </div>
+          <p id="delete-detail">This removes <code>{{ app.id }}</code> from the catalogue with its connector grants, execution history, AI settings, marketplace listings and guest access. Its repository and deployed resources are not changed.</p>
+          @if (deleteError()) {
+            <p class="form-status" role="alert">{{ deleteError() }}</p>
+          }
+          <div class="catalogue-dialog-actions">
+            <button type="button" class="button text-button" [disabled]="deleting()" (click)="closeDelete()" autofocus>Cancel</button>
+            <button type="button" class="button text-button danger" [disabled]="deleting()" (click)="confirmDelete()">{{ deleting() ? 'Deleting…' : 'Delete application' }}</button>
+          </div>
+        }
+      </dialog>
+    }
   }
 </main>
 </div>

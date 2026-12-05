@@ -100,7 +100,40 @@ test('local Business provisioning includes an independent runtime, lockfile and 
   execFileSync(process.execPath, ['scripts/build.mjs'], { cwd: repository });
   assert.deepEqual((await readdir(join(repository, 'dist'))).sort(), ['app.js', 'index.html', 'styles.css']);
   assert.match(await readFile(join(repository, 'dist/index.html'), 'utf8'), /<h1>Business Test<\/h1>/);
+  const workflow = parse(await readFile(join(repository, '.github/workflows/deploy.yml'), 'utf8'));
+  assert.deepEqual(Object.keys(workflow.jobs), ['build', 'deploy-staging']);
+  assert.match(workflow.jobs['deploy-staging'].if, /vars\.AZURE_CLIENT_ID != ''/);
+  assert.equal(workflow.jobs['deploy-staging'].permissions['id-token'], 'write');
+  assert.match(await readFile(join(repository, 'Dockerfile'), 'utf8'), /TLS_MODE=ingress/);
   const invalid = spawnSync(process.execPath, [...args.slice(0, 2), 'intelligent', ...args.slice(3)], { cwd: root, encoding: 'utf8' });
   assert.equal(invalid.status, 1);
   assert.match(invalid.stderr, /supported local profiles/i);
+});
+
+test('setup script builds a new app, reuses it on rerun and rejects a different profile', async t => {
+  const parent = await mkdtemp(join(tmpdir(), 'limestreet-setup-'));
+  t.after(() => rm(parent, { recursive: true, force: true }));
+  const setup = profile => spawnSync(process.execPath, ['scripts/setup-app.mjs', '--profile', profile, '--dir', parent, 'setup-notes', 'Setup Notes'], { cwd: root, encoding: 'utf8' });
+  const first = setup('experience');
+  assert.equal(first.status, 0, first.stderr);
+  assert.deepEqual(await readdir(join(parent, 'setup-notes/dist')), ['index.html']);
+  const rerun = setup('experience');
+  assert.equal(rerun.status, 0, rerun.stderr);
+  assert.match(rerun.stdout, /Using the existing repository/);
+  const mismatch = setup('business');
+  assert.equal(mismatch.status, 1);
+  assert.match(mismatch.stderr, /not the business app setup-notes/);
+});
+
+test('setup script writes a business .env with a generated password and per-app ports', async () => {
+  const { businessEnv, localPorts } = await import('../scripts/setup-app.mjs');
+  const example = await readFile(new URL('../templates/business/.env.example', import.meta.url), 'utf8');
+  const env = Object.fromEntries(businessEnv(example, 'programme-portal').split('\n').filter(line => /^[A-Z_]+=/.test(line)).map(line => line.split(/=(.*)/s).slice(0, 2)));
+  const ports = localPorts('programme-portal');
+  assert.notDeepEqual(ports, localPorts('finance-hub'));
+  assert.match(env.POSTGRES_PASSWORD, /^[\w-]{24}$/);
+  assert.equal(env.DATABASE_URL, `postgresql://business_app:${env.POSTGRES_PASSWORD}@127.0.0.1:${ports.database}/business_app`);
+  assert.equal(env.PORT, String(ports.app));
+  assert.equal(env.POSTGRES_PORT, String(ports.database));
+  assert.equal(env.AUTH_MODE, 'local');
 });

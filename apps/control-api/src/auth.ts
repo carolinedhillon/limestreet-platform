@@ -3,6 +3,7 @@ import {
   INestApplication, OnModuleDestroy, SetMetadata, UnauthorizedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+import { createHash, timingSafeEqual } from 'node:crypto';
 import pgSession from 'connect-pg-simple';
 import type { Request, Response } from 'express';
 import session from 'express-session';
@@ -32,6 +33,9 @@ function isReturnView(view: unknown): view is ReturnView {
 
 const policy = Symbol('route-access');
 export const access = (rule: Access) => SetMetadata(policy, rule);
+const cataloguePolicy = Symbol('catalogue-token');
+/** Lets the deployed Control API accept the server-to-server catalogue token on this route. */
+export const catalogueToken = () => SetMetadata(cataloguePolicy, true);
 const permissions: Permission[] = [
   'catalogue:read', 'catalogue:register', 'release:publish',
   'connector:manage', 'execution:submit', 'execution:worker', 'execution:audit',
@@ -39,7 +43,18 @@ const permissions: Permission[] = [
 ];
 const lifetime = 60 * 60 * 1_000;
 const callbackPath = '/api/v1/auth/callback';
-const loopback = new Set(['127.0.0.1', 'localhost', '[::1]']);
+export const loopback = new Set(['127.0.0.1', 'localhost', '[::1]']);
+
+function digest(value: string) {
+  return createHash('sha256').update(value).digest();
+}
+
+function readCatalogueToken() {
+  const token = process.env.CATALOGUE_API_TOKEN;
+  if (!token) return undefined;
+  if (token.length < 32) throw new Error('CATALOGUE_API_TOKEN must contain at least 32 characters');
+  return digest(token);
+}
 
 function readUrl(name: string) {
   const value = process.env[name];
@@ -85,6 +100,15 @@ export class Identity implements OnModuleDestroy {
   private pool?: Pool;
   private store?: InstanceType<ReturnType<typeof pgSession>>;
   private cookieName = 'ls_session';
+  private readonly catalogueToken = readCatalogueToken();
+
+  /** Returns undefined when no bearer credential was sent, otherwise whether it matches the catalogue token. */
+  catalogueClient(request: Request) {
+    const header = request.get('authorization');
+    if (!header) return undefined;
+    const match = /^Bearer (\S+)$/.exec(header);
+    return !!this.catalogueToken && !!match && timingSafeEqual(digest(match[1]), this.catalogueToken);
+  }
 
   async configure(app: INestApplication) {
     app.use((_request: Request, response: Response, next: () => void) => {
@@ -221,7 +245,7 @@ export class Identity implements OnModuleDestroy {
     };
     await sessionOperation(done => request.session.save(done));
     const view = login.view ?? (login.progress ? 'progress' : undefined);
-    response.redirect(isReturnView(view) ? '/?view=' + view : '/?view=catalogue');
+    response.redirect(isReturnView(view) ? '/?view=' + view : '/catalogue');
   }
 
   async signOut(request: Request, response: Response) {
@@ -240,6 +264,11 @@ export class AccessGuard implements CanActivate {
     const rule = this.reflector.get<Access>(policy, context.getHandler());
     if (rule === 'public') return true;
     const request = context.switchToHttp().getRequest<Request>();
+    if (this.reflector.get<boolean>(cataloguePolicy, context.getHandler())) {
+      const client = this.identity.catalogueClient(request);
+      if (client === false) throw new UnauthorizedException('Invalid catalogue token');
+      if (client) return true;
+    }
     const status = this.identity.status(request);
     if (!status.signedIn) throw new UnauthorizedException('Sign in to continue');
     if (!rule || !status.permissions.includes(rule)) throw new ForbiddenException('Permission required');

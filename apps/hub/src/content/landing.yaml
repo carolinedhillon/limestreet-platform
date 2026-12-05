@@ -5,7 +5,7 @@
 
 signIn:
   label: Sign in
-  url: /?view=catalogue
+  url: /catalogue
 
 footer:
   name: Limestreet

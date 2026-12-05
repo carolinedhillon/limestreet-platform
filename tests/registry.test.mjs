@@ -23,3 +23,19 @@ test('registration rejects invalid bodies and field values', () => {
     assert.throws(() => validateRegistration(body), { status: 400 });
   }
 });
+
+test('shared catalogue configuration requires an origin and token together', () => {
+  const { readUpstream } = registry;
+  assert.equal(readUpstream({}), undefined);
+  assert.equal(readUpstream({ CATALOGUE_UPSTREAM: 'https://hub.example/', CATALOGUE_UPSTREAM_TOKEN: 't' }).apps.href, 'https://hub.example/api/v1/apps');
+  assert.equal(readUpstream({ CATALOGUE_UPSTREAM: 'http://127.0.0.1:3000', CATALOGUE_UPSTREAM_TOKEN: 't' }).apps.href, 'http://127.0.0.1:3000/api/v1/apps');
+  for (const env of [
+    { CATALOGUE_UPSTREAM: 'https://hub.example' },
+    { CATALOGUE_UPSTREAM_TOKEN: 't' },
+    { CATALOGUE_UPSTREAM: 'http://hub.example', CATALOGUE_UPSTREAM_TOKEN: 't' },
+    { CATALOGUE_UPSTREAM: 'https://hub.example/api', CATALOGUE_UPSTREAM_TOKEN: 't' },
+    { CATALOGUE_UPSTREAM: 'https://user:pw@hub.example', CATALOGUE_UPSTREAM_TOKEN: 't' },
+  ]) {
+    assert.throws(() => readUpstream(env));
+  }
+});

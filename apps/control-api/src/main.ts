@@ -1,11 +1,11 @@
 import 'reflect-metadata';
-import { Body, Controller, DynamicModule, Get, Header, Module, Post, Req, Res } from '@nestjs/common';
+import { Body, Controller, Delete, DynamicModule, Get, Header, HttpCode, Module, Param, Post, Req, Res } from '@nestjs/common';
 import { APP_GUARD, NestFactory } from '@nestjs/core';
 import type { Request, Response } from 'express';
 import { json, type NextFunction } from 'express';
-import { AccessGuard, access, Identity } from './auth';
+import { AccessGuard, access, catalogueToken, Identity } from './auth';
 import { OperationsController } from './operations';
-import { Registry, validateRegistration } from './registry';
+import { Registry, validateAppId, validateRegistration } from './registry';
 import { createAzureReleaseStore } from './azure-release-store';
 import { Publishing, RELEASE_STORE, ReleasesController, type ReleaseStore } from './releases';
 import { ConnectorRegistry, ConnectorsController } from './connectors';
@@ -29,15 +29,25 @@ class RegistryController {
   }
 
   @access('catalogue:read')
+  @catalogueToken()
   @Get('apps')
   list() {
     return this.registry.list();
   }
 
   @access('catalogue:register')
+  @catalogueToken()
   @Post('apps')
   create(@Body() body: unknown) {
     return this.registry.create(validateRegistration(body));
+  }
+
+  @access('catalogue:register')
+  @catalogueToken()
+  @Delete('apps/:id')
+  @HttpCode(204)
+  async remove(@Param('id') id: string) {
+    await this.registry.remove(validateAppId(id));
   }
 }
 

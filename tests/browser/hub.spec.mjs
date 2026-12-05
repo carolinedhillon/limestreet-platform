@@ -43,7 +43,7 @@ test('PW-01 public landing offers one sign-in path and the platform diagram', as
   const links = page.locator('a[href]:not([href="/"])');
   await expect(links).not.toHaveCount(0);
   for (const href of await links.evaluateAll(anchors => anchors.map(anchor => anchor.getAttribute('href')))) {
-    expect(href).toMatch(/^(\/\?view=catalogue|\/apps\/[a-z0-9-]+)$/);
+    expect(href).toMatch(/^(\/catalogue|\/apps\/[a-z0-9-]+)$/);
   }
   await expect(page.getByRole('link', { name: 'Sign in' })).toHaveCount(1);
   await expect(page.getByRole('link', { name: 'Sign in' }).first()).toBeVisible();
@@ -70,6 +70,7 @@ test('PW-01b each application card opens its own page', async ({ page }) => {
 
 test('PW-02 workspace sidebar and search find pages and catalogue entries', async ({ page }, testInfo) => {
   await page.goto('/?view=catalogue');
+  await expect(page).toHaveURL(/\/catalogue$/);
   const nav = page.getByRole('navigation', { name: 'Workspace navigation' });
   await expect(page.getByRole('banner').getByText('Local development')).toBeVisible();
   await expect(nav.getByRole('link', { name: 'Catalogue' })).toHaveAttribute('aria-current', 'page');
@@ -121,8 +122,111 @@ test('PW-02 workspace sidebar and search find pages and catalogue entries', asyn
 
   await search.fill('Demo Notes');
   await page.getByRole('link', { name: 'Find “Demo Notes” in the catalogue' }).click();
+  await expect(page).toHaveURL(/\/catalogue\?q=Demo%20Notes$/);
   await expect(page.getByRole('searchbox', { name: 'Find an application' })).toHaveValue('Demo Notes');
   await expect(page.getByRole('heading', { name: 'Demo Notes' })).toBeVisible();
+});
+
+test('PW-02c registrars add applications in a dialog and delete them after confirmation', async ({ page }, testInfo) => {
+  let apps = [app];
+  const requests = [];
+  await page.route('**/api/v1/**', route => {
+    const request = route.request();
+    const path = new URL(request.url()).pathname;
+    if (path === '/api/v1/auth/session') {
+      return route.fulfill({ json: { mode: 'local', signedIn: true, permissions: ['catalogue:read', 'catalogue:register'] } });
+    }
+    if (path === '/api/v1/apps' && request.method() === 'POST') {
+      const record = request.postDataJSON();
+      requests.push('POST ' + record.id);
+      apps = [...apps, record];
+      return route.fulfill({ status: 201, json: record });
+    }
+    if (path === '/api/v1/apps') return route.fulfill({ json: apps });
+    if (path.startsWith('/api/v1/apps/') && request.method() === 'DELETE') {
+      const id = decodeURIComponent(path.slice('/api/v1/apps/'.length));
+      requests.push('DELETE ' + id);
+      apps = apps.filter(item => item.id !== id);
+      return route.fulfill({ status: 204 });
+    }
+    return route.fulfill({ status: 404, json: {} });
+  });
+  await page.goto('/catalogue');
+  const toolbar = page.locator('.catalogue-toolbar');
+  await expect(toolbar.getByRole('searchbox', { name: 'Find an application' })).toBeVisible();
+  await expect(toolbar.getByRole('combobox', { name: 'Profile' })).toBeVisible();
+  await saveEvidence(page, testInfo, 'hub-catalogue');
+
+  await toolbar.getByRole('button', { name: 'Add application' }).click();
+  const addDialog = page.getByRole('dialog', { name: 'Add an application' });
+  await expect(addDialog).toBeVisible();
+  await expect(addDialog.getByLabel('Name')).toBeFocused();
+  await addDialog.getByLabel('Name').fill('Crème Ledger');
+  await expect(addDialog.getByLabel('Application ID')).toHaveValue('creme-ledger');
+  await addDialog.getByLabel('Profile').selectOption('business');
+  await saveEvidence(page, testInfo, 'hub-catalogue-add');
+  await addDialog.getByRole('button', { name: 'Add application' }).click();
+  await expect(addDialog).toBeHidden();
+  await expect(page.getByRole('status').filter({ hasText: 'Crème Ledger was added.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Crème Ledger' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Delete Demo Notes' }).click();
+  const confirm = page.getByRole('alertdialog', { name: 'Delete Demo Notes?' });
+  await expect(confirm).toBeVisible();
+  await expect(confirm.getByRole('button', { name: 'Cancel' })).toBeFocused();
+  await saveEvidence(page, testInfo, 'hub-catalogue-delete');
+  await page.keyboard.press('Escape');
+  await expect(confirm).toBeHidden();
+  expect(requests).toEqual(['POST creme-ledger']);
+
+  await page.getByRole('button', { name: 'Delete Demo Notes' }).click();
+  await confirm.getByRole('button', { name: 'Delete application' }).click();
+  await expect(confirm).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'Demo Notes' })).toHaveCount(0);
+  await expect(page.getByRole('status').filter({ hasText: 'Demo Notes was deleted.' })).toBeVisible();
+  expect(requests).toEqual(['POST creme-ledger', 'DELETE demo-notes']);
+});
+
+test('PW-02d readers see no add or delete controls', async ({ page }) => {
+  await page.goto('/catalogue');
+  await expect(page.getByRole('heading', { name: 'Demo Notes' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Add application' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Delete Demo Notes' })).toHaveCount(0);
+});
+
+test('PW-02b each catalogue entry links to its own setup page with copyable commands', async ({ page, context }, testInfo) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const portal = { id: 'programme-portal', name: "Programme's Portal", profile: 'business' };
+  await page.route('**/api/v1/apps', route => route.fulfill({ json: [app, portal] }));
+  await page.goto('/catalogue');
+
+  await page.getByRole('link', { name: "Set up Programme's Portal" }).click();
+  await expect(page).toHaveURL(/\/catalogue\/programme-portal\/setup$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText("Set up Programme's Portal");
+  await expect(page.getByRole('navigation', { name: 'Workspace navigation' }).getByRole('link', { name: 'Catalogue' })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Before you start', 'Local development', 'Azure staging']);
+  await expect(page.locator('.setup-steps').nth(2)).toHaveAttribute('start', '6');
+  const steps = page.locator('.setup-steps');
+  const setup = "node scripts/setup-app.mjs --profile business programme-portal 'Programme'\\''s Portal'";
+  await expect(steps.locator('code').nth(1)).toHaveText(setup);
+  await expect(steps.getByText('gh repo create <org>/programme-portal', { exact: false })).toBeVisible();
+  const azure = "npm run app:azure -- programme-portal 'Programme'\\''s Portal' --repo <org>/programme-portal";
+  await expect(steps.getByText(azure, { exact: true })).toBeVisible();
+  await expect(steps.getByText(azure + ' --yes', { exact: true })).toBeVisible();
+  await expect(page.getByText('https://programme-portal.<your domain>', { exact: false })).toBeVisible();
+  await page.getByRole('button', { name: 'Copy command: Create the app repository' }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(setup);
+  await page.screenshot({ path: process.env.SETUP_SCREENSHOT ?? testInfo.outputPath('setup.png'), fullPage: true });
+
+  await page.goto('/catalogue/demo-notes/setup');
+  await expect(page.locator('.setup-steps code').nth(1)).toHaveText(
+    "git clone https://github.com/example/demo-notes ../demo-notes && node scripts/setup-app.mjs --profile experience demo-notes 'Demo Notes'",
+  );
+  await expect(page.getByRole('heading', { name: 'Push to GitHub' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Azure staging' })).toHaveCount(0);
+
+  await page.goto('/catalogue/missing-app/setup');
+  await expect(page.getByText('This application is not registered.')).toBeVisible();
 });
 
 test('PW-03 testing dashboard groups cases and filters by execution status', async ({ page }, testInfo) => {

@@ -1,4 +1,7 @@
-import { BadRequestException, ConflictException, Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import {
+  BadGatewayException, BadRequestException, ConflictException, Injectable, Logger, NotFoundException, OnModuleDestroy, OnModuleInit,
+} from '@nestjs/common';
+import { loopback } from './auth';
 import { createPool } from './database';
 
 const fields = 'id, name, profile, repository_url AS "repositoryUrl"';
@@ -40,16 +43,38 @@ export function validateRegistration(body: unknown): AppRecord {
   return repositoryUrl === undefined ? record : { ...record, repositoryUrl: validateRepositoryUrl(repositoryUrl) };
 }
 
+export function validateAppId(id: unknown): string {
+  if (typeof id !== 'string' || !/^[a-z0-9][a-z0-9-]{0,62}$/.test(id)) throw new BadRequestException('Invalid id');
+  return id;
+}
+
+type Upstream = { apps: URL; token: string };
+
+export function readUpstream(env: NodeJS.ProcessEnv = process.env): Upstream | undefined {
+  const { CATALOGUE_UPSTREAM: origin, CATALOGUE_UPSTREAM_TOKEN: token } = env;
+  if (!origin && !token) return undefined;
+  if (!origin || !token) throw new Error('Configure both CATALOGUE_UPSTREAM and CATALOGUE_UPSTREAM_TOKEN');
+  const url = URL.parse(origin);
+  if (!url || url.pathname !== '/' || url.username || url.password || url.search || url.hash ||
+      (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback.has(url.hostname)))) {
+    throw new Error('CATALOGUE_UPSTREAM must be an HTTPS origin or an HTTP loopback origin');
+  }
+  return { apps: new URL('/api/v1/apps', url), token };
+}
+
 @Injectable()
 export class Registry implements OnModuleInit, OnModuleDestroy {
-  private readonly pool = createPool();
+  private readonly upstream = readUpstream();
+  private readonly pool = this.upstream ? undefined : createPool();
   private readonly logger = new Logger(Registry.name);
 
   constructor() {
-    this.pool.on('error', error => this.logger.error(error.message));
+    this.pool?.on('error', error => this.logger.error(error.message));
+    if (this.upstream) this.logger.log('Using the shared catalogue at ' + this.upstream.apps.origin);
   }
 
   async onModuleInit() {
+    if (!this.pool) return;
     try {
       await this.pool.query(registryProbe);
     } catch (error) {
@@ -59,13 +84,15 @@ export class Registry implements OnModuleInit, OnModuleDestroy {
   }
 
   async onModuleDestroy() {
-    await this.pool.end();
+    await this.pool?.end();
   }
 
   async check() {
     try {
-      const query = { text: registryProbe, query_timeout: 1500 };
-      await this.pool.query(query);
+      if (this.pool) {
+        const query = { text: registryProbe, query_timeout: 1500 };
+        await this.pool.query(query);
+      } else await this.remote('GET', undefined, 1500);
       return 'healthy' as const;
     } catch {
       return 'unavailable' as const;
@@ -73,16 +100,64 @@ export class Registry implements OnModuleInit, OnModuleDestroy {
   }
 
   async list() {
+    if (!this.pool) {
+      const apps = await this.remote('GET');
+      if (!Array.isArray(apps)) throw new BadGatewayException('The shared catalogue returned an invalid response');
+      return apps.map(app => this.fromUpstream(app));
+    }
     const result = await this.pool.query<AppRow>('SELECT ' + fields + ' FROM applications ORDER BY id');
     return result.rows.map(toRecord);
   }
 
   async create(app: AppRecord) {
+    if (!this.pool) return this.fromUpstream(await this.remote('POST', app));
     const { rows } = await this.pool.query<AppRow>(
       'INSERT INTO applications (id, name, profile, repository_url) VALUES ($1, $2, $3, $4) ON CONFLICT (id) DO NOTHING RETURNING ' + fields,
       [app.id, app.name, app.profile, app.repositoryUrl ?? null],
     );
     if (!rows.length) throw new ConflictException('Application exists');
     return toRecord(rows[0]);
+  }
+
+  async remove(id: string) {
+    if (!this.pool) {
+      await this.remote('DELETE', undefined, 10_000, id);
+      return;
+    }
+    const { rowCount } = await this.pool.query('DELETE FROM applications WHERE id = $1', [id]);
+    if (!rowCount) throw new NotFoundException('Application not found');
+  }
+
+  private fromUpstream(app: unknown) {
+    try {
+      return validateRegistration(app);
+    } catch {
+      throw new BadGatewayException('The shared catalogue returned an invalid response');
+    }
+  }
+
+  private async remote(method: 'GET' | 'POST' | 'DELETE', body?: AppRecord, timeout = 10_000, id?: string): Promise<unknown> {
+    const { apps, token } = this.upstream!;
+    const url = id ? new URL(apps.pathname + '/' + encodeURIComponent(id), apps) : apps;
+    let response: Response;
+    try {
+      response = await fetch(url, {
+        method,
+        headers: { accept: 'application/json', authorization: 'Bearer ' + token, ...(body ? { 'content-type': 'application/json' } : {}) },
+        body: body && JSON.stringify(body),
+        redirect: 'error',
+        signal: AbortSignal.timeout(timeout),
+      });
+    } catch {
+      throw new BadGatewayException('The shared catalogue is unavailable');
+    }
+    if (response.status === 409) throw new ConflictException('Application exists');
+    if (response.status === 400) throw new BadRequestException('Invalid id, name or profile');
+    if (response.status === 404 && method === 'DELETE') throw new NotFoundException('Application not found');
+    if (!response.ok) throw new BadGatewayException('The shared catalogue is unavailable');
+    if (method === 'DELETE') return undefined;
+    return response.json().catch(() => {
+      throw new BadGatewayException('The shared catalogue returned an invalid response');
+    });
   }
 }

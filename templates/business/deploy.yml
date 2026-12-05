@@ -1,0 +1,101 @@
+name: Build and deploy
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund --ignore-scripts
+      - run: mkdir -p "$RUNNER_TEMP/image" && npm run package -- "$RUNNER_TEMP/image/release"
+      - run: docker build --platform linux/amd64 -f Dockerfile -t app "$RUNNER_TEMP/image"
+
+  deploy-staging:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AZURE_CLIENT_ID != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: staging
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AZURE_RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+      AZURE_REGISTRY: ${{ vars.AZURE_REGISTRY }}
+      AZURE_CONTAINER_APP: ${{ vars.AZURE_CONTAINER_APP }}
+      AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      APP_ORIGIN: ${{ vars.APP_ORIGIN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund --ignore-scripts
+      - run: mkdir -p "$RUNNER_TEMP/image" && npm run package -- "$RUNNER_TEMP/image/release"
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Build, push and roll out
+        run: |
+          set -euo pipefail
+          [[ "$AZURE_REGISTRY" =~ ^[a-z0-9]{5,50}$ ]]
+          registry="$AZURE_REGISTRY.azurecr.io"
+          tag="$registry/$AZURE_CONTAINER_APP:$GITHUB_SHA"
+          docker build --platform linux/amd64 --label "org.opencontainers.image.revision=$GITHUB_SHA" -f Dockerfile -t "$tag" "$RUNNER_TEMP/image"
+          # Exchange the Azure token at the registry so the identity only needs AcrPush.
+          token=$(az account get-access-token --resource https://containerregistry.azure.net --query accessToken -o tsv)
+          printf '%s' "$token" |
+            curl -fsS --max-time 30 --data-urlencode 'grant_type=access_token' --data-urlencode "service=$registry" \
+              --data-urlencode "tenant=$AZURE_TENANT_ID" --data-urlencode 'access_token@-' "https://$registry/oauth2/exchange" |
+            jq -er '.refresh_token' | docker login "$registry" --username 00000000-0000-0000-0000-000000000000 --password-stdin
+          unset token
+          docker push "$tag"
+          digest=$(docker buildx imagetools inspect "$tag" --format '{{json .Manifest.Digest}}' | jq -er '.')
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+
+          suffix="c${GITHUB_SHA:0:12}-r$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          revision="$AZURE_CONTAINER_APP--$suffix"
+          endpoint="https://management.azure.com/subscriptions/$AZURE_SUBSCRIPTION_ID/resourceGroups/$AZURE_RESOURCE_GROUP/providers/Microsoft.App/containerApps/$AZURE_CONTAINER_APP?api-version=2025-07-01"
+          payload=$(mktemp)
+          az rest --method get --url "$endpoint" --query properties.template -o json |
+            jq -e --arg image "$registry/$AZURE_CONTAINER_APP@$digest" --arg suffix "$suffix" \
+              '.revisionSuffix = $suffix | .containers[0].image = $image | {properties:{template:.}}' > "$payload"
+          az rest --method patch --url "$endpoint" --body "@$payload" --only-show-errors -o none
+
+          for attempt in {1..45}; do
+            state=$(az rest --method get --url "$endpoint" -o json --query '{ready:properties.latestReadyRevisionName,state:properties.provisioningState}')
+            if [[ $(jq -r '.state' <<< "$state") == Failed ]]; then
+              echo "Azure reported a failed revision: $revision" >&2
+              exit 1
+            fi
+            if [[ $(jq -r '.ready' <<< "$state") == "$revision" ]]; then
+              if curl -fsS --max-time 10 "$APP_ORIGIN/api/health" >/dev/null; then
+                printf '### Staging\n\n- Revision: `%s`\n- [Open the app](%s/)\n' "$revision" "$APP_ORIGIN" >> "$GITHUB_STEP_SUMMARY"
+                exit 0
+              fi
+              if ! getent hosts "${APP_ORIGIN#https://}" >/dev/null; then
+                printf '### Staging\n\n- Revision: `%s` is ready.\n- %s does not resolve yet. Add the DNS records printed by the provisioning script.\n' "$revision" "$APP_ORIGIN" >> "$GITHUB_STEP_SUMMARY"
+                exit 0
+              fi
+            fi
+            sleep 8
+          done
+          echo "Timed out verifying staging revision: $revision" >&2
+          exit 1

@@ -55,6 +55,8 @@ export async function renderAppTemplate(id, displayName, profile = 'experience')
     for (const path of ['src/app.js', 'src/styles.css', '.env.example', 'compose.yaml', 'migrations/001_notes.sql', 'migrations/002_sessions.sql']) {
       files[path] = await readFile(new URL(path, template), 'utf8');
     }
+    files['.github/workflows/deploy.yml'] = await readFile(new URL('deploy.yml', template), 'utf8');
+    files['Dockerfile'] = await readFile(new URL('../deploy/business.Dockerfile', import.meta.url), 'utf8');
   }
   const safeName = name.replace(/[&<>"']/g, character => entities[character]);
   return {

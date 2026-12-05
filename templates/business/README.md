@@ -41,3 +41,9 @@ Install the locked dependencies inside the release directory with `npm ci --omit
 | `DATABASE_URL` | Use PostgreSQL dedicated to this app. Require certificate verification when connecting to a remote database. |
 
 Run `npm run db:migrate` and then `npm start`. Check `/api/health` over HTTPS and prove anonymous and ungranted denial, Reader read-only access, Editor writes, and sign-out with staging accounts. With ingress mode, keep the plaintext listener reachable only through the trusted ingress. With direct mode, route through an HTTPS listener or TCP passthrough. Keep application names on separate hostnames.
+
+## Deploy to Azure staging
+
+`.github/workflows/deploy.yml` builds the app on every push and pull request. On pushes to `main`, it also packages the runtime, builds the `Dockerfile` image, pushes it to the platform registry, rolls out a new Container App revision and checks `/api/health`. The deploy job stays off until the repository variable `AZURE_CLIENT_ID` is set.
+
+The platform command `npm run app:azure -- <app-id> "<app name>" --repo <owner>/<repo>` creates the staging resources and sets these repository variables: `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_RESOURCE_GROUP`, `AZURE_REGISTRY`, `AZURE_CONTAINER_APP` and `APP_ORIGIN`. GitHub signs in to Azure with OIDC; the repository stores no Azure secrets. The app is served at `https://<app-id>.<domain>`.
