@@ -3,11 +3,11 @@ set -euo pipefail
 
 : "${AZURE_STAGING_REGISTRY:?}" "${AZURE_STAGING_RESOURCE_GROUP:?}" "${AZURE_STAGING_APP:?}" "${AZURE_SUBSCRIPTION_ID:?}" "${AZURE_TENANT_ID:?}"
 : "${GITHUB_SHA:?}" "${GITHUB_RUN_ID:?}" "${GITHUB_RUN_ATTEMPT:?}" "${GITHUB_REPOSITORY:?}" "${GITHUB_REF:?}"
-[[ "$GITHUB_REF" == refs/heads/sprint-1/foundation ]]
+[[ "$GITHUB_REF" == refs/heads/main ]]
 [[ "$AZURE_STAGING_REGISTRY" =~ ^[a-z0-9]{5,50}$ ]]
 [[ "$GITHUB_SHA" =~ ^[a-f0-9]{40}$ ]]
 
-latest=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/sprint-1/foundation" --jq '.object.sha')
+latest=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
 if [[ "$latest" != "$GITHUB_SHA" ]]; then
   echo "This commit has been superseded. Leaving staging at its current revision."
   exit 0
@@ -28,7 +28,7 @@ digest=$(docker buildx imagetools inspect "$tag" --format '{{json .Manifest.Dige
 [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
 image="$registry/platform@$digest"
 
-latest=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/sprint-1/foundation" --jq '.object.sha')
+latest=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
 if [[ "$latest" != "$GITHUB_SHA" ]]; then
   echo "A newer commit arrived while uploading. Leaving staging at its current revision."
   exit 0

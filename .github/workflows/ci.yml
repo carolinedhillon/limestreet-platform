@@ -42,10 +42,10 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Package the tested staging build
-        if: github.event_name == 'push' && github.ref == 'refs/heads/sprint-1/foundation'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: bash deploy/package.sh "$RUNNER_TEMP/limestreet.zip"
       - name: Upload the staging package
-        if: github.event_name == 'push' && github.ref == 'refs/heads/sprint-1/foundation'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v4
         with:
           name: staging-${{ github.sha }}-${{ github.run_attempt }}
@@ -55,7 +55,7 @@ jobs:
 
   deploy-staging:
     needs: build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/sprint-1/foundation' && vars.AZURE_STAGING_CLIENT_ID != ''
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AZURE_STAGING_CLIENT_ID != ''
     runs-on: ubuntu-latest
     timeout-minutes: 15
     concurrency:
