@@ -1,0 +1,94 @@
+@if (error() && !localSetup()) {
+  <p role="alert">{{ error() }}</p>
+}
+@if (busy() && !localSetup()) {
+  <p role="status">Working with Google Drive…</p>
+}
+@if (connected() === null && !busy()) {
+  <button type="button" class="button drive-retry" (click)="loadConnection()">Retry connection check</button>
+}
+@if (localSetup()) {
+  <section aria-labelledby="drive-settings-heading">
+    <h2 id="drive-settings-heading"><span class="material-icons-outlined heading-icon" aria-hidden="true">link</span><span>Service account connection</span></h2>
+    <form (ngSubmit)="checkFolder(true)">
+      <div class="drive-field">
+        <label for="drive-service-key">Service account key (.json)</label>
+        <input #serviceKey id="drive-service-key" type="file" accept=".json,application/json"
+          aria-describedby="drive-key-help" [disabled]="busy()" (change)="selectKey($event)">
+        <small id="drive-key-help">Leave this empty to use the current key.</small>
+      </div>
+      <div class="drive-field">
+        <label for="drive-base-folder">Base folder link or ID</label>
+        <input id="drive-base-folder" name="baseFolder" [(ngModel)]="baseFolder" maxlength="2048" required
+          [disabled]="busy()" (ngModelChange)="connectionNotice.set('')">
+      </div>
+      <div class="drive-actions">
+        <button type="button" class="button" [disabled]="busy() || !baseFolder.trim()" (click)="checkFolder(false)">Test connection</button>
+        <button type="submit" class="button primary" [disabled]="busy() || !baseFolder.trim()">Save connection</button>
+      </div>
+      <div class="drive-feedback">
+        @if (error()) {
+          <p role="alert">{{ error() }}</p>
+        } @else if (busy()) {
+          <p role="status">Checking the Drive connection…</p>
+        } @else if (connectionNotice()) {
+          <p class="drive-success" role="status">{{ connectionNotice() }}</p>
+        }
+      </div>
+      <small>Saved settings last until the local API restarts.</small>
+    </form>
+  </section>
+}
+@if ((!localSetup() && connected() === false) || configuring()) {
+  <section aria-labelledby="drive-connection-heading">
+    <h2 id="drive-connection-heading"><span class="material-icons-outlined heading-icon" aria-hidden="true">link</span><span>Google Drive connection</span></h2>
+    <p>Enable the Google Drive API and register this redirect URI on a Google OAuth Web application client.</p>
+    <p><code>{{ redirectUri }}</code></p>
+    <form (ngSubmit)="connect()">
+      <label>OAuth client ID
+        <input name="clientId" [(ngModel)]="clientId" required maxlength="256" autocomplete="off">
+      </label>
+      <label>OAuth client secret
+        <input type="password" name="clientSecret" [(ngModel)]="clientSecret" required maxlength="256" autocomplete="off">
+      </label>
+      <div class="drive-actions">
+        <button type="submit" class="button primary" [disabled]="busy() || !clientId.trim() || !clientSecret.trim()">Connect Google Drive</button>
+        @if (connected()) {
+          <button type="button" class="button" [disabled]="busy()" (click)="clientSecret = ''; configuring.set(false)">Cancel</button>
+        }
+      </div>
+    </form>
+  </section>
+}
+@if (connected() && !managed()) {
+  <section aria-labelledby="drive-files-heading">
+    <h2 id="drive-files-heading"><span class="material-icons-outlined heading-icon" aria-hidden="true">folder_open</span><span>Files</span></h2>
+    <div class="drive-actions">
+      <button type="button" class="button" [disabled]="busy()" (click)="loadFiles()">Refresh files</button>
+      <button type="button" class="button" [disabled]="busy() || configuring()" (click)="configuring.set(true)">Reconnect</button>
+      <button type="button" class="button" [disabled]="busy()" (click)="disconnect()">Disconnect</button>
+    </div>
+    @if (loaded() && !files().length && !nextPage()) {
+      <p>No files found.</p>
+    }
+    @if (files().length) {
+      <ul class="drive-files">
+        @for (file of files(); track file.id) {
+          <li>
+            @if (file.webViewLink) {
+              <a [href]="file.webViewLink" target="_blank" rel="noopener noreferrer">{{ file.name }}</a>
+            } @else {
+              {{ file.name }}
+            }
+            @if (file.modifiedTime) {
+              <small> · Modified {{ file.modifiedTime | date:'mediumDate' }}</small>
+            }
+          </li>
+        }
+      </ul>
+    }
+    @if (nextPage(); as pageToken) {
+      <button type="button" class="button" [disabled]="busy()" (click)="loadFiles(pageToken)">Load more files</button>
+    }
+  </section>
+}

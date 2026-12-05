@@ -17,8 +17,8 @@
             ],
             "outputPath": "dist",
             "assets": [
-              { "glob": "logo.svg", "input": "../../assets", "output": "assets" },
-              { "glob": "favicon.ico", "input": "../../assets", "output": "/" }
+              { "glob": "logo.svg", "input": "src/assets", "output": "assets" },
+              { "glob": "favicon.ico", "input": "src/assets", "output": "/" }
             ],
             "styles": [
               "src/styles.css"
