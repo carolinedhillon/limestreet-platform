@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import { Body, Controller, DynamicModule, Get, Header, Module, Post, Req, Res } from '@nestjs/common';
 import { APP_GUARD, NestFactory } from '@nestjs/core';
 import type { Request, Response } from 'express';
-import { json } from 'express';
+import { json, type NextFunction } from 'express';
 import { AccessGuard, access, Identity } from './auth';
 import { OperationsController } from './operations';
 import { Registry, validateRegistration } from './registry';
@@ -85,7 +85,11 @@ class AppModule {
 
 export async function createApp(store?: ReleaseStore) {
   const app = await NestFactory.create(AppModule.register(store), { abortOnError: false });
-  app.use('/api/v1/client-logos', json({ limit: '3mb' }));
+  // Nest skips its global JSON parser if any router layer is named `jsonParser`, so wrap this one.
+  const clientLogoParser = json({ limit: '3mb' });
+  app.use('/api/v1/client-logos', function clientLogoJsonParser(req: Request, res: Response, next: NextFunction) {
+    clientLogoParser(req, res, next);
+  });
   await app.get(Identity).configure(app);
   return app;
 }
