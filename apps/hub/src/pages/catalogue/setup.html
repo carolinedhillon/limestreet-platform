@@ -10,10 +10,39 @@
     } @else if (!setupApp()) {
       <p class="empty">This application is not registered. <a href="/catalogue">Return to the catalogue</a>.</p>
     } @else {
+      <div class="setup-section setup-agent" aria-labelledby="setup-agent-heading">
+        <div class="section-heading"><h2 id="setup-agent-heading"><span>Set up with your agent</span></h2>
+          <span class="app-kind">{{ setupApp()?.backend ? 'With backend' : 'No backend' }}</span>
+        </div>
+        <p class="setup-intro">Install the Limestreet skill, then give your coding agent this prompt. It follows the steps below and asks before it pushes code or creates cloud resources.</p>
+        <ol class="setup-steps">
+          <li>
+            <h3><span>Install the skill</span></h3>
+            <p>Run it in the folder where you use your agent. Add <code>--agent copilot</code> for .github/skills or <code>--agent claude</code> for Claude Code.</p>
+            <div class="setup-command">
+              <code>{{ installSkill }}</code>
+              <button type="button" class="button icon-button" (click)="copyCommand(installSkill)"
+                [attr.data-tooltip]="copiedCommand() === installSkill ? 'Copied' : 'Copy command'" aria-label="Copy command: Install the skill">
+                <span class="material-icons-outlined" aria-hidden="true">{{ copiedCommand() === installSkill ? 'check' : 'content_copy' }}</span>
+              </button>
+            </div>
+          </li>
+          <li>
+            <h3><span>Give your agent this prompt</span></h3>
+            <p>Paste it into Copilot, Claude Code, Codex or another agent that reads skills.</p>
+            <div class="setup-command setup-prompt">
+              <p class="setup-prompt-text">{{ agentPrompt() }}</p>
+              <button type="button" class="button icon-button" (click)="copyCommand(agentPrompt())"
+                [attr.data-tooltip]="copiedCommand() === agentPrompt() ? 'Copied' : 'Copy prompt'" aria-label="Copy agent prompt">
+                <span class="material-icons-outlined" aria-hidden="true">{{ copiedCommand() === agentPrompt() ? 'check' : 'content_copy' }}</span>
+              </button>
+            </div>
+          </li>
+        </ol>
+      </div>
       @for (section of setupGuide(); track section.title) {
         <div class="setup-section">
           <div class="section-heading"><h2><span>{{ section.title }}</span></h2>
-            @if ($first) { <span class="app-kind">Application</span> }
           </div>
           @if (section.intro) { <p class="setup-intro">{{ section.intro }}</p> }
           <ol class="setup-steps" [attr.start]="section.start">

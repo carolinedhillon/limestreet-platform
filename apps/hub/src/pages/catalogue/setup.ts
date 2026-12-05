@@ -3,7 +3,7 @@ import { Component, computed, inject, input, OnInit, signal } from '@angular/cor
 import { PageHeading } from '../../page-heading';
 import { SessionStore } from '../../session';
 import { Tooltip } from '../../tooltip';
-import type { AppRecord } from './apps';
+import { setupUrl, type AppRecord } from './apps';
 
 type SetupStep = { title: string; detail: string; command?: string };
 type SetupSection = { title: string; intro: string; start: number; steps: SetupStep[] };
@@ -59,7 +59,7 @@ function setupSections(app: AppRecord): SetupSection[] {
   }
 
   const sections: SetupSection[] = [
-    { title: 'Before you start', intro: '', start: 1, steps: prerequisites },
+    { title: 'Before you start', intro: 'To set the app up yourself instead, follow these steps.', start: 1, steps: prerequisites },
     { title: 'Local development', intro: 'The app lives in its own repository next to the platform checkout. Its code never goes into the platform repository.', start: 2, steps: local },
   ];
   const next = 2 + local.length;
@@ -106,6 +106,22 @@ function setupSections(app: AppRecord): SetupSection[] {
   return sections;
 }
 
+export function agentPrompt(app: AppRecord, origin: string) {
+  const lines = [
+    'Use the limestreet-app skill to set up the Limestreet application "' + app.name + '".',
+    '',
+    '- Application ID: ' + app.id,
+    '- Backend: ' + (app.backend ? 'yes, with its own API and PostgreSQL database' : 'no, a static web app'),
+    '- Repository: ' + (app.repositoryUrl ?? 'none yet, create it from the Limestreet template'),
+    '- Setup guide: ' + origin + setupUrl(app),
+    '',
+    'Set it up next to my Limestreet platform checkout, run it locally and tell me the local address.',
+  ];
+  if (app.backend) lines.push('Then preview the Azure staging plan without creating anything.');
+  lines.push('Ask me before you push to GitHub, create Azure resources or deploy.');
+  return lines.join('\n');
+}
+
 @Component({
   selector: 'ls-setup-page',
   host: { class: 'hub-page' },
@@ -124,6 +140,11 @@ export class SetupPage implements OnInit {
     const app = this.setupApp();
     return app ? setupSections(app) : [];
   });
+  readonly agentPrompt = computed(() => {
+    const app = this.setupApp();
+    return app ? agentPrompt(app, window.location.origin) : '';
+  });
+  readonly installSkill = 'npx limestreet-app';
   readonly copiedCommand = signal<string | null>(null);
 
   ngOnInit() {

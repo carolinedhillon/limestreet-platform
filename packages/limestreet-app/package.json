@@ -1,0 +1,23 @@
+{
+  "name": "limestreet-app",
+  "version": "0.1.0",
+  "description": "Installs the Limestreet agent skill for setting up, running and deploying Limestreet applications.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "bin": {
+    "limestreet-app": "bin/limestreet-app.mjs"
+  },
+  "exports": "./bin/limestreet-app.mjs",
+  "files": [
+    "bin",
+    "skills"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/limestreet-platform/platform.git",
+    "directory": "packages/limestreet-app"
+  }
+}

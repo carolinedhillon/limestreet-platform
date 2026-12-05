@@ -206,9 +206,18 @@ test('PW-02b each catalogue entry links to its own setup page with copyable comm
   await expect(page).toHaveURL(/\/catalogue\/programme-portal\/setup$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText("Set up Programme's Portal");
   await expect(page.getByRole('navigation', { name: 'Workspace navigation' }).getByRole('link', { name: 'Catalogue' })).toHaveAttribute('aria-current', 'page');
-  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Before you start', 'Local development', 'Azure staging']);
-  await expect(page.locator('.setup-steps').nth(2)).toHaveAttribute('start', '6');
-  const steps = page.locator('.setup-steps');
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Set up with your agent', 'Before you start', 'Local development', 'Azure staging']);
+  await page.getByRole('button', { name: 'Copy command: Install the skill' }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('npx limestreet-app');
+  await page.getByRole('button', { name: 'Copy agent prompt' }).click();
+  const prompt = await page.evaluate(() => navigator.clipboard.readText());
+  expect(prompt).toContain('Use the limestreet-app skill to set up the Limestreet application "Programme\'s Portal".');
+  expect(prompt).toContain('- Application ID: programme-portal\n- Backend: yes');
+  expect(prompt).toContain('- Repository: none yet');
+  expect(prompt).toMatch(/- Setup guide: http:\/\/127\.0\.0\.1:\d+\/catalogue\/programme-portal\/setup/);
+  expect(prompt).toContain('Ask me before you push to GitHub, create Azure resources or deploy.');
+  const steps = page.locator('.setup-section:not(.setup-agent) .setup-steps');
+  await expect(steps.nth(2)).toHaveAttribute('start', '6');
   const setup = "node scripts/setup-app.mjs --backend programme-portal 'Programme'\\''s Portal'";
   await expect(steps.locator('code').nth(1)).toHaveText(setup);
   await expect(steps.getByText('gh repo create <org>/programme-portal', { exact: false })).toBeVisible();
@@ -221,7 +230,9 @@ test('PW-02b each catalogue entry links to its own setup page with copyable comm
   await page.screenshot({ path: process.env.SETUP_SCREENSHOT ?? testInfo.outputPath('setup.png'), fullPage: true });
 
   await page.goto('/catalogue/demo-notes/setup');
-  await expect(page.locator('.setup-steps code').nth(1)).toHaveText(
+  await expect(page.locator('.setup-prompt-text')).toContainText('- Backend: no, a static web app\n- Repository: https://github.com/example/demo-notes');
+  await expect(page.locator('.setup-prompt-text')).not.toContainText('Azure staging plan');
+  await expect(page.locator('.setup-section:not(.setup-agent) .setup-steps code').nth(1)).toHaveText(
     "git clone https://github.com/example/demo-notes ../demo-notes && node scripts/setup-app.mjs demo-notes 'Demo Notes'",
   );
   await expect(page.getByRole('heading', { name: 'Push to GitHub' })).toHaveCount(0);

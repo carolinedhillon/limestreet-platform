@@ -36,7 +36,7 @@ Local and deployed Hubs use one catalogue, so registered applications are the sa
 1. Generate a token with `openssl rand -hex 32`. On the deployed Control API, set it as the `CATALOGUE_API_TOKEN` secret. It must be at least 32 characters. It grants only catalogue reads, registrations and deletions at `/api/v1/apps`.
 2. In your local `.env`, set `CATALOGUE_UPSTREAM` to the deployed Hub origin, for example `https://ls.tarundhillon.com`, and `CATALOGUE_UPSTREAM_TOKEN` to the same token. Restart the API.
 
-The local catalogue then lists the deployed applications, and registrations go to the deployed registry. Operations reports the registry as unavailable when the shared catalogue cannot be reached. Keep the token in `.env` and the deployment secret store only. Leave both variables unset to use the local PostgreSQL registry. See [ADR 0019](docs/adr/0019-shared-catalogue.md).
+The local catalogue then lists the deployed applications, and registrations go to the deployed registry. Operations reports the registry as unavailable when the shared catalogue cannot be reached. Keep the token in `.env` and the deployment secret store only. To switch back to the local PostgreSQL registry, comment out both lines and restart the API. See [ADR 0019](docs/adr/0019-shared-catalogue.md).
 
 ### Local dashboards
 
@@ -108,7 +108,7 @@ The router loads each page in its own bundle. Pages that call the Control API ge
 
 ## Set up a registered application
 
-Each catalogue entry has a **Set up** page at `/catalogue/<app-id>/setup`. It lists numbered steps in three sections. **Before you start** checks the tools. **Local development** creates or clones the app repository, opens it in Studio, runs it and pushes it to GitHub. **Azure staging** (apps with a backend) adds the staging settings, previews and applies `npm run app:azure`, adds the DNS records and runs the first deployment. Each command has a copy button. The same page is served by local and deployed Hubs.
+Each catalogue entry has a **Set up** page at `/catalogue/<app-id>/setup`. It opens with **Set up with your agent**: run `npx limestreet-app` to install the `limestreet-app` agent skill, then copy a prompt with the app's ID, backend setting and repository for Copilot, Claude Code or Codex. The skill and its installer live in [packages/limestreet-app](packages/limestreet-app/README.md). The manual guide follows in three sections. **Before you start** checks the tools. **Local development** creates or clones the app repository, opens it in Studio, runs it and pushes it to GitHub. **Azure staging** (apps with a backend) adds the staging settings, previews and applies `npm run app:azure`, adds the DNS records and runs the first deployment. Each command has a copy button. The same page is served by local and deployed Hubs.
 
 The page's first command runs the setup script from the platform checkout:
 
