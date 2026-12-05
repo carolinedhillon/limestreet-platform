@@ -6,6 +6,8 @@ import { HttpClient, HttpErrorResponse, provideHttpClient } from '@angular/commo
 import { Tooltip } from './tooltip';
 import { Architecture } from './architecture';
 import { Article } from './article';
+import { ClientLogos } from './client-logos';
+import { Landing } from './landing';
 import { Drive } from './drive';
 import { Operations } from './operations';
 import { milestones, nextSteps, releaseGates } from './roadmap';
@@ -26,12 +28,12 @@ type Session = {
   mode: 'local' | 'oidc';
   signedIn: boolean;
   displayName?: string;
-  permissions: ('catalogue:read' | 'catalogue:register' | 'release:publish')[];
+  permissions: ('catalogue:read' | 'catalogue:register' | 'release:publish' | 'connector:manage')[];
 };
 
 @Component({
   selector: 'ls-root',
-  imports: [FormsModule, DatePipe, Operations, Architecture, Drive, Article, Tooltip],
+  imports: [FormsModule, DatePipe, Operations, Architecture, Drive, Article, ClientLogos, Landing, Tooltip],
   templateUrl: './hub.html',
 })
 class Hub implements OnInit {
@@ -40,13 +42,16 @@ class Hub implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly confirmation = viewChild<ElementRef<HTMLButtonElement>>('confirmRelease');
   private readonly sidebarToggle = viewChild<ElementRef<HTMLButtonElement>>('sidebarToggle');
+  readonly logoManager = viewChild(ClientLogos);
   private releaseTrigger: HTMLElement | null = null;
   readonly articleRoute = /^\/articles(?:\/([^/]+))?\/?$/.exec(window.location.pathname);
+  readonly appRoute = /^\/apps\/([a-z0-9-]+)\/?$/.exec(window.location.pathname);
   readonly view = this.getView();
   readonly primaryLinks = [
     { view: 'catalogue', label: 'Catalogue', icon: 'apps', keywords: 'applications registry register' },
     { view: 'articles', label: 'Articles', icon: 'article', keywords: 'finance explainer month-end close' },
     { view: 'drive', label: 'Drive', icon: 'folder_open', keywords: 'google files oauth connection' },
+    { view: 'logos', label: 'Client logos', icon: 'business', keywords: 'client logo brand favicon assets' },
     { view: 'progress', label: 'Plan & progress', icon: 'assignment', keywords: 'roadmap milestones executive next steps' },
     { view: 'operations', label: 'Operations', icon: 'monitor_heart', keywords: 'health database cockpit deployment' },
   ];
@@ -55,10 +60,12 @@ class Hub implements OnInit {
     { view: 'releases', label: 'Releases', icon: 'publish', keywords: 'preview publish promotion rollback history' },
     { view: 'architecture', label: 'Architecture', icon: 'account_tree', keywords: 'diagram design platform topology' },
   ];
-  readonly navGroups = [
-    { label: 'Workspace', links: this.primaryLinks },
+  readonly navGroups = computed(() => [
+    { label: 'Workspace', links: this.canManageLogos()
+      ? this.primaryLinks
+      : this.primaryLinks.filter(link => link.view !== 'logos') },
     { label: 'Platform', links: this.secondaryLinks },
-  ];
+  ]);
   private readonly mobileViewport = window.matchMedia('(max-width: 47rem)');
   readonly narrowWorkspace = signal(this.mobileViewport.matches);
   private readonly desktopSidebar = signal(sessionStorage.getItem('limestreet-sidebar') !== 'collapsed');
@@ -69,7 +76,7 @@ class Hub implements OnInit {
   readonly matchingPages = computed(() => {
     const query = this.workspaceQuery().trim().toLowerCase();
     if (!query) return [];
-    return this.navGroups.flatMap(group => group.links.filter(link =>
+    return this.navGroups().flatMap(group => group.links.filter(link =>
       (link.label.toLowerCase() + ' ' + link.keywords).includes(query),
     ));
   });
@@ -105,6 +112,7 @@ class Hub implements OnInit {
   });
   readonly canPublish = computed(() => this.session()?.permissions.includes('release:publish') ?? false);
   readonly canRegister = computed(() => this.session()?.permissions.includes('catalogue:register') ?? false);
+  readonly canManageLogos = computed(() => this.session()?.permissions.includes('connector:manage') ?? false);
   readonly apps = signal<AppRecord[]>([]);
   readonly query = signal(new URLSearchParams(window.location.search).get('q')?.slice(0, 120) ?? '');
   readonly profileFilter = signal<Profile | ''>('');
@@ -130,12 +138,13 @@ class Hub implements OnInit {
 
   private getView() {
     if (this.articleRoute) return 'articles';
+    if (this.appRoute) return 'home';
     const view = new URLSearchParams(window.location.search).get('view');
     if (view === 'articles') {
       window.history.replaceState(null, '', '/articles');
       return view;
     }
-    if (view === 'drive') return view;
+    if (view === 'drive' || view === 'logos') return view;
     return view === 'catalogue' || view === 'progress' || view === 'releases' || view === 'testing' || view === 'operations' || view === 'architecture' ? view : 'home';
   }
 

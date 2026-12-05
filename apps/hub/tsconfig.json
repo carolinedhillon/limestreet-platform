@@ -11,6 +11,7 @@
     "strictTemplates": true
   },
   "files": [
-    "src/main.ts"
+    "src/main.ts",
+    "src/content/yaml.d.ts"
   ]
 }

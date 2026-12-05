@@ -38,8 +38,10 @@ node -e '
 (
   cd "$staging"
   npm ci --omit=dev --ignore-scripts --no-audit --no-fund
-  if [ -n "$(find node_modules -name '*.node' -print -quit)" ]; then
-    echo 'Native dependencies require packaging on the target operating system and architecture' >&2
+  # The release runs on linux-x64 glibc (deploy/Dockerfile), so native modules are only valid when packaged there.
+  if [ -n "$(find node_modules -name '*.node' -print -quit)" ] &&
+     [ "$(node -p 'process.platform + "-" + process.arch + "-" + (process.report.getReport().header.glibcVersionRuntime ? "glibc" : "other")')" != linux-x64-glibc ]; then
+    echo 'Native dependencies require packaging on linux-x64 (glibc) to match the release target' >&2
     exit 1
   fi
   zip -qr "$archive" . -x 'node_modules/@limestreet/*'

@@ -21,16 +21,6 @@ const api = '/api/v1/drive';
     .drive-feedback:empty { display: none; }
     .drive-success { color: var(--status-positive); }
     input[type="file"] { min-width: 0; }
-    input::file-selector-button {
-      border: 0;
-      border-radius: .25rem;
-      padding: .35rem .55rem;
-      margin-inline-end: .55rem;
-      background: var(--paper);
-      color: var(--ink);
-      font: inherit;
-      cursor: pointer;
-    }
     label { display: grid; gap: .25rem; }
     input { width: 100%; }
     .drive-actions .button, .drive-retry { width: auto; padding-inline: .75rem; margin: 0; }

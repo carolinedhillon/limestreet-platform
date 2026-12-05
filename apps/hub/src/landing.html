@@ -1,0 +1,210 @@
+@let c = content;
+<div class="lp">
+  <header class="lp-bar">
+    <div class="lp-wrap lp-bar-inner">
+      <a class="lp-brand" href="/">
+        <img src="assets/logo.svg?v=transparent" width="36" height="36" alt="">
+        <span>{{ c.footer.name }}</span>
+      </a>
+      <a class="lp-signin" [href]="c.signIn.url"><span class="material-icons-outlined" data-icon="login" aria-hidden="true"></span><span>{{ c.signIn.label }}</span></a>
+    </div>
+  </header>
+
+  @if (page(); as current) {
+  <main class="lp-app">
+    <div class="lp-wrap lp-app-wrap">
+      <a class="lp-back" href="/#lp-examples"><span class="material-icons-outlined" data-icon="arrow_back" aria-hidden="true"></span>{{ c.examples.backLabel }}</a>
+      @if (current === 'missing') {
+        <h1>{{ c.examples.notFound.title }}</h1>
+        <p class="lp-app-intro">{{ c.examples.notFound.text }}</p>
+      } @else {
+        <header class="lp-app-head">
+          <span class="lp-title-icon lp-app-icon material-icons-outlined" [attr.data-icon]="current.icon" aria-hidden="true"></span>
+          <div>
+            <h1>{{ current.title }}</h1>
+            <p class="lp-app-intro">{{ current.intro }}</p>
+          </div>
+        </header>
+        <div class="lp-app-body">
+          <section aria-labelledby="lp-app-capabilities">
+            <h2 id="lp-app-capabilities">{{ c.examples.sections.capabilities }}</h2>
+            <dl class="lp-app-capabilities">
+              @for (item of current.capabilities; track item.title) {
+                <div><dt>{{ item.title }}</dt><dd>{{ item.text }}</dd></div>
+              }
+            </dl>
+          </section>
+          <aside class="lp-app-facts">
+            <section aria-labelledby="lp-app-benefits">
+              <h2 id="lp-app-benefits">{{ c.examples.sections.benefits }}</h2>
+              <ul class="lp-checks">@for (item of current.benefits; track item) {<li>{{ item }}</li>}</ul>
+            </section>
+            <section aria-labelledby="lp-app-outcomes">
+              <h2 id="lp-app-outcomes">{{ c.examples.sections.outcomes }}</h2>
+              <ul class="lp-outcomes">@for (item of current.outcomes; track item) {<li>{{ item }}</li>}</ul>
+            </section>
+            <section aria-labelledby="lp-app-users">
+              <h2 id="lp-app-users">{{ c.examples.sections.users }}</h2>
+              <p>{{ current.users }}</p>
+            </section>
+            <section aria-labelledby="lp-app-connects">
+              <h2 id="lp-app-connects">{{ c.examples.sections.connects }}</h2>
+              <ul class="lp-tags">@for (item of current.connects; track item) {<li>{{ item }}</li>}</ul>
+            </section>
+          </aside>
+        </div>
+      }
+    </div>
+  </main>
+  } @else {
+  <main>
+    <section class="lp-hero" aria-labelledby="lp-title">
+      <h1 id="lp-title">{{ c.hero.title }}</h1>
+      <p class="lp-lede">{{ c.hero.lede }}</p>
+    </section>
+
+    <figure class="lp-band" aria-labelledby="lp-diagram-caption">
+      <div class="lp-diagram" [style.--cols]="c.diagram.platforms.length">
+        <div class="lp-street">
+          <div class="lp-studio">
+            <div class="lp-editor" aria-hidden="true">
+              <div class="lp-editor-bar"><i></i><i></i><i></i></div>
+              <div class="lp-editor-lines">
+                @for (agent of c.diagram.studio.agents; track agent.name) {
+                  <span><b>&#64;{{ agent.name }}</b> {{ agent.task }}</span>
+                }
+                <span class="lp-editor-run">▸ {{ c.diagram.studio.action }}</span>
+              </div>
+            </div>
+            <p class="lp-studio-label"><img src="assets/brands/vscode.svg" alt="" width="16" height="16">{{ c.diagram.studio.label }}</p>
+          </div>
+          <img class="lp-city" src="assets/plates/city.png" width="1536" height="240" alt="">
+        </div>
+        <div class="lp-risers lp-risers-up" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="lp-engine">
+          <img src="assets/logo.svg?v=transparent" alt="" width="26" height="26">
+          <strong>{{ c.diagram.engine.name }}</strong>
+          <span>{{ c.diagram.engine.services }}</span>
+        </div>
+        <div class="lp-risers lp-risers-down" aria-hidden="true">
+          @for (platform of c.diagram.platforms; track platform.name; let i = $index, n = $count) {
+            <i [style.--c]="platform.color" [style.--x]="((i + .5) / n * 100) + '%'"></i>
+          }
+        </div>
+        <ul class="lp-pillars">
+          @for (platform of c.diagram.platforms; track platform.name) {
+            <li [style.--c]="platform.color">
+              <h2>{{ platform.name }}</h2>
+              <span class="lp-brands">
+                @for (brand of platform.brands; track brand.logo) {
+                  <span class="lp-brand-item">
+                    <img [src]="'assets/brands/' + brand.logo" [alt]="brand.alt ?? ''" [height]="brand.height">
+                    @if (brand.text) { <span>{{ brand.text }}</span> }
+                  </span>
+                }
+              </span>
+              <p>{{ platform.summary }}</p>
+            </li>
+          }
+        </ul>
+      </div>
+      <figcaption id="lp-diagram-caption" class="visually-hidden">{{ c.diagram.caption }}</figcaption>
+    </figure>
+
+    <div class="lp-wrap lp-logos">
+      <ls-client-logos [workspace]="false" />
+    </div>
+
+    <section class="lp-section" aria-labelledby="lp-services">
+      <div class="lp-wrap">
+        <div class="lp-section-head">
+          <h2 id="lp-services" class="lp-titled"><span class="lp-title-icon material-icons-outlined" [attr.data-icon]="c.engine.icon" aria-hidden="true"></span><span>{{ c.engine.title }}</span></h2>
+          <p>{{ c.engine.lede }}</p>
+        </div>
+        <dl class="lp-services">
+          @for (service of c.engine.services; track service.name) {
+            <div>
+              <dt><span class="material-icons-outlined" [attr.data-icon]="service.icon" aria-hidden="true"></span>{{ service.name }}</dt>
+              <dd><ul>@for (point of service.points; track point) {<li>{{ point }}</li>}</ul></dd>
+            </div>
+          }
+        </dl>
+      </div>
+    </section>
+
+    <section class="lp-section lp-section-tint" aria-labelledby="lp-build">
+      <div class="lp-wrap">
+        <div class="lp-section-head">
+          <h2 id="lp-build" class="lp-titled"><span class="lp-title-icon material-icons-outlined" [attr.data-icon]="c.levels.icon" aria-hidden="true"></span><span>{{ c.levels.title }}</span></h2>
+          <p>{{ c.levels.lede }}</p>
+        </div>
+        <ol class="lp-levels">
+          @for (level of c.levels.items; track level.title) {
+            <li><h3 class="lp-titled"><span class="lp-title-icon lp-title-icon-small material-icons-outlined" [attr.data-icon]="level.icon" aria-hidden="true"></span><span>{{ level.title }}</span></h3><p>{{ level.text }}</p></li>
+          }
+        </ol>
+      </div>
+    </section>
+
+    <section class="lp-section" aria-labelledby="lp-examples">
+      <div class="lp-wrap">
+        <div class="lp-section-head">
+          <h2 id="lp-examples" class="lp-titled"><span class="lp-title-icon material-icons-outlined" [attr.data-icon]="c.examples.icon" aria-hidden="true"></span><span>{{ c.examples.title }}</span></h2>
+          <p>{{ c.examples.lede }}</p>
+        </div>
+        <ul class="lp-apps">
+          @for (item of c.examples.apps; track item.slug) {
+            <li>
+              <article class="lp-app-card">
+                <span class="lp-title-icon material-icons-outlined" [attr.data-icon]="item.icon" aria-hidden="true"></span>
+                <h3><a [href]="'/apps/' + item.slug">{{ item.title }}</a></h3>
+                <p>{{ item.description }}</p>
+                <h4>{{ c.examples.cardBenefitsLabel }}</h4>
+                <ul class="lp-checks">@for (benefit of item.benefits.slice(0, 2); track benefit) {<li>{{ benefit }}</li>}</ul>
+                <h4>{{ c.examples.cardOutcomeLabel }}</h4>
+                <p class="lp-card-outcome">{{ item.outcomes[0] }}</p>
+                <span class="lp-card-link" aria-hidden="true">{{ c.examples.pageLinkLabel }}<span class="material-icons-outlined" data-icon="arrow_forward"></span></span>
+              </article>
+            </li>
+          }
+        </ul>
+      </div>
+    </section>
+
+    <section class="lp-section lp-section-tint" aria-labelledby="lp-release">
+      <div class="lp-wrap">
+        <div class="lp-section-head">
+          <h2 id="lp-release" class="lp-titled"><span class="lp-title-icon material-icons-outlined" [attr.data-icon]="c.release.icon" aria-hidden="true"></span><span>{{ c.release.title }}</span></h2>
+          <p>{{ c.release.lede }}</p>
+        </div>
+        <ol class="lp-steps">
+          @for (step of c.release.steps; track step.title; let i = $index) {
+            <li><span class="lp-step-number" aria-hidden="true">{{ i + 1 }}</span><div><h3>{{ step.title }}</h3><p>{{ step.text }}</p></div></li>
+          }
+        </ol>
+      </div>
+    </section>
+
+    <section class="lp-section" aria-labelledby="lp-security">
+      <div class="lp-wrap">
+        <div class="lp-section-head">
+          <h2 id="lp-security" class="lp-titled"><span class="lp-title-icon material-icons-outlined" [attr.data-icon]="c.security.icon" aria-hidden="true"></span><span>{{ c.security.title }}</span></h2>
+          <p>{{ c.security.lede }}</p>
+        </div>
+        <ul class="lp-security">
+          @for (item of c.security.items; track item.title) {
+            <li><h3 class="lp-titled"><span class="lp-title-icon lp-title-icon-small material-icons-outlined" [attr.data-icon]="item.icon" aria-hidden="true"></span><span>{{ item.title }}</span></h3><p>{{ item.text }}</p></li>
+          }
+        </ul>
+      </div>
+    </section>
+  </main>
+  }
+
+  <footer class="lp-footer">
+    <div class="lp-wrap">
+      <span>{{ c.footer.name }}</span>
+      <span>{{ c.footer.tagline }}</span>
+    </div>
+  </footer>
+</div>

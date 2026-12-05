@@ -1,0 +1,1222 @@
+{
+  "tool": "comp-spec",
+  "version": 1,
+  "createdAt": "2026-12-05T09:34:28.780Z",
+  "comp": ".impeccable/mocks/landing-approved.png",
+  "warnings": [
+    "region masthead: \"container\": true set in the regions file (the region-size refusal is overridden: one undivided element)",
+    "region band: \"container\": true set in the regions file (the region-size refusal is overridden: one undivided element)",
+    "region logos: \"codeDrawn\": true set in the regions file (the painted-material refusal is overridden: code draws this region)"
+  ],
+  "uncoveredInkCells": [
+    "C1",
+    "H1",
+    "D8",
+    "F8",
+    "G8",
+    "I8",
+    "B9"
+  ],
+  "compSize": {
+    "width": 1536,
+    "height": 1024
+  },
+  "aspect": 1.5,
+  "orientation": "landscape",
+  "palette": [
+    {
+      "hex": "#f7f8f8",
+      "coverage": 0.903
+    },
+    {
+      "hex": "#142747",
+      "coverage": 0.0561
+    },
+    {
+      "hex": "#c1d5e9",
+      "coverage": 0.0224
+    },
+    {
+      "hex": "#080932",
+      "coverage": 0.011
+    },
+    {
+      "hex": "#8fa8c6",
+      "coverage": 0.0076
+    }
+  ],
+  "bands": [
+    {
+      "y": 0.0471,
+      "strength": 1
+    },
+    {
+      "y": 0.1059,
+      "strength": 0.5298
+    },
+    {
+      "y": 0.1294,
+      "strength": 0.607
+    },
+    {
+      "y": 0.1529,
+      "strength": 0.5421
+    },
+    {
+      "y": 0.1882,
+      "strength": 0.4754
+    },
+    {
+      "y": 0.2118,
+      "strength": 0.2522
+    },
+    {
+      "y": 0.2588,
+      "strength": 0.2092
+    },
+    {
+      "y": 0.4588,
+      "strength": 0.4566
+    },
+    {
+      "y": 0.4941,
+      "strength": 0.6202
+    },
+    {
+      "y": 0.5412,
+      "strength": 0.9774
+    },
+    {
+      "y": 0.5882,
+      "strength": 1
+    },
+    {
+      "y": 0.8353,
+      "strength": 0.6195
+    },
+    {
+      "y": 0.8588,
+      "strength": 0.4506
+    }
+  ],
+  "regions": [
+    {
+      "id": "masthead",
+      "kind": "chrome",
+      "note": "navy top bar",
+      "grid": null,
+      "container": true,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "w": 1,
+        "h": 0.0547
+      },
+      "px": {
+        "x": 0,
+        "y": 0,
+        "w": 1536,
+        "h": 56
+      },
+      "aspect": 27.4286,
+      "palette": [
+        {
+          "hex": "#142847",
+          "coverage": 0.9543
+        },
+        {
+          "hex": "#1771f8",
+          "coverage": 0.031
+        },
+        {
+          "hex": "#f8d410",
+          "coverage": 0.0063
+        },
+        {
+          "hex": "#f7f8f8",
+          "coverage": 0.0062
+        },
+        {
+          "hex": "#184898",
+          "coverage": 0.0021
+        }
+      ],
+      "detail": {
+        "energy": 13.1957
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": true
+      }
+    },
+    {
+      "id": "brand",
+      "kind": "control",
+      "note": "yellow three-hexagon logo and Limestreet wordmark",
+      "grid": null,
+      "parentId": "masthead",
+      "box": {
+        "x": 0.099,
+        "y": 0.0059,
+        "w": 0.1042,
+        "h": 0.041
+      },
+      "px": {
+        "x": 152,
+        "y": 6,
+        "w": 160,
+        "h": 42
+      },
+      "aspect": 3.8095,
+      "palette": [
+        {
+          "hex": "#152846",
+          "coverage": 0.7858
+        },
+        {
+          "hex": "#f6f7f7",
+          "coverage": 0.096
+        },
+        {
+          "hex": "#f8d410",
+          "coverage": 0.0862
+        },
+        {
+          "hex": "#b7c0cb",
+          "coverage": 0.0167
+        },
+        {
+          "hex": "#29414e",
+          "coverage": 0.0153
+        }
+      ],
+      "detail": {
+        "energy": 30.4142
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      }
+    },
+    {
+      "id": "signin-top",
+      "kind": "control",
+      "note": "blue Sign in button in the bar",
+      "grid": null,
+      "parentId": "masthead",
+      "box": {
+        "x": 0.8464,
+        "y": 0.0078,
+        "w": 0.0573,
+        "h": 0.0391
+      },
+      "px": {
+        "x": 1300,
+        "y": 8,
+        "w": 88,
+        "h": 40
+      },
+      "aspect": 2.2,
+      "palette": [
+        {
+          "hex": "#1771f8",
+          "coverage": 0.7348
+        },
+        {
+          "hex": "#0e2444",
+          "coverage": 0.2117
+        },
+        {
+          "hex": "#4c93f8",
+          "coverage": 0.0219
+        },
+        {
+          "hex": "#f6f8f8",
+          "coverage": 0.017
+        },
+        {
+          "hex": "#9bcdf8",
+          "coverage": 0.0146
+        }
+      ],
+      "detail": {
+        "energy": 10.328
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      }
+    },
+    {
+      "id": "headline",
+      "kind": "text",
+      "note": "two-line centred headline The platform your firm owns for building and running apps.",
+      "grid": null,
+      "box": {
+        "x": 0.2773,
+        "y": 0.084,
+        "w": 0.4557,
+        "h": 0.1094
+      },
+      "px": {
+        "x": 426,
+        "y": 86,
+        "w": 700,
+        "h": 112
+      },
+      "aspect": 6.25,
+      "palette": [
+        {
+          "hex": "#f8f8f8",
+          "coverage": 0.7382
+        },
+        {
+          "hex": "#080931",
+          "coverage": 0.2108
+        },
+        {
+          "hex": "#d2d3e1",
+          "coverage": 0.0195
+        },
+        {
+          "hex": "#090d1d",
+          "coverage": 0.0179
+        },
+        {
+          "hex": "#8082a0",
+          "coverage": 0.0137
+        }
+      ],
+      "detail": {
+        "energy": 113.5579
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 2,
+          "glyphs": 45,
+          "capHeightPx": 37.7,
+          "inkIsDark": true,
+          "allCaps": false,
+          "advance": 0.6345,
+          "advTall": 0.4758,
+          "advX": 0.65,
+          "gap": 0.1065,
+          "xRatio": 0.6963,
+          "stemW": 0.1922,
+          "contrast": 1.1333,
+          "serif": 1.0009,
+          "densTall": 0.5804,
+          "densX": 0.6349,
+          "weight": 0.5804
+        },
+        "widthClass": "normal",
+        "weightClass": "bold",
+        "chosen": {
+          "family": "Amiko",
+          "weight": 700,
+          "fontSizePx": 48,
+          "source": "index",
+          "fp": {
+            "lines": 1,
+            "glyphs": 23,
+            "capHeightPx": 37.5,
+            "inkIsDark": true,
+            "allCaps": false,
+            "advance": 0.5867,
+            "advTall": 0.4267,
+            "advX": 0.64,
+            "gap": 0.16,
+            "xRatio": 0.6979,
+            "stemW": 0.1857,
+            "contrast": 1.1302,
+            "serif": null,
+            "densTall": 0.5629,
+            "densX": 0.6247,
+            "weight": 0.5629
+          },
+          "stamp": "24f5d4caa5c9"
+        }
+      }
+    },
+    {
+      "id": "lede",
+      "kind": "text",
+      "note": "two-line centred grey supporting sentence",
+      "grid": null,
+      "box": {
+        "x": 0.25,
+        "y": 0.2031,
+        "w": 0.5,
+        "h": 0.0586
+      },
+      "px": {
+        "x": 384,
+        "y": 208,
+        "w": 768,
+        "h": 60
+      },
+      "aspect": 12.8,
+      "palette": [
+        {
+          "hex": "#f7f8f8",
+          "coverage": 0.809
+        },
+        {
+          "hex": "#5a78a0",
+          "coverage": 0.0803
+        },
+        {
+          "hex": "#8fa7c3",
+          "coverage": 0.0547
+        },
+        {
+          "hex": "#c2cfde",
+          "coverage": 0.0515
+        },
+        {
+          "hex": "#405a89",
+          "coverage": 0.0045
+        }
+      ],
+      "detail": {
+        "energy": 48.2922
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 2,
+          "glyphs": 126,
+          "capHeightPx": 15,
+          "inkIsDark": true,
+          "allCaps": false,
+          "advance": 0.6321,
+          "advTall": 0.4657,
+          "advX": 0.6321,
+          "gap": 0.0999,
+          "xRatio": 0.7172,
+          "stemW": 0.1773,
+          "contrast": 1.0996,
+          "serif": 0.4857,
+          "densTall": 0.5386,
+          "densX": 0.5815,
+          "weight": 0.5386
+        },
+        "widthClass": "normal",
+        "weightClass": "medium"
+      }
+    },
+    {
+      "id": "cta",
+      "kind": "control",
+      "note": "blue Sign in button",
+      "grid": null,
+      "box": {
+        "x": 0.4557,
+        "y": 0.2686,
+        "w": 0.0885,
+        "h": 0.0449
+      },
+      "px": {
+        "x": 700,
+        "y": 275,
+        "w": 136,
+        "h": 46
+      },
+      "aspect": 2.9565,
+      "palette": [
+        {
+          "hex": "#1573f8",
+          "coverage": 0.7531
+        },
+        {
+          "hex": "#f7f8f8",
+          "coverage": 0.1934
+        },
+        {
+          "hex": "#0858f8",
+          "coverage": 0.0206
+        },
+        {
+          "hex": "#3d8ef7",
+          "coverage": 0.0206
+        },
+        {
+          "hex": "#bdddf8",
+          "coverage": 0.0123
+        }
+      ],
+      "detail": {
+        "energy": 16.8184
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      }
+    },
+    {
+      "id": "band",
+      "kind": "chrome",
+      "note": "very light grey background band",
+      "grid": null,
+      "container": true,
+      "box": {
+        "x": 0,
+        "y": 0.332,
+        "w": 1,
+        "h": 0.3438
+      },
+      "px": {
+        "x": 0,
+        "y": 340,
+        "w": 1536,
+        "h": 352
+      },
+      "aspect": 4.3636,
+      "palette": [
+        {
+          "hex": "#f6f7f8",
+          "coverage": 0.8976
+        },
+        {
+          "hex": "#c9dbef",
+          "coverage": 0.062
+        },
+        {
+          "hex": "#99b2ce",
+          "coverage": 0.0143
+        },
+        {
+          "hex": "#f8595e",
+          "coverage": 0.0142
+        },
+        {
+          "hex": "#29cec6",
+          "coverage": 0.0119
+        }
+      ],
+      "detail": {
+        "energy": 26.9181
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": true,
+        "rules": false
+      }
+    },
+    {
+      "id": "product",
+      "kind": "plate",
+      "note": "line-art engineering cross-section: small app buildings above ground, three labelled pipes below (Cloud platform, Data platform, Oracle Fusion)",
+      "grid": null,
+      "parentId": "band",
+      "box": {
+        "x": 0.1042,
+        "y": 0.3438,
+        "w": 0.7956,
+        "h": 0.2988
+      },
+      "px": {
+        "x": 160,
+        "y": 352,
+        "w": 1222,
+        "h": 306
+      },
+      "aspect": 3.9935,
+      "palette": [
+        {
+          "hex": "#f4f7f8",
+          "coverage": 0.8542
+        },
+        {
+          "hex": "#bed4eb",
+          "coverage": 0.0886
+        },
+        {
+          "hex": "#f8595f",
+          "coverage": 0.0215
+        },
+        {
+          "hex": "#29cfc7",
+          "coverage": 0.0186
+        },
+        {
+          "hex": "#2ca3f8",
+          "coverage": 0.0171
+        }
+      ],
+      "detail": {
+        "energy": 37.849
+      },
+      "medium": "raster",
+      "plate": "apps/hub/src/assets/plates/product.png",
+      "text": null
+    },
+    {
+      "id": "logos",
+      "kind": "chrome",
+      "note": "client logo list without heading, img elements loaded at runtime from the client logo API",
+      "grid": null,
+      "codeDrawn": true,
+      "box": {
+        "x": 0.1797,
+        "y": 0.7012,
+        "w": 0.6445,
+        "h": 0.0547
+      },
+      "px": {
+        "x": 276,
+        "y": 718,
+        "w": 990,
+        "h": 56
+      },
+      "aspect": 17.6786,
+      "palette": [
+        {
+          "hex": "#f7f7f8",
+          "coverage": 0.912
+        },
+        {
+          "hex": "#6c7c95",
+          "coverage": 0.0463
+        },
+        {
+          "hex": "#a4afbe",
+          "coverage": 0.0411
+        },
+        {
+          "hex": "#c8d8e8",
+          "coverage": 0.0006
+        }
+      ],
+      "detail": {
+        "energy": 24.3959
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      }
+    },
+    {
+      "id": "f1-icon",
+      "kind": "control",
+      "note": "blue code icon in a pale blue circle",
+      "grid": null,
+      "box": {
+        "x": 0.1107,
+        "y": 0.7734,
+        "w": 0.0365,
+        "h": 0.0547
+      },
+      "px": {
+        "x": 170,
+        "y": 792,
+        "w": 56,
+        "h": 56
+      },
+      "aspect": 1,
+      "palette": [
+        {
+          "hex": "#ecf2f8",
+          "coverage": 0.9443
+        },
+        {
+          "hex": "#0861f8",
+          "coverage": 0.0251
+        },
+        {
+          "hex": "#207df8",
+          "coverage": 0.0167
+        },
+        {
+          "hex": "#7cb4f8",
+          "coverage": 0.0111
+        },
+        {
+          "hex": "#0848f8",
+          "coverage": 0.0028
+        }
+      ],
+      "detail": {
+        "energy": 4.3238
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      }
+    },
+    {
+      "id": "f1-title",
+      "kind": "text",
+      "note": "feature title Shared platform services",
+      "grid": null,
+      "box": {
+        "x": 0.1107,
+        "y": 0.8242,
+        "w": 0.2031,
+        "h": 0.041
+      },
+      "px": {
+        "x": 170,
+        "y": 844,
+        "w": 312,
+        "h": 42
+      },
+      "aspect": 7.4286,
+      "palette": [
+        {
+          "hex": "#f7f7f8",
+          "coverage": 0.8019
+        },
+        {
+          "hex": "#080d46",
+          "coverage": 0.124
+        },
+        {
+          "hex": "#1c3265",
+          "coverage": 0.0257
+        },
+        {
+          "hex": "#b3bdcf",
+          "coverage": 0.0242
+        },
+        {
+          "hex": "#7584a2",
+          "coverage": 0.0242
+        }
+      ],
+      "detail": {
+        "energy": 72.7376
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 1,
+          "glyphs": 21,
+          "capHeightPx": 19.9,
+          "inkIsDark": true,
+          "allCaps": false,
+          "advance": 0.6275,
+          "advTall": 0.6275,
+          "advX": 0.6275,
+          "gap": 0.0753,
+          "xRatio": 0.6969,
+          "stemW": 0.201,
+          "contrast": 1.1433,
+          "serif": 0.9952,
+          "densTall": 0.5649,
+          "densX": 0.6238,
+          "weight": 0.5649
+        },
+        "widthClass": "normal",
+        "weightClass": "bold"
+      }
+    },
+    {
+      "id": "f1-body",
+      "kind": "text",
+      "note": "three-line grey feature description",
+      "grid": null,
+      "box": {
+        "x": 0.1107,
+        "y": 0.8633,
+        "w": 0.2018,
+        "h": 0.0742
+      },
+      "px": {
+        "x": 170,
+        "y": 884,
+        "w": 310,
+        "h": 76
+      },
+      "aspect": 4.0789,
+      "palette": [
+        {
+          "hex": "#f7f8f8",
+          "coverage": 0.8539
+        },
+        {
+          "hex": "#d0dcec",
+          "coverage": 0.0527
+        },
+        {
+          "hex": "#648ab5",
+          "coverage": 0.0527
+        },
+        {
+          "hex": "#9db6d2",
+          "coverage": 0.0367
+        },
+        {
+          "hex": "#4b71b1",
+          "coverage": 0.0041
+        }
+      ],
+      "detail": {
+        "energy": 34.3915
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 3,
+          "glyphs": 73,
+          "capHeightPx": 12.4,
+          "inkIsDark": true,
+          "allCaps": false,
+          "advance": 0.6219,
+          "advTall": 0.4597,
+          "advX": 0.6219,
+          "gap": 0.0811,
+          "xRatio": 0.7202,
+          "stemW": 0.1688,
+          "contrast": 1.0537,
+          "serif": 0.2888,
+          "densTall": 0.5137,
+          "densX": 0.5832,
+          "weight": 0.5137
+        },
+        "widthClass": "normal",
+        "weightClass": "medium"
+      }
+    },
+    {
+      "id": "f2-icon",
+      "kind": "control",
+      "note": "blue sparkle icon in a pale blue circle",
+      "grid": null,
+      "box": {
+        "x": 0.3822,
+        "y": 0.7734,
+        "w": 0.0365,
+        "h": 0.0547
+      },
+      "px": {
+        "x": 587,
+        "y": 792,
+        "w": 56,
+        "h": 56
+      },
+      "aspect": 1,
+      "palette": [
+        {
+          "hex": "#ecf2f8",
+          "coverage": 0.8972
+        },
+        {
+          "hex": "#116ff8",
+          "coverage": 0.0667
+        },
+        {
+          "hex": "#71b1f8",
+          "coverage": 0.0194
+        },
+        {
+          "hex": "#acd4f8",
+          "coverage": 0.0111
+        },
+        {
+          "hex": "#0850f8",
+          "coverage": 0.0056
+        }
+      ],
+      "detail": {
+        "energy": 4.3307
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      }
+    },
+    {
+      "id": "f2-title",
+      "kind": "text",
+      "note": "feature title Specialist agents",
+      "grid": null,
+      "box": {
+        "x": 0.3822,
+        "y": 0.8242,
+        "w": 0.138,
+        "h": 0.041
+      },
+      "px": {
+        "x": 587,
+        "y": 844,
+        "w": 212,
+        "h": 42
+      },
+      "aspect": 5.0476,
+      "palette": [
+        {
+          "hex": "#f8f8f8",
+          "coverage": 0.7706
+        },
+        {
+          "hex": "#080e46",
+          "coverage": 0.1342
+        },
+        {
+          "hex": "#c3cbde",
+          "coverage": 0.0391
+        },
+        {
+          "hex": "#8a97b6",
+          "coverage": 0.0338
+        },
+        {
+          "hex": "#1d2f62",
+          "coverage": 0.0222
+        }
+      ],
+      "detail": {
+        "energy": 53.9486
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 1,
+          "glyphs": 15,
+          "capHeightPx": 20.3,
+          "inkIsDark": true,
+          "allCaps": false,
+          "advance": 0.5406,
+          "advTall": 0.3317,
+          "advX": 0.5897,
+          "gap": 0.086,
+          "xRatio": 0.6833,
+          "stemW": 0.1939,
+          "contrast": 1.1478,
+          "serif": 1.0426,
+          "densTall": 0.6816,
+          "densX": 0.6554,
+          "weight": 0.6816
+        },
+        "widthClass": "normal",
+        "weightClass": "black"
+      }
+    },
+    {
+      "id": "f2-body",
+      "kind": "text",
+      "note": "two-line grey feature description",
+      "grid": null,
+      "box": {
+        "x": 0.3822,
+        "y": 0.8633,
+        "w": 0.1992,
+        "h": 0.0488
+      },
+      "px": {
+        "x": 587,
+        "y": 884,
+        "w": 306,
+        "h": 50
+      },
+      "aspect": 6.12,
+      "palette": [
+        {
+          "hex": "#f7f8f8",
+          "coverage": 0.8155
+        },
+        {
+          "hex": "#ccdaea",
+          "coverage": 0.0905
+        },
+        {
+          "hex": "#89accb",
+          "coverage": 0.0473
+        },
+        {
+          "hex": "#5d88b9",
+          "coverage": 0.0467
+        }
+      ],
+      "detail": {
+        "energy": 44.3149
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 2,
+          "glyphs": 61,
+          "capHeightPx": 12.5,
+          "inkIsDark": true,
+          "allCaps": false,
+          "advance": 0.6382,
+          "advTall": 0.4828,
+          "advX": 0.6437,
+          "gap": 0.0805,
+          "xRatio": 0.7042,
+          "stemW": 0.1743,
+          "contrast": 1.0683,
+          "serif": 0.4646,
+          "densTall": 0.5193,
+          "densX": 0.5678,
+          "weight": 0.5193
+        },
+        "widthClass": "normal",
+        "weightClass": "medium"
+      }
+    },
+    {
+      "id": "f3-icon",
+      "kind": "control",
+      "note": "blue shield icon in a pale blue circle",
+      "grid": null,
+      "box": {
+        "x": 0.6628,
+        "y": 0.7734,
+        "w": 0.0365,
+        "h": 0.0547
+      },
+      "px": {
+        "x": 1018,
+        "y": 792,
+        "w": 56,
+        "h": 56
+      },
+      "aspect": 1,
+      "palette": [
+        {
+          "hex": "#ebf2f8",
+          "coverage": 0.9331
+        },
+        {
+          "hex": "#085ef8",
+          "coverage": 0.0362
+        },
+        {
+          "hex": "#5ba2f8",
+          "coverage": 0.0139
+        },
+        {
+          "hex": "#84c0f8",
+          "coverage": 0.0111
+        },
+        {
+          "hex": "#c0e0f8",
+          "coverage": 0.0056
+        }
+      ],
+      "detail": {
+        "energy": 4.0467
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      }
+    },
+    {
+      "id": "f3-title",
+      "kind": "text",
+      "note": "feature title Governed by design",
+      "grid": null,
+      "box": {
+        "x": 0.6628,
+        "y": 0.8242,
+        "w": 0.1628,
+        "h": 0.041
+      },
+      "px": {
+        "x": 1018,
+        "y": 844,
+        "w": 250,
+        "h": 42
+      },
+      "aspect": 5.9524,
+      "palette": [
+        {
+          "hex": "#f7f7f8",
+          "coverage": 0.7905
+        },
+        {
+          "hex": "#080f48",
+          "coverage": 0.1303
+        },
+        {
+          "hex": "#5e6e92",
+          "coverage": 0.0379
+        },
+        {
+          "hex": "#1c3064",
+          "coverage": 0.022
+        },
+        {
+          "hex": "#909fb7",
+          "coverage": 0.0194
+        }
+      ],
+      "detail": {
+        "energy": 58.5173
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 1,
+          "glyphs": 16,
+          "capHeightPx": 20.4,
+          "inkIsDark": true,
+          "allCaps": false,
+          "advance": 0.6492,
+          "advTall": 0.6859,
+          "advX": 0.637,
+          "gap": 0.0735,
+          "xRatio": 0.6824,
+          "stemW": 0.1971,
+          "contrast": 1.1287,
+          "serif": 1.0029,
+          "densTall": 0.5757,
+          "densX": 0.6469,
+          "weight": 0.5757
+        },
+        "widthClass": "normal",
+        "weightClass": "bold"
+      }
+    },
+    {
+      "id": "f3-body",
+      "kind": "text",
+      "note": "two-line grey feature description",
+      "grid": null,
+      "box": {
+        "x": 0.6628,
+        "y": 0.8633,
+        "w": 0.1875,
+        "h": 0.0488
+      },
+      "px": {
+        "x": 1018,
+        "y": 884,
+        "w": 288,
+        "h": 50
+      },
+      "aspect": 5.76,
+      "palette": [
+        {
+          "hex": "#f7f8f8",
+          "coverage": 0.8437
+        },
+        {
+          "hex": "#7f9fc4",
+          "coverage": 0.0729
+        },
+        {
+          "hex": "#c6d5e7",
+          "coverage": 0.0717
+        },
+        {
+          "hex": "#5077ac",
+          "coverage": 0.0098
+        },
+        {
+          "hex": "#88b3c3",
+          "coverage": 0.0018
+        }
+      ],
+      "detail": {
+        "energy": 38.0254
+      },
+      "medium": "semantic",
+      "plate": null,
+      "text": null,
+      "surface": {
+        "flat": false,
+        "rules": false
+      },
+      "type": {
+        "comp": {
+          "lines": 2,
+          "glyphs": 54,
+          "capHeightPx": 12.6,
+          "inkIsDark": true,
+          "allCaps": false,
+          "advance": 0.5951,
+          "advTall": 0.199,
+          "advX": 0.5951,
+          "gap": 0.0796,
+          "xRatio": 0.7025,
+          "stemW": 0.1737,
+          "contrast": 1.033,
+          "serif": 0.5887,
+          "densTall": 0.67,
+          "densX": 0.5803,
+          "weight": 0.67
+        },
+        "widthClass": "normal",
+        "weightClass": "black"
+      }
+    }
+  ],
+  "compSha256": "220cb5e91fee2052f5e7f222f4341cc92e9f41f4fae1760580a5e3625c65517f",
+  "regionsSource": {
+    "path": ".impeccable/build/regions.json",
+    "sha256": "ec20cb66854de0347195e3f7b52224fca5a0a618fdf6b29d92d5b7a987a704db"
+  }
+}

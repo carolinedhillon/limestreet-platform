@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Scaffold reference: landing-approved.png</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiko:wght@700&display=swap">
+  <link rel="stylesheet" href="layout.css">
+  <style>html,body{margin:0}body{background:#f7f8f8}.region{box-sizing:border-box}.region.text p{white-space:pre-wrap}</style>
+</head>
+<body>
+<!-- Reference only. Every region sits at its measured box inside a comp-aspect frame. Take the boxes (layout.css), keep your own semantic structure. -->
+<main class="comp-frame" style="max-width:1536px">
+  <div class="r-masthead region chrome" data-region="masthead"><!-- navy top bar --></div>
+  <div class="r-brand region control" data-region="brand"><!-- yellow three-hexagon logo and Limestreet wordmark: match the control's lettering and visible shape to the crop (comp-spec.mjs --crop brand); a control need not have button chrome --></div>
+  <div class="r-signin-top region control" data-region="signin-top"><!-- blue Sign in button in the bar: match the control's lettering and visible shape to the crop (comp-spec.mjs --crop signin-top); a control need not have button chrome --></div>
+  <div class="r-headline region text" data-region="headline"><!-- two-line centred headline The platform your firm owns for building and running apps. --><p style="font-size:var(--r-headline-font);font-family:var(--r-headline-family),sans-serif;font-weight:var(--r-headline-weight);line-height:1.05;margin:0">headline</p></div>
+  <div class="r-lede region text" data-region="lede"><!-- two-line centred grey supporting sentence --><p style="font-size:var(--r-lede-font);line-height:1.05;margin:0">lede</p></div>
+  <div class="r-cta region control" data-region="cta"><!-- blue Sign in button: match the control's lettering and visible shape to the crop (comp-spec.mjs --crop cta); a control need not have button chrome --></div>
+  <div class="r-band region chrome" data-region="band"><!-- very light grey background band --></div>
+  <figure class="r-product region plate" data-region="product"><img src="../../../apps/hub/src/assets/plates/product.png" alt="" style="width:100%;height:100%;object-fit:contain;object-position:top left"></figure>
+  <div class="r-logos region chrome" data-region="logos"><!-- client logo list without heading, img elements loaded at runtime from the client logo API --></div>
+  <div class="r-f1-icon region control" data-region="f1-icon"><!-- blue code icon in a pale blue circle: match the control's lettering and visible shape to the crop (comp-spec.mjs --crop f1-icon); a control need not have button chrome --></div>
+  <div class="r-f1-title region text" data-region="f1-title"><!-- feature title Shared platform services --><p style="font-size:var(--r-f1-title-font);line-height:1.05;margin:0">f1-title</p></div>
+  <div class="r-f1-body region text" data-region="f1-body"><!-- three-line grey feature description --><p style="font-size:var(--r-f1-body-font);line-height:1.05;margin:0">f1-body</p></div>
+  <div class="r-f2-icon region control" data-region="f2-icon"><!-- blue sparkle icon in a pale blue circle: match the control's lettering and visible shape to the crop (comp-spec.mjs --crop f2-icon); a control need not have button chrome --></div>
+  <div class="r-f2-title region text" data-region="f2-title"><!-- feature title Specialist agents --><p style="font-size:var(--r-f2-title-font);line-height:1.05;margin:0">f2-title</p></div>
+  <div class="r-f2-body region text" data-region="f2-body"><!-- two-line grey feature description --><p style="font-size:var(--r-f2-body-font);line-height:1.05;margin:0">f2-body</p></div>
+  <div class="r-f3-icon region control" data-region="f3-icon"><!-- blue shield icon in a pale blue circle: match the control's lettering and visible shape to the crop (comp-spec.mjs --crop f3-icon); a control need not have button chrome --></div>
+  <div class="r-f3-title region text" data-region="f3-title"><!-- feature title Governed by design --><p style="font-size:var(--r-f3-title-font);line-height:1.05;margin:0">f3-title</p></div>
+  <div class="r-f3-body region text" data-region="f3-body"><!-- two-line grey feature description --><p style="font-size:var(--r-f3-body-font);line-height:1.05;margin:0">f3-body</p></div>
+</main>
+</body>
+</html>

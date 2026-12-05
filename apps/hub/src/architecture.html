@@ -1,23 +1,23 @@
 <div class="dashboard architecture">
   <section aria-labelledby="platform-flow">
     <div class="section-heading">
-      <h2 id="platform-flow"><span class="material-icons-outlined heading-icon" aria-hidden="true">account_tree</span><span>Platform request path</span></h2>
+      <h2 id="platform-flow"><span>Platform request path</span></h2>
       <span class="status-label" data-state="healthy">Implemented</span>
     </div>
     <figure class="architecture-diagram">
       <ol class="architecture-flow" role="list">
         <li>
-          <h3><span class="material-icons-outlined heading-icon" aria-hidden="true">web</span><span>Angular Hub</span></h3>
+          <h3><span>Angular Hub</span></h3>
           <p>Catalogue, plan, testing and operations. Local development uses port 4200.</p>
         </li>
         <li>
           <span class="architecture-connection"><span class="material-icons-outlined" aria-hidden="true">arrow_forward</span>Same-origin API requests</span>
-          <h3><span class="material-icons-outlined heading-icon" aria-hidden="true">settings_ethernet</span><span>NestJS Control API</span></h3>
+          <h3><span>NestJS Control API</span></h3>
           <p>Validates requests and enforces roles. The local Hub proxies to port 3000.</p>
         </li>
         <li>
           <span class="architecture-connection"><span class="material-icons-outlined" aria-hidden="true">arrow_forward</span>Registry and session queries</span>
-          <h3><span class="material-icons-outlined heading-icon" aria-hidden="true">storage</span><span>PostgreSQL</span></h3>
+          <h3><span>PostgreSQL</span></h3>
           <p>Stores catalogue records, migration state and sessions when OIDC is enabled.</p>
         </li>
       </ol>
@@ -26,23 +26,23 @@
   </section>
   <section aria-labelledby="release-flow">
     <div class="section-heading">
-      <h2 id="release-flow"><span class="material-icons-outlined heading-icon" aria-hidden="true">route</span><span>Independent app release path</span></h2>
+      <h2 id="release-flow"><span>Independent app release path</span></h2>
       <span class="status-label" data-state="healthy">Reference workflow verified</span>
     </div>
     <figure class="architecture-diagram">
       <ol class="architecture-flow" role="list">
         <li>
-          <h3><span class="material-icons-outlined heading-icon" aria-hidden="true">build</span><span>GitHub Actions</span></h3>
+          <h3><span>GitHub Actions</span></h3>
           <p>Builds and packages the Discussion Studio reference app.</p>
         </li>
         <li>
           <span class="architecture-connection"><span class="material-icons-outlined" aria-hidden="true">arrow_forward</span>Verified artifact</span>
-          <h3><span class="material-icons-outlined heading-icon" aria-hidden="true">visibility</span><span>Versioned preview</span></h3>
+          <h3><span>Versioned preview</span></h3>
           <p>The release adapter places verified bytes under a commit-specific URL on the app host.</p>
         </li>
         <li>
           <span class="architecture-connection"><span class="material-icons-outlined" aria-hidden="true">arrow_forward</span>Promotion or rollback</span>
-          <h3><span class="material-icons-outlined heading-icon" aria-hidden="true">public</span><span>Live app</span></h3>
+          <h3><span>Live app</span></h3>
           <p>The stable URL follows the release pointer. Discussion Studio runs on its own origin.</p>
         </li>
       </ol>
@@ -51,7 +51,7 @@
   </section>
   <section aria-labelledby="planned-architecture">
     <div class="section-heading">
-      <h2 id="planned-architecture"><span class="material-icons-outlined heading-icon" aria-hidden="true">flag</span><span>Planned components</span></h2>
+      <h2 id="planned-architecture"><span>Planned components</span></h2>
     </div>
     <p class="dashboard-copy">Repository provisioning, Studio templates, business runtimes, connectors, and isolated execution workers are future work.</p>
     <div class="progress-links architecture-links">

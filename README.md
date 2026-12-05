@@ -43,7 +43,29 @@ In local development, open **Drive** from the sidebar to choose a service accoun
 
 ### Publish articles from Drive
 
-The Hub lists public articles at `/articles`. Each article is rendered from its current Google Drive YAML at `/articles/<slug>`. Configure `GOOGLE_DRIVE_ARTICLES` as a JSON array of entries with a unique lowercase hyphenated `slug`, an index `title`, and a Google Drive `fileId`. Share each file with the configured service account and restart the Control API after changing the catalogue. Edits to the source YAML appear on reload. The old `GOOGLE_DRIVE_ARTICLE_FILE_ID` setting remains supported for the month-end close article when the catalogue is absent.
+The Hub lists public articles at `/articles`. Each Drive article is rendered from its current Google Drive YAML at `/articles/<slug>`. Configure `GOOGLE_DRIVE_ARTICLES` as a JSON array of entries with a unique lowercase hyphenated `slug`, an index `title`, and a Google Drive `fileId`. Share each file with the configured service account and restart the Control API after changing the catalogue. Edits to the source YAML appear on reload. The old `GOOGLE_DRIVE_ARTICLE_FILE_ID` setting remains supported for the month-end close article when the catalogue is absent.
+
+The public `/articles/offerings` page includes a built-in overview of services, clients and team. In local development, set `LOCAL_OFFERINGS_CLIENTS` in the ignored `.env` file to a JSON object mapping organisations to their contacts and restart the API. Shared deployments omit this local directory. To manage the whole page in Drive, register a YAML file under the `offerings` slug. It takes precedence over the built-in overview. A section-based article uses this format:
+
+```yaml
+title: Our services
+subtitle: How we help finance teams.
+sections:
+  - id: services
+    heading: Services
+    body: Our work covers planning and delivery.
+    entries:
+      - label: Strategy
+        text: Compare options and build a business case.
+```
+
+For a layout like **Key offerings**, **Clients**, **Team** or **Alliances**, set the section’s `layout` to `columns`. Desktop sections default to four columns. Set `columns` to an integer from one to five to choose a different count. Each entry uses `label` for its title, `text` for its description and `icon` for a Material Icons Outlined name. Use an optional `differentiators` list for bullet points. Existing entries with a single `differentiator` string display it as one bullet.
+
+The client logo row is public and its company names and Drive file associations are stored in PostgreSQL. Apply migrations with `npm run db:migrate`. Set `GOOGLE_DRIVE_LOGOS_FOLDER_ID` to the destination folder ID and share that folder with the configured service account as Viewer so the API can serve the images without making the Drive folder public. Administrators with `connector:manage` can use **Manage logos** on the offerings page to add a company, upload a PNG, JPEG or WebP (up to 2 MB), or find and select a candidate from an HTTPS company website. Only use logos you have permission to publish. The website search may not find images on sites that load them dynamically, use SVG, or block automated requests; upload an image instead.
+
+Uploads to an existing My Drive folder use a separate Google OAuth connection. Enable the Google Drive API and create an OAuth **Web application** client. Register `<Hub origin>/api/v1/client-logos/callback` as an authorized redirect URI (for example, `http://127.0.0.1:4200/api/v1/client-logos/callback` for that local Hub address). If the consent app is in testing, add the Google account as a test user. Download the client JSON to `keys/client_secret.apps.googleusercontent.com.json` (ignored by Git), or point `GOOGLE_DRIVE_LOGOS_CLIENT_FILE` at it. Alternatively, configure `GOOGLE_DRIVE_LOGOS_CLIENT_ID` and `GOOGLE_DRIVE_LOGOS_CLIENT_SECRET` on the API server; these take precedence. Restart the API after changing either. In the logo manager, select **Sign in with Google** and use an account that can edit the folder. Google requests full Drive access for this connection; tokens are kept in memory and must be reconnected after the API restarts. Replacing a logo creates a new file in the folder; the old file is not deleted. A Drive-hosted offerings article needs a section with `id: clients` for the logo row to appear.
+
+The built-in offerings page can also display a local research note. Set `LOCAL_OFFERINGS_RESEARCH` in the ignored `.env` file to a JSON object with `heading`, `body`, a `bullets` array of strings and a `sources` array of objects with a `label` and an HTTPS `url`. Restart the local API after changing the note. Shared deployments omit it.
 
 ### Connect with Google OAuth
 
@@ -148,7 +170,7 @@ Use the dedicated Business Notes hostname and Entra callback, a Business-only da
 
 ## Staging deployment
 
-`bash deploy/package.sh /absolute/path/to/limestreet.zip` creates a release archive with the built Hub, Control API, migrations, build metadata, and locked production dependencies. Extract it and run `node deploy/start.cjs` on Node.js 22. The launcher applies migrations before opening the configured `PORT` and serves the Hub and API under one origin. Place it behind an ingress that terminates TLS and enforces HTTPS. Set `NODE_ENV=production`, `AUTH_MODE=oidc`, and configure the external HTTPS Hub origin, issuer, confidential client and session secret. Supply PostgreSQL connection settings through the environment and enforce certificate verification with `PGSSLMODE=verify-full`.
+`bash deploy/package.sh /absolute/path/to/limestreet.zip` creates a release archive with the built Hub, Control API, migrations, build metadata, and locked production dependencies. Because the Control API depends on native modules (`sharp`), package on linux-x64 with glibc, as CI does; other hosts are rejected. Extract it and run `node deploy/start.cjs` on Node.js 22. The launcher applies migrations before opening the configured `PORT` and serves the Hub and API under one origin. Place it behind an ingress that terminates TLS and enforces HTTPS. Set `NODE_ENV=production`, `AUTH_MODE=oidc`, and configure the external HTTPS Hub origin, issuer, confidential client and session secret. Supply PostgreSQL connection settings through the environment and enforce certificate verification with `PGSSLMODE=verify-full`.
 
 For Microsoft Entra ID, use a single-tenant web app registration, the tenant's v2.0 issuer and the exact Hub callback URI. Define user app roles with the values `reader`, `registrar` and `publisher`, and set `OIDC_ROLES_CLAIM=roles`. Assign roles only to staging users or groups. Other OIDC providers can supply the existing `limestreet_roles` claim.
 

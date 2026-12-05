@@ -3,6 +3,7 @@ import {
   ForbiddenException, Get, Injectable, NotFoundException, Param, Post, Query, Req, Res, ServiceUnavailableException,
 } from '@nestjs/common';
 import { parse } from 'yaml';
+import { offeringsArticle, offeringsEntry } from './offerings';
 import { createHash, randomBytes } from 'node:crypto';
 import type { Request, Response } from 'express';
 import { access, Identity } from './auth';
@@ -15,16 +16,16 @@ const scope = 'https://www.googleapis.com/auth/drive.metadata.readonly';
 const localOrigins = new Set(['http://localhost:4200', 'http://127.0.0.1:4200']);
 
 type Client = { clientId: string; clientSecret: string; redirectUri: string };
-type Pending = { client: Client; state: string; verifier: string; expiresAt: number; exchanging?: boolean };
+type Pending = { client: Client; state: string; verifier: string; expiresAt: number; scope: string; exchanging?: boolean };
 type Tokens = { accessToken: string; refreshToken?: string; expiresAt: number };
-type Connection = { client: Client; tokens: Tokens };
+type Connection = { client: Client; tokens: Tokens; scope: string };
 type Browser = { owner: string; expiresAt: number; pending?: Pending; connection?: Connection };
 type DriveFile = { id: string; name: string; mimeType: string; modifiedTime?: string; webViewLink?: string };
 type GoogleTokens = { access_token?: string; refresh_token?: string; expires_in?: number; scope?: string };
 
 @Injectable()
 export class GoogleDriveClient {
-  async exchange(client: Client, params: Record<string, string>): Promise<Tokens> {
+  async exchange(client: Client, params: Record<string, string>, requestedScope = scope): Promise<Tokens> {
     const response = await this.getResponse('https://oauth2.googleapis.com/token', {
       method: 'POST',
       body: new URLSearchParams({ client_id: client.clientId, client_secret: client.clientSecret, ...params }),
@@ -35,8 +36,8 @@ export class GoogleDriveClient {
     if (!response.ok) throw new BadGatewayException('Google authorization is unavailable.');
     const token = await response.json() as GoogleTokens;
     if (typeof token.access_token !== 'string' || typeof token.expires_in !== 'number' || token.expires_in <= 0 ||
-        (token.scope && !token.scope.split(' ').includes(scope))) {
-      throw new BadGatewayException('Google did not grant Drive metadata access.');
+        (token.scope && !token.scope.split(' ').includes(requestedScope))) {
+      throw new BadGatewayException('Google did not grant the requested Drive access.');
     }
     return {
       accessToken: token.access_token,
@@ -103,7 +104,7 @@ export class GoogleDriveClient {
     }
   }
 
-  private async folderToken(keyJson?: string, requestedScope = scope) {
+  async folderToken(keyJson?: string, requestedScope = scope) {
     let credentials;
     try {
       credentials = keyJson === undefined
@@ -166,14 +167,14 @@ export class DriveConnections {
     return { id, browser };
   }
 
-  begin(browser: Browser, client: Client) {
+  begin(browser: Browser, client: Client, requestedScope = scope) {
     const state = randomBytes(32).toString('hex');
     const verifier = randomBytes(32).toString('base64url');
-    browser.pending = { client, state, verifier, expiresAt: Date.now() + 10 * 60_000 };
+    browser.pending = { client, state, verifier, scope: requestedScope, expiresAt: Date.now() + 10 * 60_000 };
     const url = new URL('https://accounts.google.com/o/oauth2/v2/auth');
     url.search = new URLSearchParams({
       client_id: client.clientId, redirect_uri: client.redirectUri, response_type: 'code',
-      scope, state, access_type: 'offline', prompt: 'consent select_account',
+      scope: requestedScope, state, access_type: 'offline', prompt: 'consent select_account',
       code_challenge: createHash('sha256').update(verifier).digest('base64url'),
       code_challenge_method: 'S256',
     }).toString();
@@ -189,9 +190,9 @@ export class DriveConnections {
       const { client, verifier } = pending;
       const tokens = await this.google.exchange(client, {
         grant_type: 'authorization_code', code, redirect_uri: client.redirectUri, code_verifier: verifier,
-      });
+      }, pending.scope);
       if (browser.pending !== pending || browser.expiresAt <= Date.now()) return false;
-      browser.connection = { client, tokens };
+      browser.connection = { client, tokens, scope: pending.scope };
       return true;
     } finally {
       if (browser.pending === pending) delete browser.pending;
@@ -203,17 +204,22 @@ export class DriveConnections {
       throw new BadRequestException('Invalid page token.');
     }
     if (folderId) return this.google.listFolder(folderId, pageToken, keyJson);
+    return this.google.list(await this.token(browser), pageToken);
+  }
+
+  async token(browser: Browser | undefined, requiredScope = scope) {
     const connection = browser?.connection;
     if (!connection) throw new ConflictException('Connect Google Drive to list files.');
+    if (connection.scope !== requiredScope) throw new ConflictException('Reconnect Google Drive with the required permissions.');
     const { client, tokens } = connection;
     if (tokens.expiresAt <= Date.now() + 30_000) {
       if (!tokens.refreshToken) throw new ConflictException('Google authorization expired. Reconnect Google Drive.');
       const refreshed = await this.google.exchange(client, {
         grant_type: 'refresh_token', refresh_token: tokens.refreshToken,
-      });
+      }, connection.scope);
       connection.tokens = { ...refreshed, refreshToken: refreshed.refreshToken ?? tokens.refreshToken };
     }
-    return this.google.list(connection.tokens.accessToken, pageToken);
+    return connection.tokens.accessToken;
   }
 
   disconnect(id: string | undefined, owner: string) {
@@ -330,15 +336,23 @@ export class DriveController {
   @access('public')
   @Get('articles')
   articles() {
-    return publishedArticles().map(({ slug, title }) => ({ slug, title }));
+    const entries = publishedArticles().map(({ slug, title }) => ({ slug, title }));
+    if (!entries.some(entry => entry.slug === offeringsEntry.slug)) entries.push(offeringsEntry);
+    return entries;
   }
 
   @access('public')
   @Get('articles/:slug')
   article(@Param('slug') slug: string) {
     const article = publishedArticles().find(entry => entry.slug === slug);
-    if (!article) throw new NotFoundException('Article not found.');
-    return this.google.readArticle(article.fileId);
+    if (article) return this.google.readArticle(article.fileId);
+    if (slug === offeringsEntry.slug) {
+      if (this.identity.mode === 'local') {
+        return offeringsArticle(process.env.LOCAL_OFFERINGS_CLIENTS, process.env.LOCAL_OFFERINGS_RESEARCH);
+      }
+      return offeringsArticle();
+    }
+    throw new NotFoundException('Article not found.');
   }
 
   @access('catalogue:read')
