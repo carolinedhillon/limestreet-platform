@@ -31,26 +31,29 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test('PW-01 public landing exposes its menu and demo links', async ({ page }, testInfo) => {
+test('PW-01 public landing offers one sign-in path and the platform diagram', async ({ page }, testInfo) => {
   const apiRequests = [];
   await page.route('**/api/v1/**', route => {
-    apiRequests.push(new URL(route.request().url()).pathname);
-    return route.abort();
+    const path = new URL(route.request().url()).pathname;
+    apiRequests.push(path);
+    return path === '/api/v1/client-logos' ? route.fulfill({ json: [] }) : route.abort();
   });
   await page.goto('/');
-  const nav = page.getByRole('navigation', { name: 'Main navigation' });
-  await expect(nav.getByRole('link')).toHaveCount(4);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Develop, review and release/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Your connected platform/);
+  const links = page.locator('a[href]:not([href="/"])');
+  await expect(links).not.toHaveCount(0);
+  for (const href of await links.evaluateAll(anchors => anchors.map(anchor => anchor.getAttribute('href')))) {
+    expect(href).toBe('/?view=catalogue');
+  }
+  await expect(page.getByRole('link', { name: 'Sign in' }).first()).toBeVisible();
+  await expect(page.getByRole('figure', { name: /Cloud platform .* Data platform .* Oracle Fusion/ })).toBeVisible();
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', /favicon\.ico/);
   const favicon = await page.request.get('/favicon.ico');
   expect(favicon.ok()).toBeTruthy();
   expect((await favicon.body()).readUInt16LE(2)).toBe(1);
   await expect(page.getByRole('search')).toHaveCount(0);
   await saveEvidence(page, testInfo, 'hub-landing');
-  await nav.getByRole('link', { name: 'Demo' }).click();
-  await expect(page).toHaveURL(/#demo$/);
-  await expect(page.getByRole('link', { name: 'View the versioned preview' })).toBeVisible();
-  expect(apiRequests).toEqual([]);
+  expect(apiRequests).toEqual(['/api/v1/client-logos']);
 });
 
 test('PW-02 workspace sidebar and search find pages and catalogue entries', async ({ page }, testInfo) => {
@@ -113,7 +116,7 @@ test('PW-02 workspace sidebar and search find pages and catalogue entries', asyn
 test('PW-03 testing dashboard groups cases and filters by execution status', async ({ page }, testInfo) => {
   await page.goto('/?view=testing');
   const title = page.getByRole('heading', { name: 'Testing dashboard', level: 1 });
-  await expect(title).toHaveCSS('font-size', '26px');
+  await expect(title).toHaveCSS('font-size', '22px');
   await expect(title.locator('.material-icons-outlined')).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Test cases by area' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Playwright evidence' })).toBeVisible();
@@ -173,7 +176,7 @@ test('PW-03 testing dashboard groups cases and filters by execution status', asy
   await expect(buildCase.getByRole('img', { name: 'Passed' })).toHaveText('check');
   const caseTitle = buildCase.getByText('Install locked dependencies');
   await expect(caseTitle).toHaveCSS('font-weight', '400');
-  await expect(caseTitle).toHaveCSS('line-height', '17.5px');
+  await expect(caseTitle).toHaveCSS('line-height', '16.25px');
   await expect(buildCase).not.toContainText('Passed');
   await buildCase.click();
   await expect(dialog).toBeVisible();
@@ -256,8 +259,7 @@ test('PW-07 workspace requires a session and catalogue access', async ({ page },
   });
 
   await page.goto('/');
-  await page.getByRole('navigation', { name: 'Main navigation' })
-    .getByRole('link', { name: 'Sign in to workspace' }).click();
+  await page.getByRole('banner').getByRole('link', { name: 'Sign in' }).click();
   await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toHaveAttribute('href', '/api/v1/auth/login?view=catalogue');
   for (const view of ['catalogue', 'progress', 'operations', 'testing', 'releases', 'architecture']) {
     await page.goto('/?view=' + view);
@@ -268,7 +270,7 @@ test('PW-07 workspace requires a session and catalogue access', async ({ page },
   }
   const topbar = page.getByRole('banner');
   await expect(topbar.locator('.account-name')).toHaveCount(0);
-  expect(new Set(apiRequests)).toEqual(new Set(['/api/v1/auth/session']));
+  expect(new Set(apiRequests)).toEqual(new Set(['/api/v1/client-logos', '/api/v1/auth/session']));
   await saveEvidence(page, testInfo, 'hub-sign-in');
 
   session = { ...anonymous, signedIn: true };

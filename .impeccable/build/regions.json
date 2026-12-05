@@ -1,0 +1,210 @@
+{
+ "allowUncovered": true,
+ "regions": [
+  {
+   "id": "masthead",
+   "kind": "chrome",
+   "container": true,
+   "pixelBox": {
+    "x": 0,
+    "y": 0,
+    "w": 1536,
+    "h": 56
+   },
+   "note": "navy top bar"
+  },
+  {
+   "id": "brand",
+   "kind": "control",
+   "parentId": "masthead",
+   "pixelBox": {
+    "x": 152,
+    "y": 6,
+    "w": 160,
+    "h": 42
+   },
+   "note": "yellow three-hexagon logo and Limestreet wordmark"
+  },
+  {
+   "id": "signin-top",
+   "kind": "control",
+   "parentId": "masthead",
+   "pixelBox": {
+    "x": 1300,
+    "y": 8,
+    "w": 88,
+    "h": 40
+   },
+   "note": "blue Sign in button in the bar"
+  },
+  {
+   "id": "headline",
+   "kind": "text",
+   "pixelBox": {
+    "x": 426,
+    "y": 86,
+    "w": 700,
+    "h": 112
+   },
+   "note": "two-line centred headline The platform your firm owns for building and running apps."
+  },
+  {
+   "id": "lede",
+   "kind": "text",
+   "pixelBox": {
+    "x": 384,
+    "y": 208,
+    "w": 768,
+    "h": 60
+   },
+   "note": "two-line centred grey supporting sentence"
+  },
+  {
+   "id": "cta",
+   "kind": "control",
+   "pixelBox": {
+    "x": 700,
+    "y": 275,
+    "w": 136,
+    "h": 46
+   },
+   "note": "blue Sign in button"
+  },
+  {
+   "id": "band",
+   "kind": "chrome",
+   "container": true,
+   "pixelBox": {
+    "x": 0,
+    "y": 340,
+    "w": 1536,
+    "h": 352
+   },
+   "note": "very light grey background band"
+  },
+  {
+   "id": "product",
+   "kind": "plate",
+   "parentId": "band",
+   "pixelBox": {
+    "x": 160,
+    "y": 352,
+    "w": 1222,
+    "h": 306
+   },
+   "note": "line-art engineering cross-section: small app buildings above ground, three labelled pipes below (Cloud platform, Data platform, Oracle Fusion)",
+   "plate": "apps/hub/src/assets/plates/product.png"
+  },
+  {
+   "id": "logos",
+   "kind": "chrome",
+   "codeDrawn": true,
+   "pixelBox": {
+    "x": 276,
+    "y": 718,
+    "w": 990,
+    "h": 56
+   },
+   "note": "client logo list without heading, img elements loaded at runtime from the client logo API"
+  },
+  {
+   "id": "f1-icon",
+   "kind": "control",
+   "pixelBox": {
+    "x": 170,
+    "y": 792,
+    "w": 56,
+    "h": 56
+   },
+   "note": "blue code icon in a pale blue circle"
+  },
+  {
+   "id": "f1-title",
+   "kind": "text",
+   "pixelBox": {
+    "x": 170,
+    "y": 844,
+    "w": 312,
+    "h": 42
+   },
+   "note": "feature title Shared platform services"
+  },
+  {
+   "id": "f1-body",
+   "kind": "text",
+   "pixelBox": {
+    "x": 170,
+    "y": 884,
+    "w": 310,
+    "h": 76
+   },
+   "note": "three-line grey feature description"
+  },
+  {
+   "id": "f2-icon",
+   "kind": "control",
+   "pixelBox": {
+    "x": 587,
+    "y": 792,
+    "w": 56,
+    "h": 56
+   },
+   "note": "blue sparkle icon in a pale blue circle"
+  },
+  {
+   "id": "f2-title",
+   "kind": "text",
+   "pixelBox": {
+    "x": 587,
+    "y": 844,
+    "w": 212,
+    "h": 42
+   },
+   "note": "feature title Specialist agents"
+  },
+  {
+   "id": "f2-body",
+   "kind": "text",
+   "pixelBox": {
+    "x": 587,
+    "y": 884,
+    "w": 306,
+    "h": 50
+   },
+   "note": "two-line grey feature description"
+  },
+  {
+   "id": "f3-icon",
+   "kind": "control",
+   "pixelBox": {
+    "x": 1018,
+    "y": 792,
+    "w": 56,
+    "h": 56
+   },
+   "note": "blue shield icon in a pale blue circle"
+  },
+  {
+   "id": "f3-title",
+   "kind": "text",
+   "pixelBox": {
+    "x": 1018,
+    "y": 844,
+    "w": 250,
+    "h": 42
+   },
+   "note": "feature title Governed by design"
+  },
+  {
+   "id": "f3-body",
+   "kind": "text",
+   "pixelBox": {
+    "x": 1018,
+    "y": 884,
+    "w": 288,
+    "h": 50
+   },
+   "note": "two-line grey feature description"
+  }
+ ]
+}

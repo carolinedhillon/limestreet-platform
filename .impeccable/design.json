@@ -1,0 +1,895 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-05T12:45:41Z",
+  "title": "Design System: Limestreet Hub",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "primary",
+        "displayName": "Annual Ink",
+        "canonical": "oklch(20.8% 0.005 248)",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#232527",
+          "#404245",
+          "#5f6164",
+          "#808385",
+          "#a3a5a8",
+          "#c7c9cc",
+          "#eceff2"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Plate Indigo",
+        "canonical": "oklch(39.0% 0.136 273)",
+        "tonalRamp": [
+          "#080b14",
+          "#1d233d",
+          "#333e6e",
+          "#4b5aa4",
+          "#6b7cc9",
+          "#93a2da",
+          "#bec8ea",
+          "#eaeefd"
+        ]
+      },
+      "accent-hover": {
+        "role": "primary",
+        "displayName": "Indigo Deep",
+        "canonical": "oklch(30.8% 0.110 273)",
+        "tonalRamp": [
+          "#090b12",
+          "#1e2439",
+          "#363f66",
+          "#4f5d98",
+          "#6f7ebc",
+          "#96a3d1",
+          "#c0c8e4",
+          "#eaeefa"
+        ]
+      },
+      "nav": {
+        "role": "secondary",
+        "displayName": "Annual Navy",
+        "canonical": "oklch(25.2% 0.046 260)",
+        "tonalRamp": [
+          "#090b0e",
+          "#20252d",
+          "#394251",
+          "#546278",
+          "#75839b",
+          "#9ba6b7",
+          "#c3cad4",
+          "#eceff3"
+        ]
+      },
+      "nav-current": {
+        "role": "secondary",
+        "displayName": "Bar Current",
+        "canonical": "oklch(31.7% 0.053 262)",
+        "tonalRamp": [
+          "#090b0f",
+          "#20252f",
+          "#384254",
+          "#53627c",
+          "#73839f",
+          "#9aa6ba",
+          "#c2cad6",
+          "#ebeff4"
+        ]
+      },
+      "nav-text": {
+        "role": "secondary",
+        "displayName": "Bar Text",
+        "canonical": "oklch(96.7% 0.003 265)",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#242526",
+          "#414243",
+          "#606163",
+          "#818284",
+          "#a4a5a7",
+          "#c8c9cb",
+          "#edeef0"
+        ]
+      },
+      "nav-muted": {
+        "role": "secondary",
+        "displayName": "Bar Muted",
+        "canonical": "oklch(79.4% 0.023 263)",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#232529",
+          "#3e424a",
+          "#5b616d",
+          "#7c838f",
+          "#a0a5ae",
+          "#c6c9cf",
+          "#edeef1"
+        ]
+      },
+      "seal": {
+        "role": "secondary",
+        "displayName": "Periwinkle Seal",
+        "canonical": "oklch(90.3% 0.030 284)",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#24242a",
+          "#40414c",
+          "#5f6070",
+          "#808192",
+          "#a3a4b1",
+          "#c8c8d0",
+          "#eeeef1"
+        ]
+      },
+      "focus": {
+        "role": "secondary",
+        "displayName": "Focus Indigo",
+        "canonical": "oklch(50.2% 0.151 276)",
+        "tonalRamp": [
+          "#090a15",
+          "#1e223f",
+          "#353c73",
+          "#4e57ab",
+          "#6e79d0",
+          "#95a0e0",
+          "#bfc7ee",
+          "#eaeefe"
+        ]
+      },
+      "sheet": {
+        "role": "neutral",
+        "displayName": "Sheet White",
+        "canonical": "oklch(100% 0 0)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "tint": {
+        "role": "neutral",
+        "displayName": "Plate Tint",
+        "canonical": "oklch(97.3% 0.001 286)",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#252526",
+          "#424243",
+          "#616162",
+          "#828283",
+          "#a5a5a6",
+          "#c9c9ca",
+          "#eeeeef"
+        ]
+      },
+      "workspace-divider": {
+        "role": "neutral",
+        "displayName": "Fine Hairline",
+        "canonical": "oklch(91.3% 0.003 85)",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#262523",
+          "#434240",
+          "#62615f",
+          "#838280",
+          "#a6a5a3",
+          "#cac9c7",
+          "#efeeec"
+        ]
+      },
+      "hairline-strong": {
+        "role": "neutral",
+        "displayName": "Strong Hairline",
+        "canonical": "oklch(83.0% 0.005 78)",
+        "tonalRamp": [
+          "#0c0b09",
+          "#262523",
+          "#43423f",
+          "#63615e",
+          "#84827f",
+          "#a7a5a2",
+          "#cbc9c6",
+          "#f0eeeb"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Caption Grey",
+        "canonical": "oklch(48.8% 0.007 256)",
+        "tonalRamp": [
+          "#090b0e",
+          "#232529",
+          "#3f4246",
+          "#5e6165",
+          "#7f8387",
+          "#a2a5aa",
+          "#c6c9ce",
+          "#ebeff3"
+        ]
+      },
+      "status-positive": {
+        "role": "status",
+        "displayName": "Positive",
+        "canonical": "oklch(52.2% 0.095 161)",
+        "tonalRamp": [
+          "#060d09",
+          "#152a1f",
+          "#224c38",
+          "#2f7051",
+          "#529272",
+          "#85b199",
+          "#b6d1c2",
+          "#e7f2eb"
+        ]
+      },
+      "status-negative": {
+        "role": "status",
+        "displayName": "Negative",
+        "canonical": "oklch(50.1% 0.178 29)",
+        "tonalRamp": [
+          "#150705",
+          "#3f1612",
+          "#71241d",
+          "#a83228",
+          "#cf5649",
+          "#e28a7d",
+          "#f1bab1",
+          "#ffe8e4"
+        ]
+      },
+      "status-warning": {
+        "role": "status",
+        "displayName": "Warning",
+        "canonical": "oklch(50.8% 0.105 72)",
+        "tonalRamp": [
+          "#0f0a05",
+          "#31220f",
+          "#573c16",
+          "#81581c",
+          "#a47940",
+          "#bf9f78",
+          "#d9c6af",
+          "#f5ede3"
+        ]
+      },
+      "status-progress": {
+        "role": "status",
+        "displayName": "Progress",
+        "canonical": "oklch(50.2% 0.151 276)",
+        "tonalRamp": [
+          "#090a15",
+          "#1e223f",
+          "#353c73",
+          "#4e57ab",
+          "#6e79d0",
+          "#95a0e0",
+          "#bfc7ee",
+          "#eaeefe"
+        ]
+      },
+      "status-neutral": {
+        "role": "status",
+        "displayName": "Neutral",
+        "canonical": "oklch(48.8% 0.007 256)",
+        "tonalRamp": [
+          "#090b0e",
+          "#232529",
+          "#3f4246",
+          "#5e6165",
+          "#7f8387",
+          "#a2a5aa",
+          "#c6c9ce",
+          "#ebeff3"
+        ]
+      },
+      "landing-navy": {
+        "role": "neutral",
+        "displayName": "Landing Navy",
+        "canonical": "oklch(23.1% 0.047 259)",
+        "tonalRamp": [
+          "#070b12",
+          "#1b222d",
+          "#333e4e",
+          "#505e75",
+          "#71819b",
+          "#98a6ba",
+          "#c1cbdb",
+          "#e8eff9"
+        ],
+        "scope": "landing"
+      },
+      "landing-ink": {
+        "role": "neutral",
+        "displayName": "Landing Ink",
+        "canonical": "oklch(20.9% 0.071 269)",
+        "tonalRamp": [
+          "#070b15",
+          "#1b2133",
+          "#323c57",
+          "#4f5c82",
+          "#707fa8",
+          "#97a4c5",
+          "#c0cae3",
+          "#e8eeff"
+        ],
+        "scope": "landing"
+      },
+      "landing-text": {
+        "role": "neutral",
+        "displayName": "Slate Text",
+        "canonical": "oklch(51.5% 0.063 257)",
+        "tonalRamp": [
+          "#060b14",
+          "#182231",
+          "#2e3e54",
+          "#495f7d",
+          "#6a82a3",
+          "#93a6c1",
+          "#bdcce0",
+          "#e6effd"
+        ],
+        "scope": "landing"
+      },
+      "landing-blue": {
+        "role": "primary",
+        "displayName": "Action Blue",
+        "canonical": "oklch(54.6% 0.211 260)",
+        "tonalRamp": [
+          "#000828",
+          "#001c53",
+          "#033687",
+          "#0d55c4",
+          "#337af1",
+          "#6ba3ff",
+          "#a1ccff",
+          "#d4f0ff"
+        ],
+        "scope": "landing"
+      },
+      "landing-blue-hover": {
+        "role": "primary",
+        "displayName": "Action Blue Deep",
+        "canonical": "oklch(47.4% 0.190 261)",
+        "tonalRamp": [
+          "#000825",
+          "#031e4e",
+          "#0e3880",
+          "#1d57ba",
+          "#3e7ce6",
+          "#72a4f9",
+          "#a6ccff",
+          "#d7f0ff"
+        ],
+        "scope": "landing"
+      },
+      "landing-blue-wash": {
+        "role": "secondary",
+        "displayName": "Blue Wash",
+        "canonical": "oklch(95.3% 0.019 260)",
+        "tonalRamp": [
+          "#0a0b0e",
+          "#1f2226",
+          "#393d44",
+          "#585e68",
+          "#7a818b",
+          "#a0a5ae",
+          "#c7cbd1",
+          "#eceff3"
+        ],
+        "scope": "landing"
+      },
+      "landing-band": {
+        "role": "neutral",
+        "displayName": "Band Grey",
+        "canonical": "oklch(97.2% 0.005 258)",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#212223",
+          "#3c3d3f",
+          "#5c5e60",
+          "#7f8083",
+          "#a3a5a7",
+          "#c9cacc",
+          "#eeeeef"
+        ],
+        "scope": "landing"
+      },
+      "landing-rule": {
+        "role": "neutral",
+        "displayName": "Landing Rule",
+        "canonical": "oklch(92.6% 0.012 260)",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#202225",
+          "#3b3d42",
+          "#5a5e64",
+          "#7c8087",
+          "#a1a5aa",
+          "#c8cbcf",
+          "#edeef1"
+        ],
+        "scope": "landing"
+      },
+      "landing-footer-text": {
+        "role": "neutral",
+        "displayName": "Footer Text",
+        "canonical": "oklch(68.8% 0.038 264)",
+        "tonalRamp": [
+          "#090b11",
+          "#1d222b",
+          "#363d4b",
+          "#545e71",
+          "#768096",
+          "#9ca5b6",
+          "#c4cbd8",
+          "#eaeff7"
+        ],
+        "scope": "landing"
+      },
+      "landing-engine-text": {
+        "role": "neutral",
+        "displayName": "Engine Text",
+        "canonical": "oklch(81.7% 0.031 261)",
+        "tonalRamp": [
+          "#090b10",
+          "#1e2229",
+          "#373d48",
+          "#555e6e",
+          "#768192",
+          "#9da5b3",
+          "#c5cbd6",
+          "#ebeff5"
+        ],
+        "scope": "landing"
+      },
+      "pipe-cloud": {
+        "role": "tertiary",
+        "displayName": "Pipe Blue",
+        "canonical": "oklch(57.4% 0.211 260)",
+        "tonalRamp": [
+          "#000828",
+          "#001c53",
+          "#023687",
+          "#0c55c4",
+          "#327af1",
+          "#6ba4ff",
+          "#a1ccff",
+          "#d3f0ff"
+        ],
+        "scope": "landing"
+      },
+      "pipe-data": {
+        "role": "tertiary",
+        "displayName": "Pipe Teal",
+        "canonical": "oklch(69.3% 0.119 184)",
+        "tonalRamp": [
+          "#00100d",
+          "#002a25",
+          "#004a42",
+          "#007064",
+          "#009587",
+          "#61b6aa",
+          "#9dd8cf",
+          "#d2f8f1"
+        ],
+        "scope": "landing"
+      },
+      "pipe-fusion": {
+        "role": "tertiary",
+        "displayName": "Pipe Red",
+        "canonical": "oklch(62.6% 0.193 23)",
+        "tonalRamp": [
+          "#200001",
+          "#450309",
+          "#730f19",
+          "#a9212b",
+          "#d5484b",
+          "#ef7f7b",
+          "#ffb1ac",
+          "#ffdeda"
+        ],
+        "scope": "landing"
+      },
+      "pipe-enterprise": {
+        "role": "tertiary",
+        "displayName": "Pipe Purple",
+        "canonical": "oklch(56.8% 0.179 291)",
+        "tonalRamp": [
+          "#0b0a13",
+          "#271f45",
+          "#47367d",
+          "#6a4eba",
+          "#8b76da",
+          "#aea3e8",
+          "#d1cbf4",
+          "#eeecfb"
+        ],
+        "scope": "landing"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Reserved for a public headline on the shared shell; the shipped landing uses landing-display."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Workspace page titles; the 22px ceiling."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section headings (h2); h3 at 14px/500."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text at a 60\u201370ch measure."
+      },
+      "body-small": {
+        "displayName": "Body small",
+        "purpose": "Purpose lines, nav, buttons, form labels, status labels."
+      },
+      "label": {
+        "displayName": "Mono label",
+        "purpose": "Tracked mono caps for nav groups, counts, profile tags and contents headings; architecture edge labels at 10px/0.08em."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "IDs and code in muted."
+      },
+      "landing-display": {
+        "displayName": "Landing Display",
+        "purpose": "Landing hero h1 only (Amiko 700, up to 48px).",
+        "scope": "landing"
+      },
+      "landing-headline": {
+        "displayName": "Landing Headline",
+        "purpose": "Landing section h2s, always beside a 44px icon well in the left-aligned section head.",
+        "scope": "landing"
+      },
+      "landing-title": {
+        "displayName": "Landing Title",
+        "purpose": "Landing h3s and release-step titles; the Fusion Pulse and Specialist agents subheadings step up to 24px.",
+        "scope": "landing"
+      },
+      "landing-lede": {
+        "displayName": "Lede",
+        "purpose": "Landing hero sentence under the h1 (Amiko 400).",
+        "scope": "landing"
+      },
+      "landing-body": {
+        "displayName": "Landing Body",
+        "purpose": "Landing section ledes, slate, max 40rem, indented 3.5rem to the heading text (no indent below 40rem).",
+        "scope": "landing"
+      },
+      "landing-body-small": {
+        "displayName": "Landing Body Small",
+        "purpose": "Landing supporting copy: service, level, step, agent and security descriptions (15px/1.5).",
+        "scope": "landing"
+      },
+      "landing-strong": {
+        "displayName": "Landing Strong",
+        "purpose": "Release-step numbers (tabular) and inline strong labels (600).",
+        "scope": "landing"
+      }
+    },
+    "shadows": [
+      {
+        "name": "dropdown",
+        "value": "0 8px 24px rgb(22 24 26 / 12%)",
+        "purpose": "Header search results floating over the sheet."
+      },
+      {
+        "name": "dialog",
+        "value": "0 16px 48px rgb(22 24 26 / 18%)",
+        "purpose": "Modal dialogs."
+      },
+      {
+        "name": "backdrop",
+        "value": "rgb(22 24 26 / 40%)",
+        "purpose": "Dialog ::backdrop fill."
+      },
+      {
+        "name": "landing-bar-glass",
+        "value": "background: rgb(255 255 255 / 92%); backdrop-filter: saturate(1.4) blur(8px); border-bottom: 1px solid #e2e7ef",
+        "purpose": "Landing sticky bar translucency; the only translucent layer on the landing.",
+        "scope": "landing"
+      },
+      {
+        "name": "landing-editor",
+        "value": "0 6px 18px rgb(11 20 56 / 18%)",
+        "purpose": "Soft lift under the diagram's VS Code editor depiction; the only shadow on the landing.",
+        "scope": "landing"
+      }
+    ],
+    "motion": [
+      {
+        "name": "reveal-quick",
+        "value": "opacity 120ms ease, transform 120ms ease",
+        "purpose": "Logo-grid cell actions revealing on hover with a 0.25rem lift. State changes elsewhere are instant."
+      },
+      {
+        "name": "landing-signin-hover",
+        "value": "background-color 160ms cubic-bezier(.2, .8, .2, 1)",
+        "purpose": "Landing Sign in button hover to Action Blue Deep.",
+        "scope": "landing"
+      },
+      {
+        "name": "landing-logo-drift",
+        "value": "lp-drift 48s ease-in-out infinite alternate",
+        "purpose": "Landing client logo row drifting sideways inside a 6% edge fade; stopped, wrapped and centred under prefers-reduced-motion.",
+        "scope": "landing"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "30rem"
+      },
+      {
+        "name": "diagram-stack",
+        "value": "40rem"
+      },
+      {
+        "name": "sidebar-stack",
+        "value": "47rem"
+      },
+      {
+        "name": "landing-narrow",
+        "value": "40rem",
+        "scope": "landing",
+        "purpose": "Single-column services, agents, security and stacked release steps; lede indent removed; section padding 56px; diagram stacks."
+      },
+      {
+        "name": "landing-stack",
+        "value": "60rem",
+        "scope": "landing",
+        "purpose": "Services and security to two columns; examples and build levels stack; upward risers hide."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one ink action per page.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Register</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.25rem; padding: 0 1rem; border: 1px solid var(--hairline-strong, #c9c7c4); border-radius: 0; font-family: \"Helvetica Neue\", Helvetica, Arial, system-ui, sans-serif; font-size: .8125rem; font-weight: 500; cursor: pointer; } .ds-btn-primary { border-color: var(--ink, #16181a); background: var(--ink, #16181a); color: #fff; } .ds-btn-primary:hover { border-color: #33363a; background: #33363a; } .ds-btn:focus-visible { outline: 2px solid var(--focus, #4f57b8); outline-offset: 2px; } .ds-btn:disabled { opacity: .45; cursor: default; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "1px outline rectangle with a leading outlined icon.",
+      "html": "<button class=\"ds-btn-secondary\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z\" fill=\"currentColor\"/></svg>Register application</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.25rem; padding: 0 1rem; border: 1px solid var(--hairline-strong, #c9c7c4); border-radius: 0; background: var(--sheet, #fff); color: var(--ink, #16181a); font-family: \"Helvetica Neue\", Helvetica, Arial, system-ui, sans-serif; font-size: .8125rem; font-weight: 500; cursor: pointer; } .ds-btn-secondary:hover { border-color: var(--ink, #16181a); background: var(--tint, #f6f6f7); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--focus, #4f57b8); outline-offset: 2px; }"
+    },
+    {
+      "name": "Icon Button",
+      "kind": "button",
+      "refersTo": "button-icon",
+      "description": "36px square with an ink tooltip on hover and focus.",
+      "html": "<button class=\"ds-icon-btn\" aria-label=\"Refresh\" data-tooltip=\"Refresh\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z\" fill=\"currentColor\"/></svg></button>",
+      "css": ".ds-icon-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; padding: 0; border: 1px solid var(--hairline-strong, #c9c7c4); border-radius: 0; background: var(--sheet, #fff); color: var(--ink, #16181a); cursor: pointer; } .ds-icon-btn:hover { border-color: var(--ink, #16181a); background: var(--tint, #f6f6f7); } .ds-icon-btn:focus-visible { outline: 2px solid var(--focus, #4f57b8); outline-offset: 2px; } .ds-icon-btn::after { content: attr(data-tooltip); display: none; position: absolute; top: 100%; left: 0; margin-top: .25rem; padding: .25rem .5rem; width: max-content; background: var(--ink, #16181a); color: #fff; font: 400 .75rem \"Helvetica Neue\", Helvetica, Arial, sans-serif; } .ds-icon-btn:hover::after, .ds-icon-btn:focus-visible::after { display: block; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Square field, label above at 13px/500, ink edge on focus.",
+      "html": "<label class=\"ds-field\"><span>Application ID</span><input placeholder=\"Search by name or ID\"></label>",
+      "css": ".ds-field { display: grid; gap: .25rem; max-width: 30rem; font-family: \"Helvetica Neue\", Helvetica, Arial, system-ui, sans-serif; } .ds-field span { font-size: .8125rem; font-weight: 500; color: var(--ink, #16181a); } .ds-field input { min-height: 2.25rem; padding: .375rem .75rem; border: 1px solid var(--hairline-strong, #c9c7c4); border-radius: 0; background: var(--sheet, #fff); color: var(--ink, #16181a); caret-color: var(--accent, #2f3a8c); font: inherit; font-size: .875rem; } .ds-field input::placeholder { color: #7a7d82; } .ds-field input:hover { border-color: #a9a7a4; } .ds-field input:focus-visible { border-color: var(--ink, #16181a); outline: 1px solid var(--ink, #16181a); outline-offset: 0; }"
+    },
+    {
+      "name": "Top Bar",
+      "kind": "nav",
+      "refersTo": "topbar",
+      "description": "56px navy bar: logo and wordmark, centred outline search, account right.",
+      "html": "<header class=\"ds-topbar\"><a class=\"ds-brand\" href=\"#\">Limestreet <span>/ Hub</span></a><label class=\"ds-search\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M15.5 14h-.79l-.28-.27A6.5 6.5 0 1 0 9.5 16a6.47 6.47 0 0 0 4.23-1.57l.27.28v.79l5 5 1.5-1.5-5-5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z\" fill=\"currentColor\"/></svg><input placeholder=\"Search pages or applications\"></label><span class=\"ds-account\">Local development</span></header>",
+      "css": ".ds-topbar { display: flex; align-items: center; gap: .75rem; min-height: 3.5rem; padding: .55rem 1.5rem; background: var(--nav, #152238); color: var(--nav-text, #f3f4f6); font-family: \"Helvetica Neue\", Helvetica, Arial, system-ui, sans-serif; } .ds-brand { color: inherit; text-decoration: none; font-size: .9375rem; font-weight: 500; letter-spacing: -.01em; white-space: nowrap; } .ds-brand span { color: var(--nav-muted, #b4bccb); font-weight: 400; } .ds-search { display: flex; flex: 1 1 24rem; max-width: 32rem; align-items: center; gap: .45rem; padding-inline-start: .75rem; border: 1px solid #3a4862; color: var(--nav-muted, #b4bccb); } .ds-search:focus-within { border-color: var(--nav-muted, #b4bccb); } .ds-search input { flex: 1; min-height: 2.25rem; border: 0; background: transparent; color: var(--nav-text, #f3f4f6); font: inherit; font-size: .875rem; outline: none; } .ds-search input::placeholder { color: var(--nav-muted, #b4bccb); } .ds-account { margin-inline-start: auto; font-size: .8125rem; }"
+    },
+    {
+      "name": "Sidebar Navigation",
+      "kind": "nav",
+      "refersTo": "sidebar-item",
+      "description": "Mono caps group label, 36px items, current item on the periwinkle seal.",
+      "html": "<nav class=\"ds-sidebar\"><p>Workspace</p><a href=\"#\" aria-current=\"page\">Catalogue</a><a href=\"#\">Articles</a><a href=\"#\">Drive</a></nav>",
+      "css": ".ds-sidebar { width: 12rem; font-family: \"Helvetica Neue\", Helvetica, Arial, system-ui, sans-serif; } .ds-sidebar p { margin: 0 0 .5rem; padding-inline: .75rem; color: var(--muted, #5d6064); font-family: ui-monospace, \"SF Mono\", Menlo, monospace; font-size: .6875rem; letter-spacing: .12em; text-transform: uppercase; } .ds-sidebar a { display: flex; align-items: center; min-height: 2.25rem; padding: .25rem .75rem; color: var(--ink, #16181a); font-size: .8125rem; text-decoration: none; } .ds-sidebar a:hover { background: var(--tint, #f6f6f7); } .ds-sidebar a[aria-current=\"page\"] { background: var(--seal, #dcddf3); font-weight: 500; } .ds-sidebar a:focus-visible { outline: 2px solid var(--focus, #4f57b8); outline-offset: 2px; }"
+    },
+    {
+      "name": "Page Heading",
+      "kind": "custom",
+      "description": "22px regular title, one muted purpose line, ink rule beneath.",
+      "html": "<div class=\"ds-page-heading\"><div><h1>Application catalogue</h1><p>Browse and register applications in your development workspace.</p></div></div>",
+      "css": ".ds-page-heading { display: flex; justify-content: space-between; gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--ink, #16181a); font-family: \"Helvetica Neue\", Helvetica, Arial, system-ui, sans-serif; } .ds-page-heading h1 { margin: 0; font-size: 1.375rem; font-weight: 400; letter-spacing: -.01em; line-height: 1.3; color: var(--ink, #16181a); } .ds-page-heading p { margin: .25rem 0 0; max-width: 70ch; color: var(--muted, #5d6064); font-size: .8125rem; }"
+    },
+    {
+      "name": "Hairline Row List",
+      "kind": "custom",
+      "description": "Rows ruled by fine hairlines; title and mono metadata left, mono caps tag right.",
+      "html": "<ul class=\"ds-rows\"><li><div><strong>Discussion Studio</strong><code>discussion-studio</code></div><span>Experience</span></li><li><div><strong>articles</strong><code>articles</code></div><span>Experience</span></li></ul>",
+      "css": ".ds-rows { list-style: none; margin: 0; padding: 0; font-family: \"Helvetica Neue\", Helvetica, Arial, system-ui, sans-serif; font-size: .875rem; color: var(--ink, #16181a); } .ds-rows li { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; padding: .75rem 0; border-bottom: 1px solid var(--workspace-divider, #e3e2e0); } .ds-rows li:hover { background: var(--tint, #f6f6f7); } .ds-rows div { display: grid; gap: .125rem; } .ds-rows strong { font-weight: 500; } .ds-rows code { color: var(--muted, #5d6064); font-family: ui-monospace, \"SF Mono\", Menlo, monospace; font-size: .75rem; } .ds-rows span { color: var(--muted, #5d6064); font-family: ui-monospace, \"SF Mono\", Menlo, monospace; font-size: .6875rem; letter-spacing: .12em; text-transform: uppercase; }"
+    },
+    {
+      "name": "Architecture Edge",
+      "kind": "custom",
+      "description": "Gutter-column edge: 10px mono caps label on a 1px ink line ending in an arrow, between two steps.",
+      "html": "<ol class=\"ds-arch\"><li><h3>Hub</h3><p>Workspace and catalogue.</p></li><li class=\"ds-arch-edge-step\"><span class=\"ds-arch-edge\">Registers<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z\" fill=\"currentColor\"/></svg></span><h3>Control API</h3><p>Owns installation state.</p></li></ol>",
+      "css": ".ds-arch { display: flex; list-style: none; margin: 0; padding: 0; font-family: \"Helvetica Neue\", Helvetica, Arial, system-ui, sans-serif; color: var(--ink, #16181a); } .ds-arch > li { flex: 1 1 0; min-width: 0; display: grid; grid-template-rows: 3rem auto; align-content: start; } .ds-arch > li.ds-arch-edge-step { flex-grow: 1.55; grid-template-columns: 8.5rem minmax(0, 1fr); column-gap: .75rem; } .ds-arch h3 { grid-column: -2; grid-row: 1; align-self: end; margin: 0; font-size: .875rem; font-weight: 500; } .ds-arch p { grid-column: -2; grid-row: 2; margin: .25rem 0 0; color: var(--muted, #5d6064); font-size: .8125rem; } .ds-arch-edge { position: relative; grid-column: 1; grid-row: 1; align-self: end; margin: 0 0 .625rem .75rem; padding-bottom: .375rem; border-bottom: 1px solid var(--ink, #16181a); color: var(--muted, #5d6064); font-family: ui-monospace, \"SF Mono\", Menlo, monospace; font-size: .625rem; letter-spacing: .08em; line-height: 1.4; text-transform: uppercase; } .ds-arch-edge svg { position: absolute; right: -.45rem; bottom: -.53rem; color: var(--ink, #16181a); }"
+    },
+    {
+      "name": "Logo Grid",
+      "kind": "card",
+      "description": "Whole-cell ruled grid: zero gap, shared 1px hairlines, logo row over a 13px/500 name.",
+      "html": "<ul class=\"ds-logo-grid\"><li><span class=\"ds-logo\">ACME</span><strong>Acme Group</strong></li><li><span class=\"ds-logo\">NORTH</span><strong>Northwind</strong></li><li><span class=\"ds-logo\">LIME</span><strong>Limestreet</strong></li></ul>",
+      "css": ".ds-logo-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--workspace-divider, #e3e2e0); border-left: 1px solid var(--workspace-divider, #e3e2e0); font-family: \"Helvetica Neue\", Helvetica, Arial, system-ui, sans-serif; } .ds-logo-grid li { display: grid; grid-template-rows: 3.5rem auto; min-height: 5.5rem; padding: 1rem .75rem; border-right: 1px solid var(--workspace-divider, #e3e2e0); border-bottom: 1px solid var(--workspace-divider, #e3e2e0); } .ds-logo-grid li:hover { background: var(--tint, #f6f6f7); } .ds-logo { align-self: center; justify-self: center; color: var(--muted, #5d6064); font-weight: 500; letter-spacing: .08em; } .ds-logo-grid strong { font-size: .8125rem; font-weight: 500; color: var(--ink, #16181a); }"
+    },
+    {
+      "name": "Status Label",
+      "kind": "chip",
+      "description": "Status in words, preceded by a dot in the same colour.",
+      "html": "<span class=\"ds-status\" style=\"--c:#2c7a57\">Passed</span> <span class=\"ds-status\" style=\"--c:#b3261e\">Failed</span> <span class=\"ds-status\" style=\"--c:#8a5a0b\">Blocked</span>",
+      "css": ".ds-status { display: inline-flex; align-items: baseline; gap: .4em; margin-right: .75rem; color: var(--c); font-family: \"Helvetica Neue\", Helvetica, Arial, system-ui, sans-serif; font-size: .8125rem; font-weight: 500; } .ds-status::before { content: \"\"; width: .46em; height: .46em; border-radius: 50%; background: currentColor; align-self: center; }"
+    },
+    {
+      "name": "Landing Bar",
+      "kind": "nav",
+      "refersTo": "landing-bar",
+      "scope": "landing",
+      "description": "Sticky translucent white landing bar: ink Amiko wordmark left, the square blue Sign in button right.",
+      "html": "<header class=\"ds-lp-bar\"><a class=\"ds-lp-brand\" href=\"#\"><svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"#f5b800\" d=\"M7 2l4 2.3v4.6L7 11.2 3 8.9V4.3zM17 2l4 2.3v4.6l-4 2.3-4-2.3V4.3zM12 11l4 2.3v4.6L12 20.2 8 17.9v-4.6z\"/></svg><span>Limestreet</span></a><a class=\"ds-lp-signin\" href=\"#\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M11 7 9.6 8.4l2.6 2.6H2v2h10.2l-2.6 2.6L11 17l5-5-5-5zm9 12h-8v2h8c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-8v2h8v14z\"/></svg><span>Sign in</span></a></header>",
+      "css": ".ds-lp-bar { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 20px; background: rgb(255 255 255 / 92%); backdrop-filter: saturate(1.4) blur(8px); border-bottom: 1px solid #e2e7ef; } .ds-lp-brand { display: inline-flex; align-items: center; gap: 10px; color: #0b1438; font-family: Amiko, 'Helvetica Neue', Arial, sans-serif; font-size: 20px; font-weight: 700; letter-spacing: -.03em; text-decoration: none; }"
+    },
+    {
+      "name": "Landing Sign In",
+      "kind": "button",
+      "refersTo": "landing-signin",
+      "scope": "landing",
+      "description": "The landing's only action: a 40px-tall square-cornered blue button with the Material login icon and the visible label \"Sign in\".",
+      "html": "<a class=\"ds-lp-signin\" href=\"#\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M11 7 9.6 8.4l2.6 2.6H2v2h10.2l-2.6 2.6L11 17l5-5-5-5zm9 12h-8v2h8c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-8v2h8v14z\"/></svg><span>Sign in</span></a>",
+      "css": ".ds-lp-signin { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 18px 0 14px; border-radius: 0; background: #1366e8; color: #fff; font: 600 14px/1 'Helvetica Neue', Helvetica, Arial, sans-serif; text-decoration: none; transition: background-color 160ms cubic-bezier(.2,.8,.2,1); } .ds-lp-signin:hover { background: #0b52c4; } .ds-lp-signin:focus-visible { outline: 2px solid #1366e8; outline-offset: 3px; }"
+    },
+    {
+      "name": "Landing Titled Heading",
+      "kind": "custom",
+      "refersTo": "landing-title-well",
+      "scope": "landing",
+      "description": "Pale-blue icon well beside an Amiko heading, text optically centred on the well.",
+      "html": "<h2 class=\"ds-lp-titled\"><span class=\"ds-lp-well\" aria-hidden=\"true\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" d=\"M12 3v6M12 15v6M3 12h6M15 12h6\"/><circle cx=\"12\" cy=\"12\" r=\"3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"/></svg></span><span>One set of services under every app</span></h2>",
+      "css": ".ds-lp-titled { display: flex; align-items: flex-start; gap: 12px; margin: 0; color: #0b1438; font-family: Amiko, 'Helvetica Neue', Arial, sans-serif; font-weight: 700; font-size: 30px; line-height: 1.2; letter-spacing: -.035em; } .ds-lp-titled > span:last-child { padding-top: calc((44px - 1lh) / 2); } .ds-lp-well { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #e8f0fd; color: #1366e8; }"
+    },
+    {
+      "name": "Platform Column",
+      "kind": "custom",
+      "refersTo": null,
+      "scope": "landing",
+      "description": "Street-section diagram: VS Code studio and city strip on a 2px ink ground line, ink risers into the navy Limestreet engine band, pipe-coloured risers from the engine into platform columns (32\u00d74 colour bar, Amiko title, brand row with logo and name grouped, one sentence) separated by hairlines.",
+      "html": "<div class=\"ds-lp-diagram\"><div class=\"ds-lp-street\"><div class=\"ds-lp-studio\"><div class=\"ds-lp-editor\" aria-hidden=\"true\"><div class=\"ds-lp-editor-bar\"><i></i><i></i><i></i></div><div class=\"ds-lp-editor-lines\"><span><b>@Oscar</b> Fusion design</span><span><b>@Uma</b> Pages</span><span class=\"ds-lp-editor-run\">\u25b8 Build a focused app</span></div></div><p class=\"ds-lp-studio-label\">Build in VS Code with published agents</p></div><div class=\"ds-lp-city\"></div></div><div class=\"ds-lp-risers\"><i style=\"--x: 25%\"></i><i style=\"--x: 75%\"></i></div><div class=\"ds-lp-engine\"><strong>Limestreet engine</strong><span>Identity \u00b7 Catalogue \u00b7 Preview &amp; release \u00b7 Testing \u00b7 Operations \u00b7 Connectors \u00b7 AI gateway (next)</span></div><div class=\"ds-lp-risers ds-lp-risers-down\"><i style=\"--x: 25%; --c: #19b4a4\"></i><i style=\"--x: 75%; --c: #7b5cd6\"></i></div><ul class=\"ds-lp-pillars\"><li style=\"--c: #19b4a4\"><h2>Data platform</h2><span class=\"ds-lp-brands\"><span>Databricks</span><span>Snowflake</span></span><p>Apps work from governed data your teams already trust.</p></li><li style=\"--c: #7b5cd6\"><h2>Enterprise apps</h2><span class=\"ds-lp-brands\"><span>GitHub</span><span>Jira</span><span>Confluence</span></span><p>Code lives in your firm\u2019s GitHub; work and knowledge stay in your tools.</p></li></ul></div>",
+      "css": ".ds-lp-diagram { --cols: 2; padding: 16px 20px 24px; background: #f4f6f9; } .ds-lp-street { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 24px; align-items: end; border-bottom: 2px solid #0b1438; } .ds-lp-studio { display: grid; gap: 8px; padding-bottom: 12px; } .ds-lp-editor { overflow: hidden; border-radius: 8px; background: #1e1e2e; box-shadow: 0 6px 18px rgb(11 20 56 / 18%); } .ds-lp-editor-bar { display: flex; gap: 5px; padding: 7px 10px; background: #2a2a3c; } .ds-lp-editor-bar i { width: 8px; height: 8px; border-radius: 50%; background: #5a5a70; } .ds-lp-editor-lines { display: grid; gap: 3px; padding: 10px 12px 12px; color: #cfd3dc; font: 12px/1.4 ui-monospace, 'SF Mono', Menlo, monospace; } .ds-lp-editor-lines b { color: #c586c0; font-weight: 400; } .ds-lp-editor-run { margin-top: 5px; color: #4ec9b0; } .ds-lp-studio-label { margin: 0; color: #0b1438; font-family: Amiko, 'Helvetica Neue', Arial, sans-serif; font-size: 13px; font-weight: 700; line-height: 1.25; } .ds-lp-city { height: 96px; } .ds-lp-risers { position: relative; height: 20px; } .ds-lp-risers-down { height: 24px; } .ds-lp-risers i { position: absolute; top: 0; bottom: 0; left: var(--x); width: 4px; margin-left: -2px; border-radius: 2px; background: var(--c, #0b1438); } .ds-lp-engine { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 14px 20px; border-radius: 8px; background: #0f1d33; color: #b8c4d8; font-size: 13px; } .ds-lp-engine strong { color: #fff; font-family: Amiko, 'Helvetica Neue', Arial, sans-serif; font-size: 18px; letter-spacing: -.02em; } .ds-lp-pillars { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; } .ds-lp-pillars li { display: grid; align-content: start; justify-items: center; gap: 8px; padding: 16px 20px 4px; text-align: center; } .ds-lp-pillars li + li { border-inline-start: 1px solid #e2e7ef; } .ds-lp-pillars h2 { margin: 0; color: #0b1438; font-family: Amiko, 'Helvetica Neue', Arial, sans-serif; font-weight: 700; font-size: 18px; line-height: 1.25; letter-spacing: -.02em; } .ds-lp-pillars h2::before { content: ''; display: block; width: 32px; height: 4px; margin: 0 auto 10px; border-radius: 2px; background: var(--c); } .ds-lp-brands { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 8px; color: #50698c; font-size: 12px; font-weight: 500; } .ds-lp-brands span { white-space: nowrap; } .ds-lp-pillars p { max-width: 15rem; margin: 2px 0 0; color: #50698c; font-size: 14px; line-height: 1.45; }"
+    },
+    {
+      "name": "Build Level",
+      "kind": "custom",
+      "refersTo": null,
+      "scope": "landing",
+      "description": "Build-level column on a 4px pipe-coloured rail with a rounded-square marker; levels run blue, teal, red (purple is not used).",
+      "html": "<div class=\"ds-lp-level\"><h3>Start with a ready-made agent</h3><p>Choose a defined task, supply approved inputs and review the output.</p></div>",
+      "css": ".ds-lp-level { --pipe: #1d6ff2; position: relative; padding: 32px 32px 0 0; border-top: 4px solid var(--pipe); background: #f4f6f9; } .ds-lp-level::before { content: ''; position: absolute; top: -11px; left: 0; width: 18px; height: 18px; box-sizing: border-box; border: 4px solid var(--pipe); border-radius: 3px; background: #f4f6f9; } .ds-lp-level h3 { margin: 0; color: #0b1438; font-family: Amiko, 'Helvetica Neue', Arial, sans-serif; font-weight: 700; font-size: 18px; line-height: 1.35; letter-spacing: -.035em; } .ds-lp-level p { margin: 8px 0 0; max-width: 20rem; color: #50698c; font-size: 15px; line-height: 1.5; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Plate Section",
+    "overview": "The Hub reads like the plate section of a design annual: one white sheet, one grotesque, and 1px hairlines doing all of the structuring. There are no cards, no grey panels and no oversized headings. A page is a compact title, one purpose sentence, an ink rule, and then content set as ruled rows, columns and tables. Hierarchy is carried by weight (400 against 500) and by colour (ink against muted), almost never by size.\n\nDensity is desktop-compact and quiet. Body copy is 14px, controls and navigation 13px, and workspace titles stop at 22px. The only saturated surface is the navy top bar, which carries the Limestreet logo; the only tinted state is the periwinkle seal marking where you are. Every control is a square-cornered rectangle, and each page offers one ink primary action.\n\nThis system replaces the earlier warm \"Quiet Ledger\" palette. Beige surfaces, bold oversized headings and grey-card admin consoles are retired.",
+    "keyCharacteristics": [
+      "White sheet (#ffffff) with ink text; tint only for hover and quiet panels.",
+      "One grotesque (Helvetica Neue stack) at weights 400 and 500 only.",
+      "Small monospace caps labels (11px, 0.12em tracking) for nav groups, counts and metadata.",
+      "1px hairlines in two strengths and one ink rule per page heading do all the structuring.",
+      "Square corners everywhere; the status dot is the only circle.",
+      "Navy top bar with the logo, a centred outline search and the account on the right.",
+      "Material Icons Outlined icons at 16\u201320px."
+    ],
+    "rules": [
+      {
+        "name": "The One Seal Rule",
+        "body": "Periwinkle marks the current location and text selection. Do not use it for decoration, badges or emphasis.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink Is the Accent Rule",
+        "body": "Primary actions are ink rectangles. The indigo accent is reserved for inline links; a hued primary button is off-system.",
+        "section": "colors"
+      },
+      {
+        "name": "The Navy Stays Up Top Rule",
+        "body": "Navy is the top bar. Body content never uses navy fills.",
+        "section": "colors"
+      },
+      {
+        "name": "The 22px Ceiling Rule",
+        "body": "Inside the workspace, no text exceeds 22px. The public landing is a separate Persuade surface outside this rule; its scale is set in Landing page (h1 up to 48px).",
+        "section": "typography"
+      },
+      {
+        "name": "The Two Weights Rule",
+        "body": "Use 400 and 500 only. Show hierarchy with weight and ink/muted colour before reaching for size.",
+        "section": "typography"
+      },
+      {
+        "name": "The Mono Index Rule",
+        "body": "Mono caps label structure (groups, counts, metadata). They never sit above a heading as a decorative eyebrow.",
+        "section": "typography"
+      },
+      {
+        "name": "The Hairline Does the Work Rule",
+        "body": "Group content with 1px rules and whitespace. Cards, tinted panels and shadows at rest are off-system.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep pages on the white sheet (#ffffff) with ink text, and structure them with 1px hairlines.",
+      "Do open every workspace page with a 22px regular title, one 13px muted purpose sentence and an ink rule beneath.",
+      "Do give each page one ink primary button; everything else is outline, icon or link.",
+      "Do mark the current location with the periwinkle seal and nothing else.",
+      "Do use Material Icons Outlined icons at 16\u201320px, coloured muted at rest.",
+      "Do keep the navy top bar and the Limestreet logo unchanged across the access page, articles and workspace. The public landing carries its own bar (see Landing page).",
+      "Do keep focus visible: a 2px focus outline offset by 2px (lighter #b5cef4 on navy)."
+    ],
+    "donts": [
+      "Don't set workspace text above 22px. The landing's own ceiling (48px) is set in Landing page.",
+      "Don't use weights other than 400 and 500.",
+      "Don't round corners, apart from the status dot.",
+      "Don't put content in cards, grey panels or resting shadows.",
+      "Don't reintroduce the retired Quiet Ledger beige surfaces or bold oversized headings.",
+      "Don't place mono caps labels above headings as eyebrows or kickers.",
+      "Don't use the indigo accent or a status colour as a button fill."
+    ],
+    "landing": {
+      "scope": "Public landing at / only (ls-landing, .lp). A distinct Persuade surface; workspace rules do not apply to it and its rules do not apply to the workspace.",
+      "northStar": "The Street Section",
+      "overview": "A clean enterprise landing whose one image is a street section: a VS Code studio and four line-art buildings stand on one ink ground line, drop into a navy Limestreet engine band, and the engine drops in turn into four connected platform columns. A white page under a translucent white bar with one square blue Sign in button, a navy engine band and navy footer, pale-blue icon wells and light grey bands. Bold Amiko headings sit over the neutral Helvetica Neue body.",
+      "rules": [
+        {
+          "name": "The One Sign In Rule",
+          "body": "There is exactly one Sign in control: the square blue Sign in button at the top right of the bar. Blue is the only action colour. There is no hero button, no closing call-to-action band and no secondary button.",
+          "section": "colors"
+        },
+        {
+          "name": "The Pipe Colours Mean Platforms Rule",
+          "body": "Blue, teal, red and purple belong to the four platforms: Cloud platform, Data platform, Oracle Fusion and Enterprise apps, always in that order. Use them only for the diagram's downward risers and column bars and the ordered build-level progression, which takes the first three. Never use them as decoration, status or a second accent. The risers above the engine are ink.",
+          "section": "colors"
+        },
+        {
+          "name": "The Navy Closes Rule",
+          "body": "On the landing, navy is the platform underneath: the Limestreet engine band in the diagram and the footer that closes the page. Nothing above the diagram is navy; the top bar is white. (The workspace top bar stays navy; see The Navy Stays Up Top Rule.)",
+          "section": "colors"
+        },
+        {
+          "name": "The Landing Ceiling Rule",
+          "body": "The hero h1 is the largest text on the landing and stops at 48px (3rem). Section headings stop at 34px.",
+          "section": "typography"
+        }
+      ],
+      "dos": [
+        "Do keep Sign in as the single action: the square blue button in the bar, with the login icon and the visible label \"Sign in\".",
+        "Do put an icon well beside a title, never above it as a label.",
+        "Do keep the diagram as real HTML around the city strip: studio, engine and columns in the fixed platform order. Use brand logos rather than plain text where a logo exists, and keep each logo with its name.",
+        "Do keep ink risers above the engine and pipe-coloured risers below it.",
+        "Do stop all motion under reduced motion."
+      ],
+      "donts": [
+        "Don't apply workspace ink buttons, mono caps labels or the 22px ceiling here. Don't carry landing blue, Amiko or tinted bands into the workspace.",
+        "Don't use the pipe colours outside the diagram's downward risers and column bars and the build-level progression.",
+        "Don't use navy above the diagram's engine band, or add shadows beyond the editor depiction.",
+        "Don't add eyebrows or kickers above headings, a hero button, a closing call-to-action band or any second Sign in."
+      ]
+    }
+  }
+}

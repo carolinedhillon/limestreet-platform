@@ -5,7 +5,7 @@
         <a class="article-back" href="/articles">
           <span class="material-icons-outlined" aria-hidden="true">arrow_back</span>All articles
         </a>
-        <h1 id="article-title" [class.visually-hidden]="article.titleHidden"><span class="material-icons-outlined heading-icon" aria-hidden="true">article</span><span>{{ article.title }}</span></h1>
+        <h1 id="article-title" [class.visually-hidden]="article.titleHidden"><span>{{ article.title }}</span></h1>
         @if (article.subtitle) { <p class="subtitle">{{ article.subtitle }}</p> }
       </header>
 
@@ -32,7 +32,7 @@
       <div class="article-body">
         @for (section of article.sections; track section.id) {
           <section [id]="'section-' + section.id" class="chapter">
-            <h2 [class.visually-hidden]="section.headingHidden"><span class="material-icons-outlined heading-icon" aria-hidden="true">{{ section.icon || 'subject' }}</span><span>{{ section.heading }}</span></h2>
+            <h2 [class.visually-hidden]="section.headingHidden"><span>{{ section.heading }}</span></h2>
             @if (section.body) { <p>{{ section.body }}</p> }
             @if (slug() === 'offerings' && section.id === 'clients') {
               <ls-client-logos [workspace]="false" />
@@ -95,7 +95,7 @@
 
         @if (article.modern_ai_toolkit?.length) {
           <section id="toolkit" class="chapter">
-            <h2><span class="material-icons-outlined heading-icon" aria-hidden="true">build</span><span>Key AI concepts</span></h2>
+            <h2><span>Key AI concepts</span></h2>
             @if (article.core_message) { <p class="chapter-intro">{{ article.core_message }}</p> }
 
             <div class="glossary">
@@ -131,7 +131,7 @@
 
         @if (article.scenario; as scenario) {
           <section id="scenario" class="chapter">
-            <h2><span class="material-icons-outlined heading-icon" aria-hidden="true">description</span><span>The month-end close example</span></h2>
+            <h2><span>The month-end close example</span></h2>
             @if (scenario.context || scenario.time) { <p class="context">{{ scenario.context }}{{ scenario.context && scenario.time ? ' · ' : '' }}{{ scenario.time }}</p> }
             @if (scenario.issue) { <p>{{ scenario.issue }}</p> }
             @if (scenario.user_question) { <blockquote>{{ scenario.user_question }}</blockquote> }
@@ -148,13 +148,13 @@
         }
         @if (article.illustrative_response) {
           <section id="answer" class="answer">
-            <h2><span class="material-icons-outlined heading-icon" aria-hidden="true">lightbulb</span><span>The answer</span></h2>
+            <h2><span>The answer</span></h2>
             <p>{{ article.illustrative_response }}</p>
           </section>
         }
         @if (slug() === 'month-end-close-ai-explainer' && article.evidence_paths?.length) {
           <section id="investigation-map" aria-labelledby="investigation-map-title">
-            <h2 id="investigation-map-title"><span class="material-icons-outlined heading-icon" aria-hidden="true">account_tree</span><span>How the investigation works</span></h2>
+            <h2 id="investigation-map-title"><span>How the investigation works</span></h2>
             <ol class="investigation-map">
               <li>
                 <strong>Finance asks a question</strong>
@@ -181,7 +181,7 @@
         }
         @if (article.evidence_paths?.length) {
           <section id="evidence">
-            <h2><span class="material-icons-outlined heading-icon" aria-hidden="true">fact_check</span><span>Evidence paths</span></h2>
+            <h2><span>Evidence paths</span></h2>
             @for (entry of article.evidence_paths; track $index) {
               <div class="evidence-entry" [id]="'evidence-' + $index">
                 <h3>{{ entry.name }}</h3>
@@ -215,7 +215,7 @@
         }
         @if (article.investigation_steps?.length) {
           <section id="steps">
-            <h2><span class="material-icons-outlined heading-icon" aria-hidden="true">format_list_numbered</span><span>Investigation steps</span></h2>
+            <h2><span>Investigation steps</span></h2>
             <ol class="step-list">
               @for (step of article.investigation_steps; track $index) {
                 <li>
@@ -242,14 +242,14 @@
         }
         @if (article.controls_and_design_principles?.length) {
           <section id="controls">
-            <h2><span class="material-icons-outlined heading-icon" aria-hidden="true">verified_user</span><span>Close controls</span></h2>
+            <h2><span>Close controls</span></h2>
             <ul>@for (item of article.controls_and_design_principles; track $index) { <li>{{ item }}</li> }</ul>
           </section>
         }
         @if (article.pyramid_summary; as summary) {
           @if (summary.main_point || summary.supporting_points?.length) {
             <section id="summary" class="chapter">
-              <h2><span class="material-icons-outlined heading-icon" aria-hidden="true">summarize</span><span>Summary</span></h2>
+              <h2><span>Summary</span></h2>
               @if (summary.main_point) { <p>{{ summary.main_point }}</p> }
               @if (summary.supporting_points?.length) {
                 <ul>@for (item of summary.supporting_points; track $index) { <li>{{ item }}</li> }</ul>
@@ -264,7 +264,7 @@
     </article>
   } @else if (!slug() && articles(); as entries) {
     <div>
-      <h1><span class="material-icons-outlined heading-icon" aria-hidden="true">article</span><span>Articles</span></h1>
+      <h1><span>Articles</span></h1>
       <p class="context">Browse published Limestreet articles and explainers.</p>
       <ul class="article-index">
         @for (entry of entries; track entry.slug) {
@@ -276,7 +276,7 @@
     </div>
   } @else {
     <div>
-      <h1><span class="material-icons-outlined heading-icon" aria-hidden="true">article</span><span>Articles</span></h1>
+      <h1><span>Articles</span></h1>
       @if (error()) {
         <p role="alert">{{ error() }}</p>
         @if (slug()) { <a href="/articles">All articles</a> }

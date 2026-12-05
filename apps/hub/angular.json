@@ -17,12 +17,38 @@
             ],
             "outputPath": "dist",
             "assets": [
-              { "glob": "logo.svg", "input": "src/assets", "output": "assets" },
-              { "glob": "favicon.ico", "input": "src/assets", "output": "/" }
+              {
+                "glob": "logo.svg",
+                "input": "src/assets",
+                "output": "assets"
+              },
+              {
+                "glob": "favicon.ico",
+                "input": "src/assets",
+                "output": "/"
+              },
+              {
+                "glob": "*.woff2",
+                "input": "src/assets/fonts",
+                "output": "assets/fonts"
+              },
+              {
+                "glob": "*.png",
+                "input": "src/assets/plates",
+                "output": "assets/plates"
+              },
+              {
+                "glob": "*.svg",
+                "input": "src/assets/brands",
+                "output": "assets/brands"
+              }
             ],
             "styles": [
               "src/styles.css"
-            ]
+            ],
+            "loader": {
+              ".yaml": "text"
+            }
           }
         },
         "serve": {

@@ -9,7 +9,7 @@
 }
 @if (localSetup()) {
   <section aria-labelledby="drive-settings-heading">
-    <h2 id="drive-settings-heading"><span class="material-icons-outlined heading-icon" aria-hidden="true">link</span><span>Service account connection</span></h2>
+    <h2 id="drive-settings-heading"><span>Service account connection</span></h2>
     <form (ngSubmit)="checkFolder(true)">
       <div class="drive-field">
         <label for="drive-service-key">Service account key (.json)</label>
@@ -41,7 +41,7 @@
 }
 @if ((!localSetup() && connected() === false) || configuring()) {
   <section aria-labelledby="drive-connection-heading">
-    <h2 id="drive-connection-heading"><span class="material-icons-outlined heading-icon" aria-hidden="true">link</span><span>Google Drive connection</span></h2>
+    <h2 id="drive-connection-heading"><span>Google Drive connection</span></h2>
     <p>Enable the Google Drive API and register this redirect URI on a Google OAuth Web application client.</p>
     <p><code>{{ redirectUri }}</code></p>
     <form (ngSubmit)="connect()">
@@ -62,7 +62,7 @@
 }
 @if (connected() && !managed()) {
   <section aria-labelledby="drive-files-heading">
-    <h2 id="drive-files-heading"><span class="material-icons-outlined heading-icon" aria-hidden="true">folder_open</span><span>Files</span></h2>
+    <h2 id="drive-files-heading"><span>Files</span></h2>
     <div class="drive-actions">
       <button type="button" class="button" [disabled]="busy()" (click)="loadFiles()">Refresh files</button>
       <button type="button" class="button" [disabled]="busy() || configuring()" (click)="configuring.set(true)">Reconnect</button>

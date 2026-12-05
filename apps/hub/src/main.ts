@@ -7,6 +7,7 @@ import { Tooltip } from './tooltip';
 import { Architecture } from './architecture';
 import { Article } from './article';
 import { ClientLogos } from './client-logos';
+import { Landing } from './landing';
 import { Drive } from './drive';
 import { Operations } from './operations';
 import { milestones, nextSteps, releaseGates } from './roadmap';
@@ -32,7 +33,7 @@ type Session = {
 
 @Component({
   selector: 'ls-root',
-  imports: [FormsModule, DatePipe, Operations, Architecture, Drive, Article, ClientLogos, Tooltip],
+  imports: [FormsModule, DatePipe, Operations, Architecture, Drive, Article, ClientLogos, Landing, Tooltip],
   templateUrl: './hub.html',
 })
 class Hub implements OnInit {

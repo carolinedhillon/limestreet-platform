@@ -13,7 +13,7 @@ This root product record describes the Hub and public Limestreet surface; it doe
 
 Limestreet serves enterprise teams that build and operate internal applications. Developers register applications and verify previews. Reviewers consult delivery milestones and test evidence. Publishers review the live version and manage releases. Operators check the health of their firm's installation and configure workspace connections.
 
-These roles are inferred from the existing Hub and its documented workflows. The primary audience for the public landing page and the relative frequency of each role's tasks are open.
+These roles are inferred from the existing Hub and its documented workflows. The public landing page addresses prospective enterprise buyers evaluating Limestreet. The relative frequency of each role's tasks is open.
 
 ## Product purpose
 
@@ -44,8 +44,9 @@ Limestreet runs in desktop-first local and shared deployments. Teams register an
 
 ## Design commitments
 
-- Write **Limestreet** as one word. Follow the existing Limestreet UX guidance for the logo, warm neutral surfaces, navy navigation, outlined icons, and accessible controls.
-- Keep the workspace compact and quiet: one clear primary action, restrained typography, flat open structure, small icon controls, and no decorative heading artwork.
+- Write **Limestreet** as one word. Keep the yellow three-hexagon logo, white page backgrounds, a navy top bar in the signed-in workspace, outlined Material icons, and accessible controls.
+- The public landing page is a separate persuasion surface with its own look within the same brand: a white bar, a single Sign in icon button, and a diagram of the shared platforms (cloud, data, Oracle Fusion). It presents AI capabilities as coming next and makes no claims beyond what the platform implements or plans.
+- Keep the workspace compact, quiet and consistent: one clear primary action, small type (workspace text stays at or below 22px), flat structure divided by thin lines, labelled primary buttons, and no decorative heading icons.
 - Use compact page titles followed by one sentence that explains the page's purpose. Keep the signed-in workspace navigation in the sidebar and centre search in the header.
 - Keep settings focused on the task. The local Drive page opens directly to connection settings and shows validation feedback beside its actions.
 - Make statuses legible in text and keep keyboard focus visible. Distinguish loading, success, and error feedback.
@@ -53,7 +54,7 @@ Limestreet runs in desktop-first local and shared deployments. Teams register an
 ## Brand commitments
 
 - Write the product name as **Limestreet**.
-- Preserve the compact, quiet desktop workspace voice.
+- Preserve the compact, quiet, minimal desktop workspace voice of a corporate application.
 
 ## Constraints
 

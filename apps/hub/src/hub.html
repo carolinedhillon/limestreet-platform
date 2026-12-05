@@ -1,17 +1,11 @@
-@if (view !== 'articles') {
-<header class="topbar" [class.topbar-workspace]="canRead()">
+@if (view !== 'home') {
+<header class="topbar" [class.topbar-workspace]="canRead() && view !== 'articles'" [class.topbar-article]="view === 'articles'">
   <a class="brand" href="/">
     <img src="assets/logo.svg?v=transparent" width="30" height="30" alt="">
     <span>Limestreet<span class="brand-context"> / Hub</span></span>
   </a>
-  @if (view === 'home') {
-    <nav class="landing-nav" aria-label="Main navigation">
-      <a class="nav-link" href="/#platform">Platform</a>
-      <a class="nav-link" href="/#workflow">Workflow</a>
-      <a class="nav-link" href="/#demo">Demo</a>
-      <a class="nav-link" href="/articles">Articles</a>
-      <a class="nav-link landing-nav-workspace" href="/?view=catalogue">Sign in to workspace</a>
-    </nav>
+  @if (view === 'articles') {
+    <a class="button text-button topbar-signin" href="/?view=catalogue">Sign in</a>
   } @else {
     @if (canRead()) {
       <form class="workspace-search" role="search" #searchBox aria-label="Workspace"
@@ -53,65 +47,23 @@
 </header>
 }
 @if (view === 'home') {
-  <main class="landing">
-    <section class="landing-intro" aria-labelledby="landing-title">
-      <h1 id="landing-title"><span class="material-icons-outlined heading-icon" aria-hidden="true">rocket_launch</span><span>Develop, review and release enterprise apps</span></h1>
-      <p>Limestreet helps teams register applications, verify builds in preview and decide when a release is ready to go live. Each app can build and deploy on its own release cycle.</p>
-      <div class="landing-actions">
-        <a class="button icon-button primary" href="/?view=catalogue" hubTooltip="Sign in to workspace"><span class="material-icons-outlined" aria-hidden="true">login</span></a>
-        <a class="button icon-button" href="#demo" hubTooltip="See the demo"><span class="material-icons-outlined" aria-hidden="true">play_arrow</span></a>
-      </div>
-    </section>
-
-    <section id="platform" class="landing-section" aria-labelledby="platform-title">
-      <h2 id="platform-title"><span class="material-icons-outlined heading-icon" aria-hidden="true">dashboard</span><span>What you can do</span></h2>
-      <ul class="landing-list">
-        <li><h3><span class="material-icons-outlined heading-icon" aria-hidden="true">apps</span><span>Find and register applications</span></h3><p>The catalogue gives each application a stable ID and a profile. The platform keeps its registry in PostgreSQL.</p></li>
-        <li><h3><span class="material-icons-outlined heading-icon" aria-hidden="true">fact_check</span><span>Review delivery and quality</span></h3><p>Follow milestones in Plan &amp; progress and open Testing to see recorded cases, results and evidence.</p></li>
-        <li><h3><span class="material-icons-outlined heading-icon" aria-hidden="true">monitor_heart</span><span>See what is running</span></h3><p>Operations checks the Hub, Control API and registry and shows the running commit and recorded deployment details.</p></li>
-      </ul>
-    </section>
-
-    <section id="workflow" class="landing-section" aria-labelledby="workflow-title">
-      <h2 id="workflow-title"><span class="material-icons-outlined heading-icon" aria-hidden="true">route</span><span>How releases move through Limestreet</span></h2>
-      <ol class="landing-list">
-        <li><h3><span class="material-icons-outlined heading-icon" aria-hidden="true">add</span><span>Register</span></h3><p>Add the application to the catalogue with its name, ID and profile.</p></li>
-        <li><h3><span class="material-icons-outlined heading-icon" aria-hidden="true">visibility</span><span>Preview</span></h3><p>Review the verified build on a versioned URL while the current release stays available.</p></li>
-        <li><h3><span class="material-icons-outlined heading-icon" aria-hidden="true">publish</span><span>Release</span></h3><p>An authorized publisher can promote the build or roll back to the previous version when release storage is configured.</p></li>
-      </ol>
-    </section>
-
-    <section id="demo" class="landing-section" aria-labelledby="example-title">
-      <h2 id="example-title"><span class="material-icons-outlined heading-icon" aria-hidden="true">open_in_new</span><span>See a live release</span></h2>
-      <p>Discussion Studio is a standalone example for taking discussion notes. Compare its live address with a versioned preview. Both run on a separate origin from the Hub.</p>
-      <div class="progress-links landing-example-links">
-        <a href="https://ls.tarundhillon.com/preview/e7f2ee79cb68c56e91e32e169c2e3beea248a3c6/index.html">Open Discussion Studio</a>
-        <a href="https://ls.tarundhillon.com/preview/e7f2ee79cb68c56e91e32e169c2e3beea248a3c6/index.html">View the versioned preview</a>
-      </div>
-    </section>
-
-    <section class="landing-section" aria-labelledby="architecture-title">
-      <h2 id="architecture-title"><span class="material-icons-outlined heading-icon" aria-hidden="true">account_tree</span><span>See how the platform fits together</span></h2>
-      <p>The Angular Hub uses the Control API for catalogue and release operations. Shared environments use OpenID Connect and role-based permissions. Open Architecture in the workspace to see the request and release paths.</p>
-      <a href="/?view=architecture">Open the architecture diagram</a>
-    </section>
-  </main>
+  <ls-landing />
 } @else if (view === 'articles') {
   <ls-article [slug]="articleRoute?.[1] ?? null" />
 } @else if (!canRead()) {
   <main class="landing workspace-access">
     @if (sessionFailed()) {
-      <h1><span class="material-icons-outlined heading-icon" aria-hidden="true">lock</span><span>Workspace access</span></h1>
+      <h1><span>Workspace access</span></h1>
       <p role="alert">The Hub could not check your access.</p>
       <button type="button" class="button icon-button" (click)="loadSession()" hubTooltip="Retry"><span class="material-icons-outlined" aria-hidden="true">refresh</span></button>
     } @else if (!session()) {
       <p role="status">Checking workspace access…</p>
     } @else if (!session()?.signedIn) {
-      <h1><span class="material-icons-outlined heading-icon" aria-hidden="true">lock</span><span>Sign in to Limestreet</span></h1>
+      <h1><span>Sign in to Limestreet</span></h1>
       <p>Use your organisation’s account to open the workspace.</p>
       <a class="button icon-button primary" [href]="signInUrl" hubTooltip="Sign in"><span class="material-icons-outlined" aria-hidden="true">login</span></a>
     } @else {
-      <h1><span class="material-icons-outlined heading-icon" aria-hidden="true">lock</span><span>Workspace access</span></h1>
+      <h1><span>Workspace access</span></h1>
       <p role="status">Your account does not have catalogue access.</p>
     }
     @if (signOutFailed()) {
@@ -147,32 +99,32 @@
     <div class="page-heading">
       <div>
         @if (view === 'drive') {
-          <h1><span class="material-icons-outlined heading-icon" aria-hidden="true">folder_open</span><span>Drive</span></h1>
+          <h1><span>Drive</span></h1>
           <p>Configure and test the Google Drive connection for your workspace.</p>
         } @else if (view === 'logos') {
           <h1><span>Client logos</span></h1>
         } @else if (view === 'progress') {
-          <h1><span class="material-icons-outlined heading-icon" aria-hidden="true">assignment</span><span>Plan &amp; progress</span></h1>
+          <h1><span>Plan &amp; progress</span></h1>
           <p>Sprint 1 executive summary, delivery milestones and next steps.</p>
         } @else if (view === 'operations') {
-          <h1><span class="material-icons-outlined heading-icon" aria-hidden="true">monitor_heart</span><span>Platform operations</span></h1>
+          <h1><span>Platform operations</span></h1>
           <p>Check service health and see what is running in this environment.</p>
         } @else if (view === 'architecture') {
-          <h1><span class="material-icons-outlined heading-icon" aria-hidden="true">account_tree</span><span>Architecture</span></h1>
+          <h1><span>Architecture</span></h1>
           <p>How the platform serves users and how applications ship independently.</p>
         } @else if (view === 'releases') {
-          <h1><span class="material-icons-outlined heading-icon" aria-hidden="true">publish</span><span>Releases</span></h1>
+          <h1><span>Releases</span></h1>
           <p>Preview builds, check the live version and review changes to Discussion Studio.</p>
         } @else {
-          <h1><span class="material-icons-outlined heading-icon" aria-hidden="true">apps</span><span>Application catalogue</span></h1>
+          <h1><span>Application catalogue</span></h1>
           <p>Browse and register applications in your development workspace.</p>
         }
       </div>
       @if (view === 'catalogue' && canRegister()) {
-        <a class="button icon-button tooltip-end primary" href="#register" hubTooltip="Register application"><span class="material-icons-outlined" aria-hidden="true">add</span></a>
+        <a class="button text-button" href="#register"><span class="material-icons-outlined" aria-hidden="true">add</span>Register application</a>
       } @else if (view === 'logos') {
-        <button type="button" class="button icon-button tooltip-end primary logo-page-add" aria-label="Add company" hubTooltip="Add company" (click)="logoManager()?.open()">
-          <span class="material-icons-outlined" aria-hidden="true">add</span>
+        <button type="button" class="button text-button primary" (click)="logoManager()?.open()">
+          <span class="material-icons-outlined" aria-hidden="true">add</span>Add company
         </button>
       }
     </div>
@@ -203,7 +155,7 @@
         <div class="workspace">
           <section aria-labelledby="previews-heading">
             <div class="section-heading">
-              <h2 id="previews-heading"><span class="material-icons-outlined heading-icon" aria-hidden="true">visibility</span><span>Discussion Studio</span></h2>
+              <h2 id="previews-heading"><span>Discussion Studio</span></h2>
               <a [href]="state.liveUrl">Open live app</a>
             </div>
             <div class="release-controls">
@@ -240,12 +192,12 @@
             </ul>
           </section>
           <section aria-labelledby="history-heading">
-            <div class="section-heading"><h2 id="history-heading"><span class="material-icons-outlined heading-icon" aria-hidden="true">history</span><span>Deployment history</span></h2></div>
+            <div class="section-heading"><h2 id="history-heading"><span>Deployment history</span></h2></div>
             <ol class="app-list">
               @for (event of state.history; track event.id) {
                 <li>
                   <div>
-                    <h3><span class="material-icons-outlined heading-icon" aria-hidden="true">history</span><span>{{ event.action === 'rollback' ? 'Rolled back to' : event.action === 'promote' ? 'Promoted' : 'Live pointer' }} <code [title]="event.current">{{ event.current.slice(0, 8) }}</code></span></h3>
+                    <h3><span>{{ event.action === 'rollback' ? 'Rolled back to' : event.action === 'promote' ? 'Promoted' : 'Live pointer' }} <code [title]="event.current">{{ event.current.slice(0, 8) }}</code></span></h3>
                     <small>{{ event.at | date:'medium' }}</small>
                   </div>
                 </li>
@@ -263,7 +215,7 @@
     <section aria-labelledby="test-cases-heading">
       <header class="testing-heading">
         <div>
-          <h1><span class="material-icons-outlined heading-icon" aria-hidden="true">fact_check</span><span>Testing dashboard</span></h1>
+          <h1><span>Testing dashboard</span></h1>
           <p class="testing-description">Review Sprint 1 test results and find the evidence for each case.</p>
           <p>Sprint 1 · <time [attr.datetime]="testSnapshot.date">{{ testSnapshot.date | date:'d MMMM yyyy' }}</time></p>
         </div>
@@ -283,7 +235,7 @@
           </select>
         </div>
         <section class="test-legend" aria-labelledby="test-legend-heading">
-          <h3 id="test-legend-heading"><span class="material-icons-outlined heading-icon" aria-hidden="true">info</span><span>Status legend</span></h3>
+          <h3 id="test-legend-heading"><span>Status legend</span></h3>
           <dl class="test-summary" aria-label="Execution status totals">
             @for (item of testSummary; track item.status) {
               <div class="test-status" [attr.data-status]="item.status">
@@ -298,7 +250,7 @@
         @for (group of visibleTestGroups(); track group.id) {
           <section class="test-group" [attr.aria-labelledby]="'test-group-' + group.id">
             <h3 [id]="'test-group-' + group.id">
-              <span class="material-icons-outlined heading-icon" aria-hidden="true">{{ group.icon }}</span><span>{{ group.label }}</span>
+              <span>{{ group.label }}</span>
             </h3>
             <ul class="test-group-summary" aria-label="Area status totals">
               @for (item of group.summary; track item.status) {
@@ -332,7 +284,7 @@
     <dialog #testCaseDialog class="test-case-dialog" aria-labelledby="test-case-dialog-title">
       @if (selectedTestCase(); as testCase) {
         <div class="test-case-dialog-heading">
-          <h2 id="test-case-dialog-title"><span class="material-icons-outlined heading-icon" aria-hidden="true">fact_check</span><span>{{ testCase.title }}</span></h2>
+          <h2 id="test-case-dialog-title"><span>{{ testCase.title }}</span></h2>
           <button type="button" class="button icon-button tooltip-end" hubTooltip="Close test case" (click)="testCaseDialog.close()" autofocus>
             <span class="material-icons-outlined" aria-hidden="true">close</span>
           </button>
@@ -350,7 +302,7 @@
     <div class="dashboard">
       <div class="open-sections">
         <section aria-labelledby="executive-summary">
-          <div class="section-heading"><h2 id="executive-summary"><span class="material-icons-outlined heading-icon" aria-hidden="true">summarize</span><span>Executive summary</span></h2></div>
+          <div class="section-heading"><h2 id="executive-summary"><span>Executive summary</span></h2></div>
           <div class="dashboard-copy">
             <p class="executive-lead">The local foundation is verified. Shared rollout still has open gates.</p>
             <p>The Hub and API build independently, the catalogue persists in PostgreSQL, and Discussion Studio publishes separately. The current focus is running and verifying those workflows locally before expanding deployment.</p>
@@ -362,7 +314,7 @@
         </section>
         <section aria-labelledby="release-gates">
           <div class="section-heading">
-            <h2 id="release-gates"><span class="material-icons-outlined heading-icon" aria-hidden="true">lock</span><span>Open release gates</span></h2>
+            <h2 id="release-gates"><span>Open release gates</span></h2>
             <span class="status-label" data-state="blocked">{{ releaseGates.length }} open</span>
           </div>
           <ul class="dashboard-steps">
@@ -371,7 +323,7 @@
         </section>
       </div>
       <section aria-labelledby="next-steps">
-        <div class="section-heading"><h2 id="next-steps"><span class="material-icons-outlined heading-icon" aria-hidden="true">arrow_forward</span><span>Next steps</span></h2></div>
+        <div class="section-heading"><h2 id="next-steps"><span>Next steps</span></h2></div>
         <ol class="dashboard-steps">
           @for (step of nextSteps; track step.title) {
             <li><strong>{{ step.title }}</strong><p>{{ step.detail }}</p></li>
@@ -380,7 +332,7 @@
       </section>
       <section aria-labelledby="milestones-heading">
         <div class="dashboard-toolbar">
-          <h2 id="milestones-heading"><span class="material-icons-outlined heading-icon" aria-hidden="true">flag</span><span>Delivery milestones</span></h2>
+          <h2 id="milestones-heading"><span>Delivery milestones</span></h2>
           <a href="https://github.com/limestreet-platform/platform/blob/sprint-1/foundation/BUILD_PLAN.md">Full build plan</a>
         </div>
         <ol class="milestone-list">
@@ -408,7 +360,7 @@
     <div class="workspace">
       <section aria-labelledby="catalogue-heading">
         <div class="section-heading">
-          <h2 id="catalogue-heading"><span class="material-icons-outlined heading-icon" aria-hidden="true">apps</span><span>Applications</span></h2>
+          <h2 id="catalogue-heading"><span>Applications</span></h2>
           @if (!loading() && !loadFailed()) {
             <span class="count" aria-live="polite">{{ visibleApps().length }} of {{ apps().length }}</span>
           }
@@ -441,7 +393,7 @@
             @for (app of visibleApps(); track app.id) {
               <li>
                 <div>
-                  <h3><span class="material-icons-outlined heading-icon" aria-hidden="true">apps</span><span>{{ app.name }}</span></h3>
+                  <h3><span>{{ app.name }}</span></h3>
                   <code>{{ app.id }}</code>
                   @if (app.repositoryUrl; as url) {
                     <small><a [href]="url" [attr.aria-label]="'Open repository for ' + app.name">Open repository</a></small>
@@ -457,7 +409,7 @@
       </section>
       @if (canRegister()) {
         <section id="register" aria-labelledby="register-heading">
-          <div class="section-heading"><h2 id="register-heading"><span class="material-icons-outlined heading-icon" aria-hidden="true">add</span><span>Register an application</span></h2></div>
+          <div class="section-heading"><h2 id="register-heading"><span>Register an application</span></h2></div>
           <form #registration="ngForm" (ngSubmit)="registration.valid && name.trim() && create()">
             <fieldset [disabled]="saving()">
               <label for="name">Name</label>
@@ -472,8 +424,7 @@
                 <option value="business">Business</option>
                 <option value="intelligent">Intelligent</option>
               </select>
-              <button type="submit" class="button icon-button primary" [disabled]="registration.invalid || !name.trim()"
-                [hubTooltip]="saving() ? 'Registering…' : 'Register'"><span class="material-icons-outlined" aria-hidden="true">add</span></button>
+              <button type="submit" class="button text-button primary" [disabled]="registration.invalid || !name.trim()">{{ saving() ? 'Registering…' : 'Register' }}</button>
             </fieldset>
             <p class="form-status" role="status" [attr.data-state]="registrationNotice()?.state">{{ registrationNotice()?.message }}</p>
           </form>

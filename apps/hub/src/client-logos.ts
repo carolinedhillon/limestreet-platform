@@ -49,6 +49,7 @@ export class ClientLogos implements OnInit {
       url.searchParams.delete('logoConnection');
       history.replaceState(history.state, '', url);
     }
+    if (!this.workspace()) return;
     this.http.get<Session>('/api/v1/auth/session').subscribe({
       next: session => {
         this.canManage.set(this.workspace() && session.signedIn && session.permissions.includes('connector:manage'));

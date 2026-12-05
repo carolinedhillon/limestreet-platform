@@ -1,0 +1,213 @@
+# Content for the public landing page (/).
+# Edit text here and save; the dev server reloads the page. Run `npm run build -w @limestreet/hub` to ship it.
+# Icons are Material Symbols names (https://fonts.google.com/icons).
+# Brand logos live in src/assets/brands. `text` is shown beside a logo; `alt` is read aloud when a logo has no `text`.
+
+signIn:
+  label: Sign in
+  url: /?view=catalogue
+
+footer:
+  name: Limestreet
+  tagline: A self-owned platform for building, releasing and running applications.
+
+hero:
+  title: Your connected platform. Your rules.
+  lede: >-
+    One place your firm owns for building and running apps. It connects to your cloud,
+    your data platform and Oracle Fusion, with guardrails built in and established patterns
+    so teams can ship without starting from scratch. AI with cost controls is coming next.
+
+diagram:
+  caption: >-
+    Teams build focused apps in VS Code with published agents. The Limestreet engine connects
+    every app to the platforms your firm uses: Cloud platform (Azure, AWS, Google Cloud),
+    Data platform (Databricks, Snowflake), Oracle Fusion (ERP, EPM) and Enterprise apps
+    (GitHub, where the code lives, Jira, Confluence, SharePoint, ServiceNow).
+  studio:
+    label: Build in VS Code with published agents
+    action: Build a focused app
+    agents:
+      - name: Oscar
+        task: Fusion design
+      - name: Uma
+        task: Pages
+      - name: Steve
+        task: APIs
+      - name: Peggy
+        task: Status
+  engine:
+    name: Limestreet engine
+    services: Identity · Catalogue · Preview & release · Testing · Operations · Connectors · AI gateway (next)
+  platforms:
+    - name: Cloud platform
+      color: "#1d6ff2"
+      summary: Apps run in your own cloud account, on infrastructure your firm controls.
+      brands:
+        - logo: azure.svg
+          alt: Microsoft Azure
+          text: Azure
+          height: 16
+        - logo: aws.svg
+          alt: AWS
+          height: 15
+        - logo: google-cloud.svg
+          alt: Google Cloud
+          height: 13
+    - name: Data platform
+      color: "#19b4a4"
+      summary: Apps work from governed data your teams already trust.
+      brands:
+        - logo: databricks.svg
+          text: Databricks
+          height: 15
+        - logo: snowflake.svg
+          text: Snowflake
+          height: 15
+    - name: Oracle Fusion
+      color: "#e5484d"
+      summary: Apps sit alongside finance, close and planning in Fusion.
+      brands:
+        - logo: oracle.svg
+          alt: Oracle
+          text: ERP · EPM
+          height: 11
+    - name: Enterprise apps
+      color: "#7b5cd6"
+      summary: Code lives in your firm’s GitHub; work and knowledge stay in your tools.
+      brands:
+        - logo: github.svg
+          text: GitHub
+          height: 14
+        - logo: jira.svg
+          text: Jira
+          height: 14
+        - logo: confluence.svg
+          text: Confluence
+          height: 14
+        - logo: sharepoint.svg
+          text: SharePoint
+          height: 15
+        - logo: servicenow.svg
+          alt: ServiceNow
+          height: 11
+
+engine:
+  icon: hub
+  title: Inside the Limestreet engine
+  lede: >-
+    The engine is the shared layer every Limestreet app runs on, handling sign-in, the
+    application catalogue, previews and releases, test evidence and health checks inside your
+    firm’s own installation. Because these services are managed once, each team builds only
+    what is specific to its app, and planned connectors and a future AI gateway will extend
+    the same engine.
+  services:
+    - name: Identity & access
+      icon: badge
+      points:
+        - People sign in through your organisation’s OpenID Connect provider.
+        - The server checks every request against explicit permissions, with sessions kept in your own database.
+    - name: Catalogue & registry
+      icon: apps
+      points:
+        - Every application gets a stable ID and profile in your firm’s own PostgreSQL registry.
+        - New apps can be provisioned as standalone GitHub repositories that build and deploy independently.
+    - name: Preview & release
+      icon: publish
+      points:
+        - Each build gets a versioned preview on its own origin while the current release stays live.
+        - Only publishers can promote a preview, and rolling back takes one step.
+    - name: Testing & evidence
+      icon: fact_check
+      points:
+        - The cases, results and evidence behind each release are recorded in one place.
+        - Release decisions rest on recorded results rather than memory or scattered notes.
+    - name: Operations & health
+      icon: monitor_heart
+      points:
+        - Checks the Hub, Control API, registry and release storage, and reports each status in plain text.
+        - Shows the running commit and where it came from before anyone publishes a change.
+    - name: Connectors
+      icon: cable
+      points:
+        - Google Drive works today, with settings tested before they are saved.
+        - Databricks, Snowflake, Oracle Fusion, GitHub, Jira, Confluence, SharePoint and ServiceNow are planned.
+
+levels:
+  icon: stairs
+  title: Start small, grow when you need to
+  lede: One foundation supports everything from a single agent task to a full application.
+  items:
+    - icon: smart_toy
+      title: Start with a ready-made agent
+      text: Choose a defined task, supply approved inputs and review the output against the agent’s playbook.
+    - icon: tune
+      title: Fit a proven workflow to your team
+      text: Tailor skills, templates and review criteria while the shared services and approved connections stay underneath.
+    - icon: construction
+      title: Turn expertise into an application
+      text: Register an Experience or Business app with its own origin, preview and release. Intelligent apps with approved AI are coming next.
+
+examples:
+  icon: widgets
+  title: What teams build on it
+  lede: Examples of an application and agents running on the same foundation.
+  app:
+    icon: monitor_heart
+    title: Fusion Pulse
+    summary: >-
+      Connects to an Oracle Fusion instance, inspects its design and health, and helps teams
+      decide what to fix before release.
+    steps:
+      - verb: Connect
+        text: to the instance through approved credentials.
+      - verb: Inspect
+        text: configuration and health against leading practice.
+      - verb: Decide
+        text: what to fix, with evidence for each finding.
+  agents:
+    icon: smart_toy
+    title: Specialist agents
+    items:
+      - name: Charlie
+        text: Shapes operating models, end-to-end processes and adoption plans.
+      - name: Mark
+        text: Builds company and market views from public, traceable sources.
+      - name: Oscar
+        text: Turns requirements into Oracle Fusion and EPM design options.
+      - name: Peggy
+        text: Turns delivery information into status, RAID and decision views.
+      - name: Steve
+        text: Extends service layers, integrations and APIs.
+      - name: Uma
+        text: Shapes accessible pages that follow the design system.
+
+release:
+  icon: rocket_launch
+  title: Every app releases on its own
+  lede: Each application builds and deploys independently, on its own origin and schedule.
+  steps:
+    - title: Register
+      text: Add the application to the catalogue with its name, ID and profile.
+    - title: Preview
+      text: Review the verified build on a versioned URL while the current release stays live.
+    - title: Release
+      text: An authorised publisher promotes the build, or rolls back to the previous version.
+
+security:
+  icon: verified_user
+  title: Enterprise security, built in
+  lede: "Limestreet is self-owned: your firm decides where it runs and who can reach it."
+  items:
+    - icon: dns
+      title: Your installation
+      text: Each firm runs its own stack and controls its source, data and credentials.
+    - icon: lock
+      title: Enforced access
+      text: OIDC sign-in and explicit permissions checked by the Control API, never in the browser.
+    - icon: view_in_ar
+      title: Isolated apps
+      text: Applications run on their own origins and never touch the control-plane database.
+    - icon: key_off
+      title: No secrets in the browser
+      text: Service keys stay with the Control API and are excluded from product code.
