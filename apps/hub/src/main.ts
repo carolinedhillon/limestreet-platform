@@ -45,6 +45,7 @@ class Hub implements OnInit {
   readonly logoManager = viewChild(ClientLogos);
   private releaseTrigger: HTMLElement | null = null;
   readonly articleRoute = /^\/articles(?:\/([^/]+))?\/?$/.exec(window.location.pathname);
+  readonly appRoute = /^\/apps\/([a-z0-9-]+)\/?$/.exec(window.location.pathname);
   readonly view = this.getView();
   readonly primaryLinks = [
     { view: 'catalogue', label: 'Catalogue', icon: 'apps', keywords: 'applications registry register' },
@@ -137,6 +138,7 @@ class Hub implements OnInit {
 
   private getView() {
     if (this.articleRoute) return 'articles';
+    if (this.appRoute) return 'home';
     const view = new URLSearchParams(window.location.search).get('view');
     if (view === 'articles') {
       window.history.replaceState(null, '', '/articles');

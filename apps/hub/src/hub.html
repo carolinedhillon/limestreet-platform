@@ -47,7 +47,7 @@
 </header>
 }
 @if (view === 'home') {
-  <ls-landing />
+  <ls-landing [app]="appRoute?.[1] ?? null" />
 } @else if (view === 'articles') {
   <ls-article [slug]="articleRoute?.[1] ?? null" />
 } @else if (!canRead()) {

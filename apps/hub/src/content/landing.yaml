@@ -151,36 +151,180 @@ levels:
 examples:
   icon: widgets
   title: What teams build on it
-  lede: Examples of an application and agents running on the same foundation.
-  app:
-    icon: monitor_heart
-    title: Fusion Pulse
-    summary: >-
-      Connects to an Oracle Fusion instance, inspects its design and health, and helps teams
-      decide what to fix before release.
-    steps:
-      - verb: Connect
-        text: to the instance through approved credentials.
-      - verb: Inspect
-        text: configuration and health against leading practice.
-      - verb: Decide
-        text: what to fix, with evidence for each finding.
-  agents:
-    icon: smart_toy
-    title: Specialist agents
-    items:
-      - name: Charlie
-        text: Shapes operating models, end-to-end processes and adoption plans.
-      - name: Mark
-        text: Builds company and market views from public, traceable sources.
-      - name: Oscar
-        text: Turns requirements into Oracle Fusion and EPM design options.
-      - name: Peggy
-        text: Turns delivery information into status, RAID and decision views.
-      - name: Steve
-        text: Extends service layers, integrations and APIs.
-      - name: Uma
-        text: Shapes accessible pages that follow the design system.
+  lede: Focused applications built on the Limestreet engine, each with its own page, release and owners.
+  cardBenefitsLabel: Key benefits
+  cardOutcomeLabel: Outcome
+  # Cards show the first two benefits and the first outcome of each app.
+  pageLinkLabel: See how it works
+  backLabel: All applications
+  sections:
+    capabilities: What it does
+    benefits: Key benefits delivered
+    outcomes: Outcomes
+    users: Who uses it
+    connects: Connects to
+  notFound:
+    title: Application not found
+    text: This application page does not exist or has moved.
+  apps:
+    - slug: programme-portal
+      icon: dashboard
+      title: Programme Portal
+      description: One place for programme status, RAID, decisions and milestones, kept current from delivery data.
+      intro: >-
+        Programme Portal brings status, RAID, decisions, milestones and gates into one shared view for a
+        transformation programme. It reads from the delivery tools your teams already use, so reporting is a
+        by-product of the work rather than a separate task.
+      capabilities:
+        - title: Programme status
+          text: Workstream status, milestones and gates on one page, with the date each was last updated.
+        - title: RAID log
+          text: Risks, assumptions, issues and dependencies with owners, due dates and history.
+        - title: Decision register
+          text: Decisions recorded with context, approver and the options considered.
+        - title: Steering views
+          text: Steering and sponsor packs generated from current data, ready to share.
+      benefits:
+        - Steering packs come from the same live data the team works from.
+        - Risks, issues and decisions have one owner and one history.
+        - Less time spent assembling status reports by hand.
+      outcomes:
+        - Sponsors see an honest programme position without waiting for a reporting cycle.
+        - Decisions and their reasoning stay traceable after people move on.
+      users: Programme managers, PMO teams, workstream leads and sponsors.
+      connects: [Jira, Confluence, SharePoint]
+
+    - slug: finance-assure
+      icon: fact_check
+      title: Finance Assure
+      description: Plans, runs and evidences finance test cycles (SIT, UAT and regression) against Oracle Fusion.
+      intro: >-
+        Finance Assure manages finance testing from plan to sign-off. Teams build test packs once, run them across
+        SIT, UAT and regression cycles, and keep the evidence for every result alongside the case it proves.
+      capabilities:
+        - title: Test packs
+          text: Reusable finance test cases organised by process, from journals to period close.
+        - title: Cycle tracking
+          text: SIT, UAT and regression cycles with status, defects and progress by area.
+        - title: Evidence capture
+          text: Screenshots, reports and outputs linked to each result for review and audit.
+        - title: Sign-off
+          text: Clear pass, fail and blocked status ready for business and release sign-off.
+      benefits:
+        - Test cases, results and evidence are kept together for each cycle.
+        - Regression packs are reused across releases instead of rebuilt.
+        - Defects and blocked cases are visible as soon as they are raised.
+      outcomes:
+        - Go-live decisions rest on recorded evidence rather than spreadsheets and email.
+        - Each new release starts from a proven regression pack.
+      users: Test leads, finance process owners, business testers and release managers.
+      connects: [Oracle Fusion, Jira, SharePoint]
+
+    - slug: fusion-diagnostic
+      icon: troubleshoot
+      title: Fusion Diagnostic
+      description: Scans an Oracle Fusion instance for configuration, security and performance issues and tracks each job through to results.
+      intro: >-
+        Fusion Diagnostic runs scans across an Oracle Fusion instance and turns the results into a prioritised list
+        of findings. It covers configuration, security and access, and performance, and keeps each scan job traceable
+        from start to result.
+      capabilities:
+        - title: Configuration scans
+          text: Check ledgers, chart of accounts and module set-up against leading practice.
+        - title: Security and access review
+          text: See who can do what, by role and by user, before it becomes an audit finding.
+        - title: Performance checks
+          text: Review responsiveness and the health of integrations.
+        - title: Tracked scan jobs
+          text: Follow each scan from request to results, with history kept for comparison.
+      benefits:
+        - Issues are found from the live instance rather than from documents.
+        - Each finding carries the evidence needed to fix it.
+        - Repeat scans show whether fixes have held.
+      outcomes:
+        - Teams fix the right problems before they reach a release or an audit.
+        - Instance health becomes something you can measure over time.
+      users: Oracle solution architects, finance systems teams and internal audit.
+      connects: [Oracle Fusion, Cloud platform]
+
+    - slug: london-market-plugin
+      icon: account_balance
+      title: London Market Plugin
+      description: Adds London Market accounting (syndicates, years of account and settlement files) on top of Oracle Fusion.
+      intro: >-
+        London Market Plugin extends Oracle Fusion with the structures and processes London Market insurers need.
+        It handles syndicate and year-of-account views, settlement file intake and the reconciliations that sit
+        between them.
+      capabilities:
+        - title: Syndicate and year-of-account views
+          text: Report by syndicate, year of account, accident year and accounting year.
+        - title: Settlement file intake
+          text: Load and validate bureau and settlement files before they reach the ledger.
+        - title: Reconciliations
+          text: Match settlement, cash and ledger positions with exceptions surfaced for review.
+        - title: Market reporting support
+          text: Prepare data for syndicate and market returns from governed finance data.
+      benefits:
+        - Market-specific processes run alongside standard Fusion finance.
+        - Settlement and bureau data arrive mapped and validated.
+        - Reconciliation exceptions are visible early in the close.
+      outcomes:
+        - Insurers run London Market finance on Fusion without a separate bespoke system.
+        - Market reporting starts from reconciled, trusted data.
+      users: Insurance finance teams, syndicate accountants and finance systems teams.
+      connects: [Oracle Fusion, Data platform]
+
+    - slug: journal-automation-hub
+      icon: receipt_long
+      title: Journal Automation Hub
+      description: Builds, validates and loads GL journals from uploaded files, with checks before anything reaches the ledger.
+      intro: >-
+        Journal Automation Hub turns spreadsheets and system extracts into validated general ledger journals. It checks
+        each journal before it is loaded to Oracle Fusion and records who prepared, approved and loaded it.
+      capabilities:
+        - title: File upload and mapping
+          text: Accept Excel, CSV and FBDI files and map them to the ledger structure.
+        - title: Validation rules
+          text: Check balancing, account combinations, periods and currencies before loading.
+        - title: Approval
+          text: Route journals for review and approval with a clear audit trail.
+        - title: Loading and status
+          text: Load approved journals to Oracle Fusion and track each one through to posting.
+      benefits:
+        - Journals are checked for balance, accounts and periods before loading.
+        - Every load is traceable to its source file and approver.
+        - Recurring journals are prepared from templates instead of by hand.
+      outcomes:
+        - Fewer rejected journals and less manual rework at month end.
+        - Auditors can follow any journal back to its source.
+      users: General ledger accountants, financial controllers and close managers.
+      connects: [Oracle Fusion, SharePoint]
+
+    - slug: close-tracker
+      icon: event_available
+      title: Close Tracker
+      description: Shows month-end close status task by task, so controllers see what is done, late or blocked.
+      intro: >-
+        Close Tracker turns the month-end close calendar into a live, shared view. Each task has an owner, a deadline
+        and its dependencies, so controllers can see progress across entities and step in before the timetable slips.
+      capabilities:
+        - title: Close calendar
+          text: Tasks by day, entity and owner, built from a reusable close template.
+        - title: Live status
+          text: Done, in progress, late and blocked, updated as teams work.
+        - title: Dependencies
+          text: See which tasks wait on others, from sub-ledger close to consolidation.
+        - title: Close history
+          text: Compare each close with previous months to find recurring delays.
+      benefits:
+        - Every close task has an owner, a due date and a status.
+        - Late and blocked tasks surface while there is still time to act.
+        - Recurring delays show up across months, not just in hindsight.
+      outcomes:
+        - A shorter, more predictable close with fewer surprises on the last day.
+        - Controllers spend their time resolving issues, not chasing updates.
+      users: Financial controllers, close managers and entity finance teams.
+      connects: [Oracle Fusion, Jira]
 
 release:
   icon: rocket_launch

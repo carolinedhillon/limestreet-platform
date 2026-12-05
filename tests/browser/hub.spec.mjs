@@ -43,8 +43,9 @@ test('PW-01 public landing offers one sign-in path and the platform diagram', as
   const links = page.locator('a[href]:not([href="/"])');
   await expect(links).not.toHaveCount(0);
   for (const href of await links.evaluateAll(anchors => anchors.map(anchor => anchor.getAttribute('href')))) {
-    expect(href).toBe('/?view=catalogue');
+    expect(href).toMatch(/^(\/\?view=catalogue|\/apps\/[a-z0-9-]+)$/);
   }
+  await expect(page.getByRole('link', { name: 'Sign in' })).toHaveCount(1);
   await expect(page.getByRole('link', { name: 'Sign in' }).first()).toBeVisible();
   await expect(page.getByRole('figure', { name: /Cloud platform .* Data platform .* Oracle Fusion/ })).toBeVisible();
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', /favicon\.ico/);
@@ -54,6 +55,17 @@ test('PW-01 public landing offers one sign-in path and the platform diagram', as
   await expect(page.getByRole('search')).toHaveCount(0);
   await saveEvidence(page, testInfo, 'hub-landing');
   expect(apiRequests).toEqual(['/api/v1/client-logos']);
+});
+
+test('PW-01b each application card opens its own page', async ({ page }) => {
+  await page.route('**/api/v1/**', route => route.abort());
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Finance Assure' }).click();
+  await expect(page).toHaveURL(/\/apps\/finance-assure$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Finance Assure');
+  await expect(page).toHaveTitle('Finance Assure · Limestreet');
+  await page.goto('/apps/unknown');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Application not found');
 });
 
 test('PW-02 workspace sidebar and search find pages and catalogue entries', async ({ page }, testInfo) => {
@@ -77,7 +89,7 @@ test('PW-02 workspace sidebar and search find pages and catalogue entries', asyn
 
   await collapse.click();
   await expect(nav).toBeVisible();
-  expect((await nav.boundingBox()).width).toBeLessThan(expandedNavWidth);
+  await expect.poll(async () => (await nav.boundingBox()).width).toBeLessThan(expandedNavWidth);
   const catalogueLink = nav.getByRole('link', { name: 'Catalogue' });
   await expect(catalogueLink).toHaveAttribute('data-tooltip', 'Catalogue');
   await expect(catalogueLink.getByText('Catalogue')).toBeHidden();
@@ -85,7 +97,7 @@ test('PW-02 workspace sidebar and search find pages and catalogue entries', asyn
   await expect(expand.locator('.material-icons-outlined')).toHaveText('last_page');
   const expandBox = await expand.boundingBox();
   expect(expandBox.y + expandBox.height).toBeCloseTo(viewportBottom - 16, 0);
-  expect((await main.boundingBox()).width).toBeGreaterThan(expandedWidth);
+  await expect.poll(async () => (await main.boundingBox()).width).toBeGreaterThan(expandedWidth);
   await page.mouse.move(0, 0);
   await saveEvidence(page, testInfo, 'hub-sidebar-collapsed');
   await nav.getByRole('link', { name: 'Architecture' }).click();

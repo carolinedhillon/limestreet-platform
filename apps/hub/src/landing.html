@@ -10,6 +10,53 @@
     </div>
   </header>
 
+  @if (page(); as current) {
+  <main class="lp-app">
+    <div class="lp-wrap lp-app-wrap">
+      <a class="lp-back" href="/#lp-examples"><span class="material-icons-outlined" data-icon="arrow_back" aria-hidden="true"></span>{{ c.examples.backLabel }}</a>
+      @if (current === 'missing') {
+        <h1>{{ c.examples.notFound.title }}</h1>
+        <p class="lp-app-intro">{{ c.examples.notFound.text }}</p>
+      } @else {
+        <header class="lp-app-head">
+          <span class="lp-title-icon lp-app-icon material-icons-outlined" [attr.data-icon]="current.icon" aria-hidden="true"></span>
+          <div>
+            <h1>{{ current.title }}</h1>
+            <p class="lp-app-intro">{{ current.intro }}</p>
+          </div>
+        </header>
+        <div class="lp-app-body">
+          <section aria-labelledby="lp-app-capabilities">
+            <h2 id="lp-app-capabilities">{{ c.examples.sections.capabilities }}</h2>
+            <dl class="lp-app-capabilities">
+              @for (item of current.capabilities; track item.title) {
+                <div><dt>{{ item.title }}</dt><dd>{{ item.text }}</dd></div>
+              }
+            </dl>
+          </section>
+          <aside class="lp-app-facts">
+            <section aria-labelledby="lp-app-benefits">
+              <h2 id="lp-app-benefits">{{ c.examples.sections.benefits }}</h2>
+              <ul class="lp-checks">@for (item of current.benefits; track item) {<li>{{ item }}</li>}</ul>
+            </section>
+            <section aria-labelledby="lp-app-outcomes">
+              <h2 id="lp-app-outcomes">{{ c.examples.sections.outcomes }}</h2>
+              <ul class="lp-outcomes">@for (item of current.outcomes; track item) {<li>{{ item }}</li>}</ul>
+            </section>
+            <section aria-labelledby="lp-app-users">
+              <h2 id="lp-app-users">{{ c.examples.sections.users }}</h2>
+              <p>{{ current.users }}</p>
+            </section>
+            <section aria-labelledby="lp-app-connects">
+              <h2 id="lp-app-connects">{{ c.examples.sections.connects }}</h2>
+              <ul class="lp-tags">@for (item of current.connects; track item) {<li>{{ item }}</li>}</ul>
+            </section>
+          </aside>
+        </div>
+      }
+    </div>
+  </main>
+  } @else {
   <main>
     <section class="lp-hero" aria-labelledby="lp-title">
       <h1 id="lp-title">{{ c.hero.title }}</h1>
@@ -105,25 +152,22 @@
           <h2 id="lp-examples" class="lp-titled"><span class="lp-title-icon material-icons-outlined" [attr.data-icon]="c.examples.icon" aria-hidden="true"></span><span>{{ c.examples.title }}</span></h2>
           <p>{{ c.examples.lede }}</p>
         </div>
-        <div class="lp-examples">
-          <article class="lp-example-app">
-            <h3 class="lp-titled"><span class="lp-title-icon material-icons-outlined" [attr.data-icon]="c.examples.app.icon" aria-hidden="true"></span><span>{{ c.examples.app.title }}</span></h3>
-            <p>{{ c.examples.app.summary }}</p>
-            <ol class="lp-pulse">
-              @for (step of c.examples.app.steps; track step.verb) {
-                <li><strong>{{ step.verb }}</strong><span>{{ step.text }}</span></li>
-              }
-            </ol>
-          </article>
-          <div>
-            <h3 class="lp-titled lp-agents-title"><span class="lp-title-icon material-icons-outlined" [attr.data-icon]="c.examples.agents.icon" aria-hidden="true"></span><span>{{ c.examples.agents.title }}</span></h3>
-            <ul class="lp-agents">
-              @for (agent of c.examples.agents.items; track agent.name) {
-                <li><span class="lp-avatar" aria-hidden="true">{{ agent.name.charAt(0) }}</span><span><strong>{{ agent.name }}</strong> {{ agent.text }}</span></li>
-              }
-            </ul>
-          </div>
-        </div>
+        <ul class="lp-apps">
+          @for (item of c.examples.apps; track item.slug) {
+            <li>
+              <article class="lp-app-card">
+                <span class="lp-title-icon material-icons-outlined" [attr.data-icon]="item.icon" aria-hidden="true"></span>
+                <h3><a [href]="'/apps/' + item.slug">{{ item.title }}</a></h3>
+                <p>{{ item.description }}</p>
+                <h4>{{ c.examples.cardBenefitsLabel }}</h4>
+                <ul class="lp-checks">@for (benefit of item.benefits.slice(0, 2); track benefit) {<li>{{ benefit }}</li>}</ul>
+                <h4>{{ c.examples.cardOutcomeLabel }}</h4>
+                <p class="lp-card-outcome">{{ item.outcomes[0] }}</p>
+                <span class="lp-card-link" aria-hidden="true">{{ c.examples.pageLinkLabel }}<span class="material-icons-outlined" data-icon="arrow_forward"></span></span>
+              </article>
+            </li>
+          }
+        </ul>
       </div>
     </section>
 
@@ -155,6 +199,7 @@
       </div>
     </section>
   </main>
+  }
 
   <footer class="lp-footer">
     <div class="lp-wrap">
