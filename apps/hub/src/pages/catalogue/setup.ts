@@ -144,7 +144,7 @@ export class SetupPage implements OnInit {
     const app = this.setupApp();
     return app ? agentPrompt(app, window.location.origin) : '';
   });
-  readonly installSkill = 'npx limestreet-app';
+  readonly installSkill = 'npx skills add limestreet-platform/platform --skill limestreet-app';
   readonly copiedCommand = signal<string | null>(null);
 
   ngOnInit() {

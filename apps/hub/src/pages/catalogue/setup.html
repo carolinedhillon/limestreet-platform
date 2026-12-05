@@ -18,7 +18,7 @@
         <ol class="setup-steps">
           <li>
             <h3><span>Install the skill</span></h3>
-            <p>Run it in the folder where you use your agent. Add <code>--agent copilot</code> for .github/skills or <code>--agent claude</code> for Claude Code.</p>
+            <p>Run it in the folder where you use your agent. It installs from the private platform repository with your GitHub access and detects your agent. Add <code>-a github-copilot</code>, <code>-a claude-code</code> or <code>-a codex</code> to choose one.</p>
             <div class="setup-command">
               <code>{{ installSkill }}</code>
               <button type="button" class="button icon-button" (click)="copyCommand(installSkill)"

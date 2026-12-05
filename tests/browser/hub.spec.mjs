@@ -208,7 +208,7 @@ test('PW-02b each catalogue entry links to its own setup page with copyable comm
   await expect(page.getByRole('navigation', { name: 'Workspace navigation' }).getByRole('link', { name: 'Catalogue' })).toHaveAttribute('aria-current', 'page');
   await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Set up with your agent', 'Before you start', 'Local development', 'Azure staging']);
   await page.getByRole('button', { name: 'Copy command: Install the skill' }).click();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('npx limestreet-app');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('npx skills add limestreet-platform/platform --skill limestreet-app');
   await page.getByRole('button', { name: 'Copy agent prompt' }).click();
   const prompt = await page.evaluate(() => navigator.clipboard.readText());
   expect(prompt).toContain('Use the limestreet-app skill to set up the Limestreet application "Programme\'s Portal".');
