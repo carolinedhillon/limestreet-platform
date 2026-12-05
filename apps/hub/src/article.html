@@ -1,0 +1,289 @@
+<main class="article-layout">
+  @if (content(); as article) {
+    <article class="article-reader" aria-labelledby="article-title">
+      <header class="article-intro">
+        <a class="article-back" href="/articles">
+          <span class="material-icons-outlined" aria-hidden="true">arrow_back</span>All articles
+        </a>
+        <h1 id="article-title" [class.visually-hidden]="article.titleHidden"><span class="material-icons-outlined heading-icon" aria-hidden="true">article</span><span>{{ article.title }}</span></h1>
+        @if (article.subtitle) { <p class="subtitle">{{ article.subtitle }}</p> }
+      </header>
+
+      @if (contents().length) {
+        <nav class="article-contents" aria-label="On this page">
+          <strong>On this page</strong>
+          <ul>
+            @for (entry of contents(); track entry.id) {
+              <li>
+                <a [href]="sectionUrl(entry.id)" [attr.aria-current]="activeSection() === entry.id ? 'location' : null">{{ entry.label }}</a>
+                @if (entry.children.length) {
+                  <ul>
+                    @for (child of entry.children; track child.id) {
+                      <li><a [href]="sectionUrl(child.id)" [attr.aria-current]="activeSection() === child.id ? 'location' : null">{{ child.label }}</a></li>
+                    }
+                  </ul>
+                }
+              </li>
+            }
+          </ul>
+        </nav>
+      }
+
+      <div class="article-body">
+        @for (section of article.sections; track section.id) {
+          <section [id]="'section-' + section.id" class="chapter">
+            <h2 [class.visually-hidden]="section.headingHidden"><span class="material-icons-outlined heading-icon" aria-hidden="true">{{ section.icon || 'subject' }}</span><span>{{ section.heading }}</span></h2>
+            @if (section.body) { <p>{{ section.body }}</p> }
+            @if (slug() === 'offerings' && section.id === 'clients') {
+              <ls-client-logos [workspace]="false" />
+              @if (section.entries?.length) {
+                <div class="local-client-list">
+                  <h3>Local only</h3>
+                  <dl class="editorial-list">
+                    @for (entry of section.entries; track entry.label) {
+                      <div><dt>{{ entry.label }}</dt><dd>{{ entry.text }}</dd></div>
+                    }
+                  </dl>
+                </div>
+              }
+            }
+            @if (section.bullets?.length) {
+              <ul>@for (bullet of section.bullets; track $index) { <li>{{ bullet }}</li> }</ul>
+            }
+            @if (!(slug() === 'offerings' && section.id === 'clients')) {
+              @if (section.layout === 'columns' && section.entries?.length) {
+                <ul class="offering-columns" [style.--column-count]="section.columns">
+                  @for (entry of section.entries; track $index) {
+                    <li>
+                      <span class="material-icons-outlined offering-icon" aria-hidden="true">{{ entry.icon || 'work_outline' }}</span>
+                      <h3>{{ entry.label }}</h3>
+                      <p class="offering-description">{{ entry.text }}</p>
+                      @let points = entry.differentiators ?? (entry.differentiator ? [entry.differentiator] : []);
+                      @if (points.length) {
+                        <div class="offering-difference">
+                          <strong>{{ points.length === 1 ? 'Key differentiator' : 'Key differentiators' }}</strong>
+                          <ul>
+                            @for (point of points; track $index) { <li>{{ point }}</li> }
+                          </ul>
+                        </div>
+                      }
+                    </li>
+                  }
+                </ul>
+              } @else if (section.entries?.length) {
+                <dl class="editorial-list">
+                  @for (entry of section.entries; track $index) {
+                    <div><dt>{{ entry.label }}</dt><dd>{{ entry.text }}</dd></div>
+                  }
+                </dl>
+              }
+            }
+            @if (section.sources?.length) {
+              <div class="section-sources">
+                <strong>Sources</strong>
+                <ul>
+                  @for (source of section.sources; track $index) {
+                    @if (source.url?.startsWith('https://')) {
+                      <li><a [href]="source.url" rel="noreferrer">{{ source.label }}</a></li>
+                    }
+                  }
+                </ul>
+              </div>
+            }
+          </section>
+        }
+
+        @if (article.modern_ai_toolkit?.length) {
+          <section id="toolkit" class="chapter">
+            <h2><span class="material-icons-outlined heading-icon" aria-hidden="true">build</span><span>Key AI concepts</span></h2>
+            @if (article.core_message) { <p class="chapter-intro">{{ article.core_message }}</p> }
+
+            <div class="glossary">
+              @for (tool of article.modern_ai_toolkit; track $index) {
+                <ng-template #definition>
+                  <span class="term"><strong>{{ tool.name }}</strong>@if (tool.full_name) { <span class="context">{{ tool.full_name }}</span> }</span>
+                  <span>{{ tool.role }}</span>
+                </ng-template>
+                @if (tool.insurance_finance_example || tool.does_not || tool.search_methods?.length) {
+                  <details>
+                    <summary class="glossary-row">
+                      <ng-container [ngTemplateOutlet]="definition" />
+                      <span class="material-icons-outlined disclosure-icon" aria-hidden="true">expand_more</span>
+                    </summary>
+                    <div class="definition-detail">
+                      @if (tool.insurance_finance_example) { <p><strong>Example</strong> {{ tool.insurance_finance_example }}</p> }
+                      @if (tool.does_not) { <p><strong>Outside its role</strong> {{ tool.does_not }}</p> }
+                      @if (tool.search_methods?.length) {
+                        <h4>Search methods</h4>
+                        <ul>@for (method of tool.search_methods; track $index) { <li>{{ method }}</li> }</ul>
+                      }
+                    </div>
+                  </details>
+                } @else {
+                  <div class="glossary-row"><ng-container [ngTemplateOutlet]="definition" /></div>
+                }
+              }
+            </div>
+          </section>
+        } @else if (article.core_message) {
+          <p class="chapter-intro">{{ article.core_message }}</p>
+        }
+
+        @if (article.scenario; as scenario) {
+          <section id="scenario" class="chapter">
+            <h2><span class="material-icons-outlined heading-icon" aria-hidden="true">description</span><span>The month-end close example</span></h2>
+            @if (scenario.context || scenario.time) { <p class="context">{{ scenario.context }}{{ scenario.context && scenario.time ? ' · ' : '' }}{{ scenario.time }}</p> }
+            @if (scenario.issue) { <p>{{ scenario.issue }}</p> }
+            @if (scenario.user_question) { <blockquote>{{ scenario.user_question }}</blockquote> }
+            @if (scenario.illustrative_findings) {
+              <dl class="findings">
+                @for (finding of findings; track finding.key) {
+                  @if (scenario.illustrative_findings[finding.key]; as value) {
+                    <div><dt>{{ finding.label }}</dt><dd>{{ value }}</dd></div>
+                  }
+                }
+              </dl>
+            }
+          </section>
+        }
+        @if (article.illustrative_response) {
+          <section id="answer" class="answer">
+            <h2><span class="material-icons-outlined heading-icon" aria-hidden="true">lightbulb</span><span>The answer</span></h2>
+            <p>{{ article.illustrative_response }}</p>
+          </section>
+        }
+        @if (slug() === 'month-end-close-ai-explainer' && article.evidence_paths?.length) {
+          <section id="investigation-map" aria-labelledby="investigation-map-title">
+            <h2 id="investigation-map-title"><span class="material-icons-outlined heading-icon" aria-hidden="true">account_tree</span><span>How the investigation works</span></h2>
+            <ol class="investigation-map">
+              <li>
+                <strong>Finance asks a question</strong>
+                <span class="material-icons-outlined map-arrow" aria-hidden="true">arrow_downward</span>
+              </li>
+              <li>
+                <strong>The assistant gathers and connects evidence</strong>
+                <ul class="map-paths" aria-label="Evidence paths">
+                  @for (entry of article.evidence_paths; track $index) {
+                    <li>
+                      <a [href]="sectionUrl('evidence-' + $index)">{{ entry.name }}</a>
+                      @if (entry.components?.length) { <p class="context">{{ entry.components?.join(' · ') }}</p> }
+                    </li>
+                  }
+                </ul>
+                <span class="material-icons-outlined map-arrow" aria-hidden="true">arrow_downward</span>
+              </li>
+              <li>
+                <strong>Finance reviews the explanation</strong>
+                <p class="context">The finance owner checks the evidence before completing the close task.</p>
+              </li>
+            </ol>
+          </section>
+        }
+        @if (article.evidence_paths?.length) {
+          <section id="evidence">
+            <h2><span class="material-icons-outlined heading-icon" aria-hidden="true">fact_check</span><span>Evidence paths</span></h2>
+            @for (entry of article.evidence_paths; track $index) {
+              <div class="evidence-entry" [id]="'evidence-' + $index">
+                <h3>{{ entry.name }}</h3>
+                @if (entry.components?.length) { <p class="context">{{ entry.components?.join(' · ') }}</p> }
+                @if (entry.result) { <p>{{ entry.result }}</p> }
+                @if (entry.data?.length || entry.source_material?.length || entry.retrieval || entry.useful_metadata?.length || entry.example_relationships?.length || entry.ontology_definitions?.length) {
+                  <details class="reading-detail">
+                    <summary>Supporting evidence</summary>
+                    @if (entry.data?.length || entry.source_material?.length) {
+                      <ul>@for (item of entry.data ?? []; track $index) { <li>{{ item }}</li> }
+                          @for (item of entry.source_material ?? []; track $index) { <li>{{ item }}</li> }</ul>
+                    }
+                    @if (entry.retrieval) { <p>{{ entry.retrieval }}</p> }
+                    @if (entry.useful_metadata?.length) {
+                      <h4>Useful metadata</h4>
+                      <ul>@for (item of entry.useful_metadata; track $index) { <li>{{ item }}</li> }</ul>
+                    }
+                    @if (entry.example_relationships?.length) {
+                      <h4>Example relationships</h4>
+                      <ul>@for (item of entry.example_relationships; track $index) { <li>{{ item }}</li> }</ul>
+                    }
+                    @if (entry.ontology_definitions?.length) {
+                      <h4>Ontology definitions</h4>
+                      <ul>@for (item of entry.ontology_definitions; track $index) { <li>{{ item }}</li> }</ul>
+                    }
+                  </details>
+                }
+              </div>
+            }
+          </section>
+        }
+        @if (article.investigation_steps?.length) {
+          <section id="steps">
+            <h2><span class="material-icons-outlined heading-icon" aria-hidden="true">format_list_numbered</span><span>Investigation steps</span></h2>
+            <ol class="step-list">
+              @for (step of article.investigation_steps; track $index) {
+                <li>
+                  <div class="step-row">
+                    <div>
+                      <h3>{{ step.name }}</h3>
+                      @if (step.component) { <p class="context">{{ step.component }}</p> }
+                    </div>
+                    <div>
+                      @if (step.action) { <p>{{ step.action }}</p> }
+                      @if (step.technical_detail || step.output) {
+                        <details class="reading-detail">
+                          <summary>Technical details</summary>
+                          @if (step.technical_detail) { <p>{{ step.technical_detail }}</p> }
+                          @if (step.output) { <p><strong>Output.</strong> {{ step.output }}</p> }
+                        </details>
+                      }
+                    </div>
+                  </div>
+                </li>
+              }
+            </ol>
+          </section>
+        }
+        @if (article.controls_and_design_principles?.length) {
+          <section id="controls">
+            <h2><span class="material-icons-outlined heading-icon" aria-hidden="true">verified_user</span><span>Close controls</span></h2>
+            <ul>@for (item of article.controls_and_design_principles; track $index) { <li>{{ item }}</li> }</ul>
+          </section>
+        }
+        @if (article.pyramid_summary; as summary) {
+          @if (summary.main_point || summary.supporting_points?.length) {
+            <section id="summary" class="chapter">
+              <h2><span class="material-icons-outlined heading-icon" aria-hidden="true">summarize</span><span>Summary</span></h2>
+              @if (summary.main_point) { <p>{{ summary.main_point }}</p> }
+              @if (summary.supporting_points?.length) {
+                <ul>@for (item of summary.supporting_points; track $index) { <li>{{ item }}</li> }</ul>
+              }
+            </section>
+          }
+        }
+        @if (sourceUrl()) {
+          <footer><a [href]="sourceUrl()">Source YAML in Google Drive</a></footer>
+        }
+      </div>
+    </article>
+  } @else if (!slug() && articles(); as entries) {
+    <div>
+      <h1><span class="material-icons-outlined heading-icon" aria-hidden="true">article</span><span>Articles</span></h1>
+      <p class="context">Browse published Limestreet articles and explainers.</p>
+      <ul class="article-index">
+        @for (entry of entries; track entry.slug) {
+          <li><a [href]="'/articles/' + entry.slug">{{ entry.title }}</a></li>
+        } @empty {
+          <li>No articles have been published yet.</li>
+        }
+      </ul>
+    </div>
+  } @else {
+    <div>
+      <h1><span class="material-icons-outlined heading-icon" aria-hidden="true">article</span><span>Articles</span></h1>
+      @if (error()) {
+        <p role="alert">{{ error() }}</p>
+        @if (slug()) { <a href="/articles">All articles</a> }
+        <button type="button" class="button retry" (click)="load()">Retry article</button>
+      } @else {
+        <p role="status">Loading articles…</p>
+      }
+    </div>
+  }
+</main>

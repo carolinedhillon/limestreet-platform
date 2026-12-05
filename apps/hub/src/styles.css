@@ -191,12 +191,13 @@ a:hover { color: var(--accent-hover); }
 .workspace-access p { margin-block: .75rem; }
 .page-heading {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 1rem;
-  margin-bottom: 2.25rem;
+  margin-bottom: 1.25rem;
 }
+.page-heading h1 { min-width: 0; margin: 0; font-size: 1.25rem; line-height: 1.2; }
 .page-heading p { margin-top: .55rem; color: var(--muted); }
 .workspace, .dashboard, .open-sections { display: flex; flex-direction: column; gap: 2.25rem; }
 .dashboard { max-width: 48rem; }

@@ -1,3 +1,4 @@
+@if (view !== 'articles') {
 <header class="topbar" [class.topbar-workspace]="canRead()">
   <a class="brand" href="/">
     <img src="assets/logo.svg?v=transparent" width="30" height="30" alt="">
@@ -5,9 +6,10 @@
   </a>
   @if (view === 'home') {
     <nav class="landing-nav" aria-label="Main navigation">
-      <a class="nav-link" href="#platform">Platform</a>
-      <a class="nav-link" href="#workflow">Workflow</a>
-      <a class="nav-link" href="#demo">Demo</a>
+      <a class="nav-link" href="/#platform">Platform</a>
+      <a class="nav-link" href="/#workflow">Workflow</a>
+      <a class="nav-link" href="/#demo">Demo</a>
+      <a class="nav-link" href="/articles">Articles</a>
       <a class="nav-link landing-nav-workspace" href="/?view=catalogue">Sign in to workspace</a>
     </nav>
   } @else {
@@ -27,7 +29,7 @@
         @if (searchOpen() && workspaceQuery().trim()) {
           <ul class="workspace-search-results" aria-label="Search destinations">
             @for (link of matchingPages(); track link.view) {
-              <li><a [href]="'/?view=' + link.view"><span class="material-icons-outlined" aria-hidden="true">{{ link.icon }}</span>{{ link.label }}</a></li>
+              <li><a [href]="pageUrl(link.view)"><span class="material-icons-outlined" aria-hidden="true">{{ link.icon }}</span>{{ link.label }}</a></li>
             }
             <li><a [href]="catalogueSearchUrl()"><span class="material-icons-outlined" aria-hidden="true">apps</span><span>Find “{{ workspaceQuery().trim() }}” in the catalogue</span></a></li>
           </ul>
@@ -49,6 +51,7 @@
     }
   }
 </header>
+}
 @if (view === 'home') {
   <main class="landing">
     <section class="landing-intro" aria-labelledby="landing-title">
@@ -93,6 +96,8 @@
       <a href="/?view=architecture">Open the architecture diagram</a>
     </section>
   </main>
+} @else if (view === 'articles') {
+  <ls-article [slug]="articleRoute?.[1] ?? null" />
 } @else if (!canRead()) {
   <main class="landing workspace-access">
     @if (sessionFailed()) {
@@ -116,12 +121,18 @@
 } @else {
 <div class="hub-shell" [class.sidebar-compact]="!sidebarOpen()" [class.testing-shell]="view === 'testing'">
     <aside class="workspace-sidebar" (keydown.escape)="closeSidebar($event)">
+      <button type="button" #sidebarToggle class="button workspace-nav-toggle" [class.icon-button]="!narrowWorkspace()"
+        [attr.aria-expanded]="sidebarOpen()" aria-controls="workspace-navigation" (click)="toggleSidebar()"
+        [hubTooltip]="narrowWorkspace() ? 'Workspace menu' : (sidebarOpen() ? 'Collapse workspace navigation' : 'Expand workspace navigation')">
+        <span class="material-icons-outlined" aria-hidden="true">{{ narrowWorkspace() ? (sidebarOpen() ? 'expand_less' : 'menu') : (sidebarOpen() ? 'first_page' : 'last_page') }}</span>
+        @if (narrowWorkspace()) { <span>Workspace menu</span> }
+      </button>
       <nav id="workspace-navigation" aria-label="Workspace navigation">
-        @for (group of navGroups; track group.label) {
+        @for (group of navGroups(); track group.label) {
           <p class="workspace-nav-label" [hidden]="!sidebarOpen()">{{ group.label }}</p>
           <ul [attr.aria-label]="group.label">
             @for (link of group.links; track link.view) {
-              <li><a [href]="'/?view=' + link.view" [attr.aria-current]="view === link.view ? 'page' : null"
+              <li><a [href]="pageUrl(link.view)" [attr.aria-current]="view === link.view ? 'page' : null"
                 [class.icon-button]="!sidebarOpen()" [hubTooltip]="link.label">
                 <span class="material-icons-outlined" aria-hidden="true">{{ link.icon }}</span>
                 <span [hidden]="!sidebarOpen()">{{ link.label }}</span>
@@ -130,17 +141,17 @@
           </ul>
         }
       </nav>
-      <button type="button" #sidebarToggle class="button icon-button workspace-nav-toggle"
-        [attr.aria-expanded]="sidebarOpen()" aria-controls="workspace-navigation" (click)="toggleSidebar()"
-        [hubTooltip]="sidebarOpen() ? 'Collapse workspace navigation' : 'Expand workspace navigation'">
-        <span class="material-icons-outlined" aria-hidden="true">{{ sidebarOpen() ? 'first_page' : 'last_page' }}</span>
-      </button>
     </aside>
 <main class="workspace-main">
   @if (view !== 'testing') {
     <div class="page-heading">
       <div>
-        @if (view === 'progress') {
+        @if (view === 'drive') {
+          <h1><span class="material-icons-outlined heading-icon" aria-hidden="true">folder_open</span><span>Drive</span></h1>
+          <p>Configure and test the Google Drive connection for your workspace.</p>
+        } @else if (view === 'logos') {
+          <h1><span>Client logos</span></h1>
+        } @else if (view === 'progress') {
           <h1><span class="material-icons-outlined heading-icon" aria-hidden="true">assignment</span><span>Plan &amp; progress</span></h1>
           <p>Sprint 1 executive summary, delivery milestones and next steps.</p>
         } @else if (view === 'operations') {
@@ -159,13 +170,25 @@
       </div>
       @if (view === 'catalogue' && canRegister()) {
         <a class="button icon-button tooltip-end primary" href="#register" hubTooltip="Register application"><span class="material-icons-outlined" aria-hidden="true">add</span></a>
+      } @else if (view === 'logos') {
+        <button type="button" class="button icon-button tooltip-end primary logo-page-add" aria-label="Add company" hubTooltip="Add company" (click)="logoManager()?.open()">
+          <span class="material-icons-outlined" aria-hidden="true">add</span>
+        </button>
       }
     </div>
   }
   @if (signOutFailed()) {
     <p role="alert">Sign-out failed. Try again.</p>
   }
-  @if (view === 'operations') {
+  @if (view === 'drive') {
+    <ls-drive />
+  } @else if (view === 'logos') {
+    @if (canManageLogos()) {
+      <ls-client-logos [workspace]="true" />
+    } @else {
+      <p role="status">You do not have permission to manage client logos.</p>
+    }
+  } @else if (view === 'operations') {
     <ls-operations [canRead]="canRead()" />
   } @else if (view === 'architecture') {
     <ls-architecture />
@@ -239,8 +262,11 @@
   } @else if (view === 'testing') {
     <section aria-labelledby="test-cases-heading">
       <header class="testing-heading">
-        <h1>Testing dashboard</h1>
-        <p>Sprint 1 · <time [attr.datetime]="testSnapshot.date">{{ testSnapshot.date | date:'d MMMM yyyy' }}</time></p>
+        <div>
+          <h1><span class="material-icons-outlined heading-icon" aria-hidden="true">fact_check</span><span>Testing dashboard</span></h1>
+          <p class="testing-description">Review Sprint 1 test results and find the evidence for each case.</p>
+          <p>Sprint 1 · <time [attr.datetime]="testSnapshot.date">{{ testSnapshot.date | date:'d MMMM yyyy' }}</time></p>
+        </div>
         <div class="progress-links">
           <a [href]="testSnapshot.notes + '#desktop-playwright-evidence--1-december-2026'">Playwright evidence</a>
           <a [href]="testSnapshot.notes">Full execution notes</a>

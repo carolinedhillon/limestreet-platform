@@ -1,0 +1,346 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T19:56:27.488781+00:00",
+  "title": "Design System: Limestreet Hub",
+  "extensions": {
+    "colorMeta": {
+      "workspace-divider": {
+        "role": "neutral",
+        "displayName": "Workspace divider",
+        "canonical": "#cfcdc9",
+        "tonalRamp": [
+          "#3e3e3c",
+          "#686664",
+          "#91908d",
+          "#cfcdc9",
+          "#dad8d5",
+          "#e4e2e0",
+          "#eeeeec",
+          "#f8f8f7"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#eee8de",
+        "tonalRamp": [
+          "#474643",
+          "#77746f",
+          "#a7a29b",
+          "#eee8de",
+          "#f2ede5",
+          "#f5f2ec",
+          "#f9f7f3",
+          "#fdfcfa"
+        ]
+      },
+      "control": {
+        "role": "neutral",
+        "displayName": "Control",
+        "canonical": "#dcd3c5",
+        "tonalRamp": [
+          "#423f3b",
+          "#6e6a62",
+          "#9a948a",
+          "#dcd3c5",
+          "#e4ddd2",
+          "#ebe6de",
+          "#f3f0eb",
+          "#faf9f7"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#172438",
+        "tonalRamp": [
+          "#070b11",
+          "#0c121c",
+          "#101927",
+          "#172438",
+          "#4a5464",
+          "#7b828e",
+          "#aeb2b9",
+          "#dfe0e3"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted",
+        "canonical": "#515863",
+        "tonalRamp": [
+          "#181a1e",
+          "#282c32",
+          "#393e45",
+          "#515863",
+          "#777d85",
+          "#9ca0a6",
+          "#c2c5c8",
+          "#e7e8e9"
+        ]
+      },
+      "nav": {
+        "role": "neutral",
+        "displayName": "Nav",
+        "canonical": "#152238",
+        "tonalRamp": [
+          "#060a11",
+          "#0a111c",
+          "#0f1827",
+          "#152238",
+          "#485364",
+          "#7a818e",
+          "#adb2b9",
+          "#dee0e3"
+        ]
+      },
+      "nav-text": {
+        "role": "neutral",
+        "displayName": "Nav text",
+        "canonical": "#efe6d8",
+        "tonalRamp": [
+          "#484541",
+          "#78736c",
+          "#a7a197",
+          "#efe6d8",
+          "#f3ece1",
+          "#f6f1e9",
+          "#f9f6f1",
+          "#fdfcfa"
+        ]
+      },
+      "nav-muted": {
+        "role": "neutral",
+        "displayName": "Nav muted",
+        "canonical": "#c5c1be",
+        "tonalRamp": [
+          "#3b3a39",
+          "#62605f",
+          "#8a8785",
+          "#c5c1be",
+          "#d2cfcc",
+          "#dedcda",
+          "#ebe9e8",
+          "#f7f6f6"
+        ]
+      },
+      "nav-current": {
+        "role": "neutral",
+        "displayName": "Nav current",
+        "canonical": "#2d3a50",
+        "tonalRamp": [
+          "#0e1118",
+          "#161d28",
+          "#1f2938",
+          "#2d3a50",
+          "#5b6576",
+          "#878f9b",
+          "#b6bac2",
+          "#e2e3e6"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Accent",
+        "canonical": "#26466e",
+        "tonalRamp": [
+          "#0b1521",
+          "#132337",
+          "#1b314d",
+          "#26466e",
+          "#566f8e",
+          "#8396ac",
+          "#b3becc",
+          "#e1e5eb"
+        ]
+      },
+      "accent-hover": {
+        "role": "primary",
+        "displayName": "Accent hover",
+        "canonical": "#1a3557",
+        "tonalRamp": [
+          "#08101a",
+          "#0d1a2c",
+          "#12253d",
+          "#1a3557",
+          "#4c617c",
+          "#7c8c9f",
+          "#afb8c4",
+          "#dfe3e7"
+        ]
+      },
+      "focus": {
+        "role": "neutral",
+        "displayName": "Focus",
+        "canonical": "#315991",
+        "tonalRamp": [
+          "#0f1b2c",
+          "#182c48",
+          "#223e66",
+          "#315991",
+          "#5e7ea9",
+          "#8aa0c0",
+          "#b7c5d8",
+          "#e2e8f0"
+        ]
+      },
+      "status-positive": {
+        "role": "neutral",
+        "displayName": "Status positive",
+        "canonical": "#184375",
+        "tonalRamp": [
+          "#071423",
+          "#0c223a",
+          "#112f52",
+          "#184375",
+          "#4b6c93",
+          "#7b94b0",
+          "#aebdcf",
+          "#dfe5ec"
+        ]
+      },
+      "status-negative": {
+        "role": "neutral",
+        "displayName": "Status negative",
+        "canonical": "#8c3030",
+        "tonalRamp": [
+          "#2a0e0e",
+          "#461818",
+          "#622222",
+          "#8c3030",
+          "#a55e5e",
+          "#bd8989",
+          "#d7b7b7",
+          "#efe2e2"
+        ]
+      },
+      "status-warning": {
+        "role": "neutral",
+        "displayName": "Status warning",
+        "canonical": "#74440e",
+        "tonalRamp": [
+          "#231404",
+          "#3a2207",
+          "#51300a",
+          "#74440e",
+          "#936d43",
+          "#b09476",
+          "#cebeab",
+          "#ece5dd"
+        ]
+      },
+      "status-progress": {
+        "role": "neutral",
+        "displayName": "Status progress",
+        "canonical": "#554084",
+        "tonalRamp": [
+          "#1a1328",
+          "#2a2042",
+          "#3b2d5c",
+          "#554084",
+          "#7a6a9f",
+          "#9e92b9",
+          "#c4bcd4",
+          "#e7e4ee"
+        ]
+      },
+      "status-neutral": {
+        "role": "neutral",
+        "displayName": "Status neutral",
+        "canonical": "#515863",
+        "tonalRamp": [
+          "#181a1e",
+          "#282c32",
+          "#393e45",
+          "#515863",
+          "#777d85",
+          "#9ca0a6",
+          "#c2c5c8",
+          "#e7e8e9"
+        ]
+      }
+    },
+    "breakpoints": [
+      {
+        "name": "workspace-sidebar",
+        "value": "47rem"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary action",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Apply the current batch or upload task.",
+      "html": "<button class=\"ds-btn-primary\"><span class=\"ds-icon\" aria-hidden=\"true\">arrow_upward</span><span>Save all</span></button>",
+      "css": ".ds-btn-primary { display:inline-flex;align-items:center;gap:.45rem;background:#26466e;color:#efe6d8;border:0;border-radius:.25rem;min-height:2.75rem;padding-inline:.75rem;font:650 .875rem system-ui;cursor:pointer; }.ds-btn-primary:hover{background:#1a3557}.ds-btn-primary:focus-visible{outline:3px solid #315991;outline-offset:3px}"
+    },
+    {
+      "name": "Icon action",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "A familiar icon-only manage or close action with an accessible name and tooltip.",
+      "html": "<button class=\"ds-icon-action\" aria-label=\"Manage logos\" title=\"Manage logos\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7.1 7.1 0 0 0-1.62-.94L14.39 2.8a.49.49 0 0 0-.49-.42h-3.84a.49.49 0 0 0-.49.42l-.36 2.54c-.59.24-1.13.56-1.62.94l-2.39-.96a.5.5 0 0 0-.61.22L2.67 9.84a.5.5 0 0 0 .12.64l2.03 1.58c-.05.31-.09.63-.09.94s.03.63.08.94l-2.02 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.23.4.31.61.22l2.39-.96c.5.38 1.04.7 1.62.94l.36 2.54c.04.24.25.42.49.42h3.84c.24 0 .45-.18.49-.42l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.09.48.01.61-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.02-1.58zM12 15.5A3.5 3.5 0 1 1 12 8a3.5 3.5 0 0 1 0 7.5z\" fill=\"currentColor\"/></svg></button>",
+      "css": ".ds-icon-action{width:2.75rem;height:2.75rem;display:grid;place-items:center;border:0;border-radius:.25rem;background:#dcd3c5;color:#172438;cursor:pointer}.ds-icon-action svg{width:1.25rem;height:1.25rem}.ds-icon-action:hover{background:#cfc3b3}.ds-icon-action:focus-visible{outline:3px solid #315991;outline-offset:3px}"
+    },
+    {
+      "name": "Text field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "A labelled settings field.",
+      "html": "<label>Company name <input type=\"text\" value=\"Lockton\"></label>",
+      "css": "label{display:grid;gap:.25rem;font:650 .875rem system-ui;color:#172438}input{background:#dcd3c5;color:#172438;border:0;border-radius:.25rem;padding:.45rem .625rem;min-height:2.625rem;box-sizing:border-box;font:1rem system-ui}input:focus-visible{outline:3px solid #315991;outline-offset:3px}"
+    },
+    {
+      "name": "Client logo strip",
+      "kind": "custom",
+      "refersTo": "client-logo-strip",
+      "description": "A borderless public row of uploaded logos with no repeated headings or company-name text.",
+      "html": "<ul class=\"ds-logo-strip\"><li><span>Logo</span></li><li><span>Logo</span></li><li><span>Logo</span></li></ul>",
+      "css": ".ds-logo-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1.25rem 1rem;margin:0;padding:1.75rem 0 0;border-top:1px solid #cfcdc9;list-style:none}.ds-logo-strip li{min-height:3.5rem;display:grid;place-items:center;background:#eee8de;color:#515863;font:650 .875rem system-ui}@media(max-width:700px){.ds-logo-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}"
+    },
+    {
+      "name": "Upload disclosure",
+      "kind": "custom",
+      "refersTo": "upload-disclosure",
+      "description": "A collapsed one-company upload workflow that appears only when needed.",
+      "html": "<details class=\"ds-disclosure\"><summary><span aria-hidden=\"true\">+</span> Upload assets for one company</summary><div>Full logo and favicon file controls</div></details>",
+      "css": ".ds-disclosure{border-top:1px solid #cfcdc9}.ds-disclosure summary{display:flex;align-items:center;gap:.5rem;min-height:2.75rem;font:700 .875rem system-ui;cursor:pointer}.ds-disclosure summary::-webkit-details-marker{display:none}.ds-disclosure div{padding:.75rem 0;color:#515863;font:.875rem system-ui}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Quiet Ledger",
+    "overview": "Limestreet uses warm paper surfaces, navy navigation, compact typography, and quiet tonal changes for a desktop enterprise workspace. The system favors flat hierarchy, visible content, and familiar controls over ornament. Dense tools become usable through stable spacing and clear grouping rather than cards, shadows, or decorative effects.",
+    "keyCharacteristics": [
+      "Flat paper and control surfaces separated by lines and spacing.",
+      "Familiar system typography and compact 44px controls.",
+      "Icon-only actions only when the icon and tooltip communicate the action clearly.",
+      "One primary action per batch or upload workflow."
+    ],
+    "rules": [
+      {
+        "name": "The Quiet Text Rule",
+        "body": "Use the smallest type scale that preserves hierarchy. Repeated headings, labels, and explanatory copy are omitted when the surrounding structure already makes the task clear.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Surface Rule",
+        "body": "Routine sections do not need cards or shadows. Dialogs use a divider-backed paper surface and one backdrop; state is conveyed through text, borders, and the primary action.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Keep the public client strip visually quiet: logos only, with generous but equal spacing.",
+      "Use icon-only controls only for familiar actions and pair them with a tooltip and accessible name.",
+      "Collapse secondary one-off controls until they are needed.",
+      "Show one clear primary action for the current task."
+    ],
+    "donts": [
+      "Add a public heading or repeat company names when logos already communicate the company.",
+      "Place fetch, reconnect, edit, and save controls together at the same level.",
+      "Avoid raised cards for routine workspace sections.",
+      "Avoid relying on colour alone for status."
+    ]
+  }
+}

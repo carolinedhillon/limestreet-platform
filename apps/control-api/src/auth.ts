@@ -15,7 +15,7 @@ type Permission =
   'connector:manage' | 'execution:submit' | 'execution:worker' | 'execution:audit' |
   'agent:manage' | 'ai:use' | 'ai:manage' | 'marketplace:manage' | 'external:manage';
 type Access = Permission | 'public';
-type ReturnView = 'progress' | 'releases' | 'testing' | 'operations' | 'architecture';
+type ReturnView = 'progress' | 'releases' | 'testing' | 'operations' | 'architecture' | 'drive' | 'logos';
 type PendingLogin = { state: string; nonce: string; verifier: string; expiresAt: number; progress?: boolean; view?: ReturnView };
 type Member = { permissions: Permission[]; expiresAt: number; displayName?: string };
 
@@ -27,7 +27,7 @@ declare module 'express-session' {
 }
 
 function isReturnView(view: unknown): view is ReturnView {
-  return view === 'progress' || view === 'releases' || view === 'testing' || view === 'operations' || view === 'architecture';
+  return view === 'progress' || view === 'releases' || view === 'testing' || view === 'operations' || view === 'architecture' || view === 'drive' || view === 'logos';
 }
 
 const policy = Symbol('route-access');

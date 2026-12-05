@@ -1,0 +1,121 @@
+@if (workspace()) {
+  @if (connectionReturnError()) {
+    <p class="logo-section-error" role="alert">{{ connectionReturnError() }}
+      <button type="button" class="button" (click)="connect()">Connect again</button>
+    </p>
+  }
+  @if (error()) { <p role="alert">{{ error() }}</p> }
+  @if (notice()) { <p role="status">{{ notice() }}</p> }
+
+  <ul class="workspace-logo-list logo-card-view" aria-label="Client logo records">
+    @for (client of clients(); track client.id) {
+      <li>
+        <div class="workspace-logo-preview">
+          @if (client.hasLogo) {
+            <img [src]="logoUrl(client)" [alt]="client.name" (error)="imageFailed($event)">
+          } @else {
+            <span class="material-icons-outlined" aria-hidden="true">business</span>
+          }
+        </div>
+        <div class="workspace-logo-copy">
+          <strong [hubTooltip]="client.website ? 'Website: ' + client.website : 'No website saved'">{{ client.name }}</strong>
+        </div>
+        <div class="workspace-logo-actions">
+          @if (deleteConfirmId() === client.id) {
+            <span>Remove {{ client.name }}?</span>
+            <button type="button" class="button" [disabled]="busy()" (click)="cancelDelete()">Cancel</button>
+            <button type="button" class="button primary" [disabled]="busy()" (click)="remove(client)">Remove</button>
+          } @else {
+            <button type="button" class="button icon-button tooltip-end" [disabled]="busy()" [attr.aria-label]="'Edit ' + client.name" [hubTooltip]="'Edit ' + client.name" (click)="edit(client)">
+              <span class="material-icons-outlined" aria-hidden="true">edit</span>
+            </button>
+            <button type="button" class="button icon-button tooltip-end" [disabled]="busy()" [attr.aria-label]="'Remove ' + client.name" [hubTooltip]="'Remove ' + client.name" (click)="confirmDelete(client)">
+              <span class="material-icons-outlined" aria-hidden="true">delete</span>
+            </button>
+          }
+        </div>
+      </li>
+    } @empty {
+      <li class="workspace-logo-empty">No client logo records yet.</li>
+    }
+  </ul>
+} @else {
+  <div class="client-logo-section" aria-label="Client companies">
+    @if (error()) { <p role="alert">{{ error() }} <button type="button" (click)="load()">Retry</button></p> }
+    @if (notice()) { <p role="status">{{ notice() }}</p> }
+    <ul class="logo-list">
+      @for (client of clients(); track client.id) {
+        @if (client.hasLogo) {
+          <li><img [src]="logoUrl(client)" [alt]="client.name" (error)="imageFailed($event)"></li>
+        }
+      }
+    </ul>
+  </div>
+}
+@if (workspace()) {
+  <dialog #manager class="logo-editor-dialog" aria-labelledby="logo-editor-title" (close)="editorOpen.set(false)">
+    <div class="logo-editor-header">
+      <h2 id="logo-editor-title">{{ selectedId ? 'Edit company' : 'Add company' }}</h2>
+      <button type="button" class="button icon-button" [disabled]="busy()" aria-label="Close" (click)="closeEditor()">
+        <span class="material-icons-outlined" aria-hidden="true">close</span>
+      </button>
+    </div>
+
+    <form class="logo-editor-form" (ngSubmit)="save()">
+      <div class="logo-editor-fields">
+        <label>Company name
+          <input name="companyName" [(ngModel)]="name" maxlength="120" required>
+        </label>
+        <div class="logo-editor-website">
+          <label for="logo-company-website">Company website</label>
+          <div class="logo-editor-website-row">
+            <input id="logo-company-website" name="website" type="url" [(ngModel)]="website" (ngModelChange)="websiteChanged()" placeholder="https://example.com">
+            <button type="button" class="button icon-button tooltip-end" [disabled]="busy() || !website" (click)="findCandidates()" aria-label="Fetch assets" hubTooltip="Fetch assets">
+              <span class="material-icons-outlined" aria-hidden="true">image_search</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="logo-editor-previews">
+        <div>
+          <strong>Full logo</strong>
+          @if (file) {
+            <span class="logo-editor-empty">{{ file.name }}</span>
+          } @else if (candidate) {
+            <img [src]="previewUrl(candidate)" alt="Full logo preview">
+          } @else {
+            <span class="logo-editor-empty">No logo selected</span>
+          }
+          <label class="button icon-button logo-editor-upload-button tooltip-end" aria-label="Upload logo" hubTooltip="Upload logo">
+            <span class="material-icons-outlined" aria-hidden="true">add_photo_alternate</span>
+            <input #logoFile type="file" accept="image/png,image/jpeg,image/webp" (change)="selectFile($event)">
+          </label>
+        </div>
+        <div>
+          <strong>Favicon</strong>
+          @if (faviconFile) {
+            <span class="logo-editor-empty">{{ faviconFile.name }}</span>
+          } @else if (faviconCandidate()) {
+            <img [src]="previewUrl(faviconCandidate())" alt="Favicon preview">
+          } @else {
+            <span class="logo-editor-empty">No favicon selected</span>
+          }
+          <label class="button icon-button logo-editor-upload-button tooltip-end" aria-label="Upload favicon" hubTooltip="Upload favicon">
+            <span class="material-icons-outlined" aria-hidden="true">add_photo_alternate</span>
+            <input #faviconFileInput type="file" accept="image/png,image/jpeg,image/webp,image/x-icon,.ico" (change)="selectFavicon($event)">
+          </label>
+        </div>
+      </div>
+
+      @if (busy()) { <p role="status">Saving logo assets…</p> }
+      <div class="logo-editor-actions">
+        <button type="button" class="button" [disabled]="busy()" (click)="closeEditor()">Cancel</button>
+        <button type="submit" class="button primary icon-action" [disabled]="busy() || !name.trim() || (!file && !faviconFile && !candidate && !faviconCandidate())" aria-label="Save company assets">
+          <span class="material-icons-outlined" aria-hidden="true">cloud_upload</span>
+          <span>Save assets</span>
+        </button>
+      </div>
+    </form>
+  </dialog>
+}

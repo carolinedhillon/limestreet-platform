@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import { Body, Controller, DynamicModule, Get, Header, Module, Post, Req, Res } from '@nestjs/common';
 import { APP_GUARD, NestFactory } from '@nestjs/core';
 import type { Request, Response } from 'express';
+import { json } from 'express';
 import { AccessGuard, access, Identity } from './auth';
 import { OperationsController } from './operations';
 import { Registry, validateRegistration } from './registry';
@@ -12,7 +13,9 @@ import { ExecutionBroker, ExecutionController } from './execution';
 import { LocalAgent, LocalAgentController } from './local-agent';
 import { AiGateway, AiGatewayController } from './ai-gateway';
 import { Marketplace, MarketplaceController } from './marketplace';
+import { DriveConnections, DriveController, GoogleDriveClient } from './google-drive';
 import { ExternalAccess, ExternalAccessController } from './external-access';
+import { ClientLogos, ClientLogosController } from './client-logos';
 
 @Controller('api/v1')
 class RegistryController {
@@ -68,8 +71,8 @@ class AuthController {
 }
 
 @Module({
-  controllers: [RegistryController, AuthController, ReleasesController, OperationsController, ConnectorsController, ExecutionController, LocalAgentController, AiGatewayController, MarketplaceController, ExternalAccessController],
-  providers: [Registry, Identity, Publishing, ConnectorRegistry, ExecutionBroker, LocalAgent, AiGateway, Marketplace, ExternalAccess, { provide: APP_GUARD, useClass: AccessGuard }],
+  controllers: [RegistryController, AuthController, ReleasesController, OperationsController, ConnectorsController, ExecutionController, LocalAgentController, AiGatewayController, MarketplaceController, ExternalAccessController, DriveController, ClientLogosController],
+  providers: [Registry, Identity, Publishing, ConnectorRegistry, ExecutionBroker, LocalAgent, AiGateway, Marketplace, ExternalAccess, DriveConnections, GoogleDriveClient, ClientLogos, { provide: APP_GUARD, useClass: AccessGuard }],
 })
 class AppModule {
   static register(store?: ReleaseStore): DynamicModule {
@@ -82,6 +85,7 @@ class AppModule {
 
 export async function createApp(store?: ReleaseStore) {
   const app = await NestFactory.create(AppModule.register(store), { abortOnError: false });
+  app.use('/api/v1/client-logos', json({ limit: '3mb' }));
   await app.get(Identity).configure(app);
   return app;
 }

@@ -19,9 +19,13 @@ npm run db:migrate
 npm run db:seed
 ```
 
-Run `npm run dev:api` and `npm run dev:hub` in separate terminals. The [landing page](http://127.0.0.1:4200) links to the [Hub catalogue](http://127.0.0.1:4200/?view=catalogue), which proxies `/api/**` to the [Control API](http://127.0.0.1:3000/api/v1/health). Both bind to loopback. The seed command adds Discussion Studio and can be rerun safely. Registered applications persist in the database across API restarts; `docker compose down` keeps the database volume.
+On macOS, run `./start.sh` from the platform directory to start the Control API and Hub in separate Terminal windows. Make sure new Terminal windows use the Node.js version required by `package.json`. Press Ctrl+C in either window to stop its server. To launch manually, run `npm run dev:api` and `npm run dev:hub` in separate terminals.
+
+The [landing page](http://127.0.0.1:4200) links to the [Hub catalogue](http://127.0.0.1:4200/?view=catalogue), which proxies `/api/**` to the [Control API](http://127.0.0.1:3000/api/v1/health). Both bind to loopback. The seed command adds Discussion Studio and can be rerun safely. Registered applications persist in the database across API restarts; `docker compose down` keeps the database volume.
 
 To use an existing PostgreSQL server, configure `DATABASE_URL` or the standard `PGHOST`, `PGPORT`, `PGUSER`, `PGDATABASE` and `PGPASSWORD` variables in your shell or `.env`, then run the migration and optional seed commands. The example environment selects unauthenticated loopback development mode. Use it with development data and keep both listeners on loopback.
+
+With `AUTH_MODE=local` in `.env`, open the catalogue directly. The Control API grants the local development session automatically. If the Hub says it could not check your access, check that PostgreSQL is running and that the Control API started successfully. Open the [local session endpoint](http://127.0.0.1:4200/api/v1/auth/session) through the Hub to confirm it reports `"mode":"local"` and `"signedIn":true`.
 
 The public landing page is available without a session. In OIDC mode, the **Sign in to workspace** link opens the sign-in screen for anonymous visitors. Workspace pages require the catalogue read grant. The top bar shows the account name when the identity provider supplies it. Loopback mode shows **Local development**.
 
@@ -32,6 +36,56 @@ The public landing page is available without a session. In OIDC mode, the **Sign
 - Use the button at the bottom edge of the desktop sidebar to switch the workspace sidebar between full labels and a slim icon rail. [Testing](http://127.0.0.1:4200/?view=testing), [Releases](http://127.0.0.1:4200/?view=releases), and [Architecture](http://127.0.0.1:4200/?view=architecture) are in the sidebar. Testing lays its five groups out in a single horizontal row that scrolls when needed. Architecture shows the platform request path and the independent app release path. The top search bar finds workspace pages or opens the catalogue with a matching name or ID filter.
 
 Operations shows the local API checkout commit captured at startup, working tree status, and the process start time. The local checkout is a development run. Release archives include a build timestamp and source commit when available. To surface deployment metadata for a packaged release, supply `LIMESTREET_REVISION` and `LIMESTREET_DEPLOYED_AT` at deployment time. Use a UTC ISO timestamp, for example `2026-12-01T09:00:00Z`. The cockpit reports unrecorded fields and keeps the runtime start time separate.
+
+## Google Drive
+
+In local development, open **Drive** from the sidebar to choose a service account JSON key and enter the base folder link or ID. **Test connection** verifies the key, checks that the folder exists and is readable, and asks Google to list its contents. **Save connection** applies the tested settings until the Control API restarts. The startup defaults come from `GOOGLE_DRIVE_LIST_FOLDER_ID` and `GOOGLE_DRIVE_KEY_FILE` in the ignored `.env` file.
+
+### Publish articles from Drive
+
+The Hub lists public articles at `/articles`. Each Drive article is rendered from its current Google Drive YAML at `/articles/<slug>`. Configure `GOOGLE_DRIVE_ARTICLES` as a JSON array of entries with a unique lowercase hyphenated `slug`, an index `title`, and a Google Drive `fileId`. Share each file with the configured service account and restart the Control API after changing the catalogue. Edits to the source YAML appear on reload. The old `GOOGLE_DRIVE_ARTICLE_FILE_ID` setting remains supported for the month-end close article when the catalogue is absent.
+
+The public `/articles/offerings` page includes a built-in overview of services, clients and team. In local development, set `LOCAL_OFFERINGS_CLIENTS` in the ignored `.env` file to a JSON object mapping organisations to their contacts and restart the API. Shared deployments omit this local directory. To manage the whole page in Drive, register a YAML file under the `offerings` slug. It takes precedence over the built-in overview. A section-based article uses this format:
+
+```yaml
+title: Our services
+subtitle: How we help finance teams.
+sections:
+  - id: services
+    heading: Services
+    body: Our work covers planning and delivery.
+    entries:
+      - label: Strategy
+        text: Compare options and build a business case.
+```
+
+For a layout like **Key offerings**, **Clients**, **Team** or **Alliances**, set the section’s `layout` to `columns`. Desktop sections default to four columns. Set `columns` to an integer from one to five to choose a different count. Each entry uses `label` for its title, `text` for its description and `icon` for a Material Icons Outlined name. Use an optional `differentiators` list for bullet points. Existing entries with a single `differentiator` string display it as one bullet.
+
+The client logo row is public and its company names and Drive file associations are stored in PostgreSQL. Apply migrations with `npm run db:migrate`. Set `GOOGLE_DRIVE_LOGOS_FOLDER_ID` to the destination folder ID and share that folder with the configured service account as Viewer so the API can serve the images without making the Drive folder public. Administrators with `connector:manage` can use **Manage logos** on the offerings page to add a company, upload a PNG, JPEG or WebP (up to 2 MB), or find and select a candidate from an HTTPS company website. Only use logos you have permission to publish. The website search may not find images on sites that load them dynamically, use SVG, or block automated requests; upload an image instead.
+
+Uploads to an existing My Drive folder use a separate Google OAuth connection. Enable the Google Drive API and create an OAuth **Web application** client. Register `<Hub origin>/api/v1/client-logos/callback` as an authorized redirect URI (for example, `http://127.0.0.1:4200/api/v1/client-logos/callback` for that local Hub address). If the consent app is in testing, add the Google account as a test user. Download the client JSON to `keys/client_secret.apps.googleusercontent.com.json` (ignored by Git), or point `GOOGLE_DRIVE_LOGOS_CLIENT_FILE` at it. Alternatively, configure `GOOGLE_DRIVE_LOGOS_CLIENT_ID` and `GOOGLE_DRIVE_LOGOS_CLIENT_SECRET` on the API server; these take precedence. Restart the API after changing either. In the logo manager, select **Sign in with Google** and use an account that can edit the folder. Google requests full Drive access for this connection; tokens are kept in memory and must be reconnected after the API restarts. Replacing a logo creates a new file in the folder; the old file is not deleted. A Drive-hosted offerings article needs a section with `id: clients` for the logo row to appear.
+
+The built-in offerings page can also display a local research note. Set `LOCAL_OFFERINGS_RESEARCH` in the ignored `.env` file to a JSON object with `heading`, `body`, a `bullets` array of strings and a `sources` array of objects with a `label` and an HTTPS `url`. Restart the local API after changing the note. Shared deployments omit it.
+
+### Connect with Google OAuth
+
+1. In Google Cloud, enable the Google Drive API and create a Google OAuth client of type **Web application**. If the consent app is in testing, add your Google account as a test user.
+2. Open **Drive** in the Hub sidebar and copy the displayed redirect URI into the OAuth client's authorized redirect URIs. For example, use `http://localhost:4200/api/v1/drive/callback` when opening the Hub on localhost.
+3. Enter the client ID and client secret in Drive, select **Connect Google Drive**, then approve read-only metadata access with Google.
+
+Drive lists files visible to the authorized account, with links when Google supplies them. The API keeps credentials in memory for the browser connection, which lasts up to eight hours and ends when the API restarts. The same-origin routes under `/api/v1/drive` expose connection status, connect, callback, list and disconnect operations to authorized Hub clients. Disconnect clears the local connection. To revoke consent with Google, use your Google Account settings.
+
+See [Google's OAuth web application setup](https://developers.google.com/identity/protocols/oauth2/web-server) and the [Drive connection ADR](docs/adr/0018-google-drive.md).
+
+### Upload a local file with a service account
+
+Run `npm ci` from the platform directory to install the official `@googleapis/drive` SDK. Set `GOOGLE_DRIVE_KEY_FILE` to the path of your downloaded service account key, or use the default `key.json` in the platform directory. Give the service account permission to add files in the destination Google Workspace Shared Drive.
+
+```sh
+GOOGLE_DRIVE_KEY_FILE="/path/to/key.json" npm run drive:upload -- "/path/to/file.pdf" SHARED_DRIVE_FOLDER_ID
+```
+
+Pass the destination folder ID directly, or configure `GOOGLE_DRIVE_UPLOAD_FOLDER_ID` in the shell. The upload prints the new file's ID and metadata. A folder shared from an individual's My Drive does not provide the pooled storage needed by a service account. See [Google's Shared Drives overview](https://developers.google.com/workspace/drive/api/guides/about-shareddrives).
 
 ## Provision a local app repository
 
