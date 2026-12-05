@@ -1,6 +1,6 @@
 import { ServiceUnavailableException } from '@nestjs/common';
 
-export const offeringsEntry = { slug: 'offerings', title: 'Offerings' };
+export const offeringsEntry = { slug: 'offerings', title: 'AI-driven enterprise solutions' };
 
 function clientContacts(value?: string): { label: string; text: string; icon: string }[] {
   if (!value) return [];
@@ -38,6 +38,7 @@ export function offeringsArticle(localContacts?: string, localResearch?: string)
     article: {
       title: offeringsEntry.title,
       titleHidden: true,
+      subtitle: 'We help enterprise finance and data teams put AI-driven solutions into production, on the platforms they already run.',
       sections: [
         {
           id: 'offerings', heading: 'Services', headingHidden: true, icon: 'work_outline', layout: 'columns',
@@ -81,9 +82,27 @@ export function offeringsArticle(localContacts?: string, localResearch?: string)
           ],
         },
         {
+          id: 'applications', heading: 'Applications', icon: 'apps', layout: 'logos',
+          body: 'Platforms and applications our teams work with on finance and data projects.',
+          entries: [
+            { label: 'Oracle', logo: 'oracle' },
+            { label: 'Databricks', logo: 'databricks' },
+            { label: 'Snowflake', logo: 'snowflake' },
+            { label: 'Microsoft Azure', logo: 'azure' },
+            { label: 'AWS', logo: 'aws' },
+            { label: 'Google Cloud', logo: 'google-cloud' },
+            { label: 'GitHub', logo: 'github' },
+            { label: 'Jira', logo: 'jira' },
+            { label: 'Confluence', logo: 'confluence' },
+            { label: 'SharePoint', logo: 'sharepoint' },
+            { label: 'ServiceNow', logo: 'servicenow' },
+            { label: 'VS Code', logo: 'vscode' },
+          ],
+        },
+        {
           id: 'clients', heading: 'Clients', icon: 'business', layout: 'columns',
           columns: Math.min(clients.length, 5) || undefined,
-          body: 'Public client logos, followed by contacts kept local to this installation.',
+          body: 'Organisations we have worked with, and the people who lead those relationships.',
           entries: clients,
         },
         {

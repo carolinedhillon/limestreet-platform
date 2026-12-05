@@ -22,6 +22,7 @@ class Hub implements OnInit {
   readonly appRoute = /^\/apps\/([a-z0-9-]+)\/?$/.exec(window.location.pathname);
   readonly view = this.getView();
   readonly publicPage = !!findPage(this.view)?.public;
+  readonly standalonePage = this.view === 'landing';
   readonly session = this.store.session;
   readonly sessionFailed = this.store.failed;
   readonly canRead = this.store.canRead;
@@ -60,17 +61,27 @@ class Hub implements OnInit {
 
   private getView() {
     if (this.appRoute) return 'home';
-    if (window.location.pathname === '/') {
+    const { pathname, search, hash } = window.location;
+    if (/^\/landing\/?$/.test(pathname)) return 'landing';
+    if (/^\/articles\/offerings\/?$/.test(pathname)) {
+      window.history.replaceState(null, '', '/landing' + search + hash);
+      return 'landing';
+    }
+    if (/^\/limestreet\/?$/.test(pathname)) return 'home';
+    if (pathname === '/') {
       // Links from before top-level page URLs used /?view=<page>.
-      const params = new URLSearchParams(window.location.search);
+      const params = new URLSearchParams(search);
       const legacy = findPage(params.get('view') ?? undefined);
-      if (!legacy) return 'home';
+      if (!legacy) {
+        window.history.replaceState(null, '', '/limestreet' + search + hash);
+        return 'home';
+      }
       params.delete('view');
       const rest = params.toString();
-      window.history.replaceState(null, '', '/' + legacy.path + (rest ? '?' + rest : '') + window.location.hash);
+      window.history.replaceState(null, '', '/' + legacy.path + (rest ? '?' + rest : '') + hash);
       return legacy.path;
     }
-    return matchPage(window.location.pathname)?.path ?? 'home';
+    return matchPage(pathname)?.path ?? 'home';
   }
 
   toggleSidebar() {
@@ -122,7 +133,7 @@ class Hub implements OnInit {
     this.signOutFailed.set(false);
     this.signingOut.set(true);
     this.http.post('/api/v1/auth/logout', null).subscribe({
-      next: () => window.location.replace('/'),
+      next: () => window.location.replace('/limestreet'),
       error: () => {
         this.signOutFailed.set(true);
         this.signingOut.set(false);

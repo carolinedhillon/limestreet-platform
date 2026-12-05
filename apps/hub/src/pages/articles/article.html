@@ -1,10 +1,12 @@
 <main class="article-layout">
   @if (content(); as article) {
-    <article class="article-reader" aria-labelledby="article-title">
+    <article class="article-reader" [class.article-landing]="slug() === 'offerings'" aria-labelledby="article-title">
       <header class="article-intro">
-        <a class="article-back" [href]="builder() ? '/studio' : '/articles'">
-          <span class="material-icons-outlined" aria-hidden="true">arrow_back</span>All articles
-        </a>
+        @if (slug() !== 'offerings' || builder()) {
+          <a class="article-back" [href]="builder() ? '/studio' : '/articles'">
+            <span class="material-icons-outlined" aria-hidden="true">arrow_back</span>All articles
+          </a>
+        }
         @if (builder()) {
           <p class="article-builder" role="note">
             <span>Builder preview</span>
@@ -14,8 +16,15 @@
             }
           </p>
         }
-        <h1 id="article-title" [class.visually-hidden]="article.titleHidden"><span>{{ article.title }}</span></h1>
+        <h1 id="article-title" [class.visually-hidden]="article.titleHidden && slug() !== 'offerings'"><span>{{ article.title }}</span></h1>
         @if (article.subtitle) { <p class="subtitle">{{ article.subtitle }}</p> }
+        @if (slug() === 'offerings') {
+          <ul class="offer-capsules" aria-hidden="true">
+            @for (entry of article.sections?.[0]?.entries ?? []; track entry.label; let i = $index) {
+              <li [style.--lift]="i % 2 ? '14px' : '0px'"><span class="material-icons-outlined">{{ entry.icon }}</span>{{ entry.label }}</li>
+            }
+          </ul>
+        }
       </header>
 
       @if (contents().length) {
@@ -50,7 +59,7 @@
                   <h3>Local only</h3>
                   <dl class="editorial-list">
                     @for (entry of section.entries; track entry.label) {
-                      <div><dt>{{ entry.label }}</dt><dd>{{ entry.text }}</dd></div>
+                      <div><dt><span class="headshot" aria-hidden="true"></span>{{ entry.label }}</dt><dd>{{ entry.text }}</dd></div>
                     }
                   </dl>
                 </div>
@@ -60,7 +69,16 @@
               <ul>@for (bullet of section.bullets; track $index) { <li>{{ bullet }}</li> }</ul>
             }
             @if (!(slug() === 'offerings' && section.id === 'clients')) {
-              @if (section.layout === 'columns' && section.entries?.length) {
+              @if (section.layout === 'logos' && section.entries?.length) {
+                <ul class="app-logos">
+                  @for (entry of section.entries; track entry.label) {
+                    <li>
+                      <img [src]="'/assets/brands/' + entry.logo + '.svg'" alt="" width="120" height="40">
+                      <span>{{ entry.label }}</span>
+                    </li>
+                  }
+                </ul>
+              } @else if (section.layout === 'columns' && section.entries?.length) {
                 <ul class="offering-columns" [style.--column-count]="section.columns">
                   @for (entry of section.entries; track $index) {
                     <li>

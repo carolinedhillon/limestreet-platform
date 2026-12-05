@@ -2,7 +2,7 @@
 <div class="lp">
   <header class="lp-bar">
     <div class="lp-wrap lp-bar-inner">
-      <a class="lp-brand" href="/">
+      <a class="lp-brand" href="/limestreet">
         <img src="assets/logo.svg?v=transparent" width="36" height="36" alt="">
         <span>{{ c.footer.name }}</span>
       </a>
@@ -13,7 +13,7 @@
   @if (page(); as current) {
   <main class="lp-app">
     <div class="lp-wrap lp-app-wrap">
-      <a class="lp-back" href="/#lp-examples"><span class="material-icons-outlined" data-icon="arrow_back" aria-hidden="true"></span>{{ c.examples.backLabel }}</a>
+      <a class="lp-back" href="/limestreet#lp-examples"><span class="material-icons-outlined" data-icon="arrow_back" aria-hidden="true"></span>{{ c.examples.backLabel }}</a>
       @if (current === 'missing') {
         <h1>{{ c.examples.notFound.title }}</h1>
         <p class="lp-app-intro">{{ c.examples.notFound.text }}</p>

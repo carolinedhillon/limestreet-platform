@@ -26,9 +26,9 @@ type ArticleContent = {
     body?: string;
     bullets?: string[];
     sources?: { label: string; url: string }[];
-    layout?: 'columns';
+    layout?: 'columns' | 'logos';
     columns?: number;
-    entries?: { label: string; text: string; icon?: string; differentiators?: string[]; differentiator?: string }[];
+    entries?: { label: string; text?: string; logo?: string; icon?: string; differentiators?: string[]; differentiator?: string }[];
   }[];
   illustrative_response?: string;
   core_message?: string;

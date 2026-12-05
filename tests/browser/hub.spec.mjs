@@ -38,9 +38,9 @@ test('PW-01 public landing offers one sign-in path and the platform diagram', as
     apiRequests.push(path);
     return path === '/api/v1/client-logos' ? route.fulfill({ json: [] }) : route.abort();
   });
-  await page.goto('/');
+  await page.goto('/limestreet');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Your connected platform/);
-  const links = page.locator('a[href]:not([href="/"])');
+  const links = page.locator('a[href]:not([href="/limestreet"])');
   await expect(links).not.toHaveCount(0);
   for (const href of await links.evaluateAll(anchors => anchors.map(anchor => anchor.getAttribute('href')))) {
     expect(href).toMatch(/^(\/catalogue|\/apps\/[a-z0-9-]+)$/);
@@ -59,7 +59,7 @@ test('PW-01 public landing offers one sign-in path and the platform diagram', as
 
 test('PW-01b each application card opens its own page', async ({ page }) => {
   await page.route('**/api/v1/**', route => route.abort());
-  await page.goto('/');
+  await page.goto('/limestreet');
   await page.getByRole('link', { name: 'Finance Assure' }).click();
   await expect(page).toHaveURL(/\/apps\/finance-assure$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Finance Assure');
@@ -453,7 +453,7 @@ test('PW-07 workspace requires a session and catalogue access', async ({ page },
     return route.abort();
   });
 
-  await page.goto('/');
+  await page.goto('/limestreet');
   await page.getByRole('banner').getByRole('link', { name: 'Sign in' }).click();
   await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toHaveAttribute('href', '/api/v1/auth/login?view=catalogue');
   for (const view of ['catalogue', 'progress', 'operations', 'testing', 'releases', 'architecture']) {
@@ -484,7 +484,7 @@ test('PW-07 workspace requires a session and catalogue access', async ({ page },
   await saveEvidence(page, testInfo, 'hub-signed-in-user');
 
   await signOut.click();
-  await expect(page).toHaveURL('/');
+  await expect(page).toHaveURL('/limestreet');
   await expect(topbar.getByText('Morgan Lee')).toHaveCount(0);
   await expect(signOut).toHaveCount(0);
 });

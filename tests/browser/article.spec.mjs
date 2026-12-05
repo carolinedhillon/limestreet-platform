@@ -49,8 +49,8 @@ test('offerings show bulleted differentiators and each section fits on one deskt
   await page.route('**/api/v1/drive/articles/offerings', route => route.fulfill({ json: payload }));
   await page.goto('/articles/offerings');
 
-  await expect(page.getByRole('heading', { name: 'Offerings', level: 1 })).toHaveClass(/visually-hidden/);
-  await expect(page.locator('.article-intro .subtitle')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'AI-driven enterprise solutions', level: 1 })).toBeVisible();
+  await expect(page.locator('.article-intro .subtitle')).toBeVisible();
   await expect(page.locator('#section-offerings > h2')).toHaveClass(/visually-hidden/);
   await expect(page.locator('#section-clients').getByText('Local only', { exact: true })).toBeVisible();
   await expect(page.locator('#section-clients .local-client-list dt')).toHaveText(Object.keys(contacts));
@@ -60,6 +60,14 @@ test('offerings show bulleted differentiators and each section fits on one deskt
   for (const { id, entries } of payload.article.sections) {
     const section = page.locator('#section-' + id);
     if (id === 'clients') continue;
+    if (entries.every(entry => entry.logo)) {
+      const logos = section.locator('.app-logos > li');
+      await expect(logos).toHaveCount(entries.length);
+      const sources = await logos.locator('img').evaluateAll(images => images.map(image => image.getAttribute('src')));
+      expect(sources).toEqual(entries.map(entry => `/assets/brands/${entry.logo}.svg`));
+      await expect(logos.locator('span')).toHaveText(entries.map(entry => entry.label));
+      continue;
+    }
     const items = section.locator(':scope > ul > li');
     await expect(items).toHaveCount(entries.length);
     await expect(items.getByRole('heading', { level: 3 })).toHaveText(entries.map(entry => entry.label));
@@ -92,14 +100,14 @@ test('offerings show bulleted differentiators and each section fits on one deskt
     const readerBounds = await page.getByRole('article').boundingBox();
     expect(sectionBounds.width).toBeCloseTo(readerBounds.width, 0);
   }
-  await page.goto('/articles/offerings#section-alliances');
+  await page.goto('/landing#section-alliances');
   await expect(page.getByRole('heading', { name: 'Alliances', exact: true })).toBeInViewport();
 });
 
 test('public offerings page does not expose logo management', async ({ page }) => {
   await page.route('**/api/v1/drive/articles/offerings', route => route.fulfill({ json: offeringsArticle() }));
   await page.route('**/api/v1/client-logos', route => route.fulfill({ json: [] }));
-  await page.goto('/articles/offerings');
+  await page.goto('/landing');
   await expect(page.getByRole('button', { name: /Manage logos/i })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Add company' })).toHaveCount(0);
 });
@@ -298,7 +306,7 @@ test('an offerings bookmark scrolls to the research finding after loading and sh
     await response.promise;
     await route.fulfill({ json: payload });
   });
-  await page.goto('/articles/offerings#section-restrictions', { waitUntil: 'domcontentloaded' });
+  await page.goto('/landing#section-restrictions', { waitUntil: 'domcontentloaded' });
   await expect(page.getByRole('status')).toBeVisible();
   response.resolve();
   const section = page.locator('#section-restrictions');

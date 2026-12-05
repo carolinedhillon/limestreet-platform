@@ -127,7 +127,7 @@ test('publishes multiple articles by slug without exposing Drive IDs in the inde
   process.env.GOOGLE_DRIVE_ARTICLES = JSON.stringify(entries);
   const read = [];
   const controller = new DriveController(null, null, { readArticle: id => { read.push(id); return id; } });
-  assert.deepEqual(controller.articles(), [...entries.map(({ slug, title }) => ({ slug, title })), { slug: 'offerings', title: 'Offerings' }]);
+  assert.deepEqual(controller.articles(), [...entries.map(({ slug, title }) => ({ slug, title })), { slug: 'offerings', title: 'AI-driven enterprise solutions' }]);
   assert.equal(controller.article('finance-controls'), 'drive-file-2');
   assert.deepEqual(controller.manageArticles()[1], { slug: 'finance-controls', title: 'Finance controls', editUrl: 'https://drive.google.com/file/d/drive-file-2/edit' });
   assert.throws(() => controller.article('drive-file-1'), /Article not found/);
