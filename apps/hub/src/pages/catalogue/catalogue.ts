@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { PageHeading } from '../../page-heading';
 import { SessionStore } from '../../session';
 import { Tooltip } from '../../tooltip';
-import { type AppRecord, backendLabel, setupUrl } from './apps';
+import { type AppRecord, setupUrl } from './apps';
 
 type ActionNotice = { message: string; state: 'healthy' | 'unavailable' };
 
@@ -44,7 +44,6 @@ export class CataloguePage implements OnInit {
   id = '';
   name = '';
   backend = true;
-  readonly backendLabel = backendLabel;
   readonly setupUrl = setupUrl;
 
   ngOnInit() {

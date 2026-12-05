@@ -13,7 +13,7 @@
       @for (section of setupGuide(); track section.title) {
         <div class="setup-section">
           <div class="section-heading"><h2><span>{{ section.title }}</span></h2>
-            @if ($first && setupApp(); as app) { <span class="app-backend">{{ backendLabel(app) }}</span> }
+            @if ($first) { <span class="app-kind">Application</span> }
           </div>
           @if (section.intro) { <p class="setup-intro">{{ section.intro }}</p> }
           <ol class="setup-steps" [attr.start]="section.start">

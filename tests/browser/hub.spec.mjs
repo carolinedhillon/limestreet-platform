@@ -170,6 +170,7 @@ test('PW-02c registrars add applications in a dialog and delete them after confi
   await expect(addDialog).toBeHidden();
   await expect(page.getByRole('status').filter({ hasText: 'Crème Ledger was added.' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Crème Ledger' })).toBeVisible();
+  await expect(page.locator('.catalogue-list .app-kind')).toHaveText(['Application', 'Application']);
 
   await page.getByRole('button', { name: 'Delete Demo Notes' }).click();
   const confirm = page.getByRole('alertdialog', { name: 'Delete Demo Notes?' });

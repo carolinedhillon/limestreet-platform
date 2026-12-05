@@ -3,7 +3,7 @@ import { Component, computed, inject, input, OnInit, signal } from '@angular/cor
 import { PageHeading } from '../../page-heading';
 import { SessionStore } from '../../session';
 import { Tooltip } from '../../tooltip';
-import { type AppRecord, backendLabel } from './apps';
+import type { AppRecord } from './apps';
 
 type SetupStep = { title: string; detail: string; command?: string };
 type SetupSection = { title: string; intro: string; start: number; steps: SetupStep[] };
@@ -125,7 +125,6 @@ export class SetupPage implements OnInit {
     return app ? setupSections(app) : [];
   });
   readonly copiedCommand = signal<string | null>(null);
-  readonly backendLabel = backendLabel;
 
   ngOnInit() {
     this.load();
