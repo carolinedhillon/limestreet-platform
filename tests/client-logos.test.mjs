@@ -22,7 +22,8 @@ test('Google sign-in uses server credentials and reports missing configuration',
   for (const key of keys) delete process.env[key];
   process.env.GOOGLE_DRIVE_LOGOS_CLIENT_FILE = '/nonexistent/client_secret.json';
   const connections = new DriveConnections({});
-  const controller = new ClientLogosController({}, { mode: 'local', checkOrigin() {} }, connections);
+  const identity = { mode: 'local', hubOrigin: request => request.get('origin') };
+  const controller = new ClientLogosController({}, identity, connections);
   const request = { get: () => 'http://127.0.0.1:4200', headers: {} };
   const response = { cookie() {} };
   assert.deepEqual(controller.status(request), { connected: false, configured: false });
@@ -43,6 +44,13 @@ test('Google sign-in uses server credentials and reports missing configuration',
   assert.equal(url.searchParams.get('redirect_uri'), 'http://127.0.0.1:4200/api/v1/client-logos/callback');
   assert.equal(url.searchParams.get('scope'), 'https://www.googleapis.com/auth/drive');
   assert.equal(authorizationUrl.includes('server-secret'), false);
+  identity.mode = 'oidc';
+  request.get = () => 'https://dnp.associates';
+  const additional = new URL(controller.connect(request, response).authorizationUrl);
+  assert.equal(
+    additional.searchParams.get('redirect_uri'),
+    'https://dnp.associates/api/v1/client-logos/callback',
+  );
 });
 
 test('uploads a verified logo to the configured Drive folder and saves its association', async t => {

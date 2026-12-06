@@ -10,6 +10,8 @@ import session from 'express-session';
 import * as oidc from 'openid-client';
 import type { Pool } from 'pg';
 import { createPool } from './database';
+import { loopback, readHubOrigins, resolveHubOrigin } from './hub-origins';
+export { loopback } from './hub-origins';
 
 type Permission =
   'catalogue:read' | 'catalogue:register' | 'release:publish' |
@@ -17,8 +19,14 @@ type Permission =
   'agent:manage' | 'ai:use' | 'ai:manage' | 'marketplace:manage' | 'external:manage' | 'access:manage';
 type Access = Permission | 'public';
 type ReturnView = 'progress' | 'releases' | 'testing' | 'operations' | 'architecture' | 'drive' | 'logos' | 'access';
-type PendingLogin = { state: string; nonce: string; verifier: string; expiresAt: number; progress?: boolean; view?: ReturnView };
-type Member = { permissions: Permission[]; expiresAt: number; displayName?: string; subject?: string; objectId?: string };
+type PendingLogin = {
+  state: string; nonce: string; verifier: string; origin: string; expiresAt: number;
+  progress?: boolean; view?: ReturnView;
+};
+type Member = {
+  permissions: Permission[]; origin: string; expiresAt: number;
+  displayName?: string; subject?: string; objectId?: string;
+};
 /** The signed-in person recorded against audited changes. */
 export type Actor = { subject: string; name: string; objectId?: string };
 
@@ -45,7 +53,6 @@ const permissions: Permission[] = [
 ];
 const lifetime = 60 * 60 * 1_000;
 const callbackPath = '/api/v1/auth/callback';
-export const loopback = new Set(['127.0.0.1', 'localhost', '[::1]']);
 
 function digest(value: string) {
   return createHash('sha256').update(value).digest();
@@ -99,7 +106,7 @@ export class Identity implements OnModuleDestroy {
   private readonly local = process.env.AUTH_MODE === 'local';
   private readonly rolesClaim = process.env.OIDC_ROLES_CLAIM ?? 'limestreet_roles';
   private provider?: oidc.Configuration;
-  private origin?: URL;
+  private origins?: URL[];
   private pool?: Pool;
   private store?: InstanceType<ReturnType<typeof pgSession>>;
   private cookieName = 'ls_session';
@@ -125,21 +132,22 @@ export class Identity implements OnModuleDestroy {
     }
     if (process.env.AUTH_MODE && process.env.AUTH_MODE !== 'oidc') throw new Error('Invalid AUTH_MODE');
     const issuer = readUrl('OIDC_ISSUER');
-    const origin = readUrl('HUB_ORIGIN');
-    if (origin.pathname !== '/') throw new Error('HUB_ORIGIN must contain only an origin');
+    const origins = readHubOrigins();
     const { OIDC_CLIENT_ID, OIDC_CLIENT_SECRET, SESSION_SECRET } = process.env;
     if (!OIDC_CLIENT_ID || !OIDC_CLIENT_SECRET || !SESSION_SECRET || SESSION_SECRET.length < 32) {
       throw new Error('Configure the OIDC client and a session secret of at least 32 characters');
     }
-    const secure = origin.protocol === 'https:';
-    if (!secure && process.env.NODE_ENV === 'production') throw new Error('Production requires an HTTPS Hub origin');
+    const secure = origins[0].protocol === 'https:';
+    if (secure !== origins.every(origin => origin.protocol === 'https:')) {
+      throw new Error('Hub origins must use the same protocol');
+    }
     if (secure && issuer.protocol !== 'https:') throw new Error('An HTTPS Hub requires an HTTPS issuer');
     const execute = [oidc.enableNonRepudiationChecks];
     if (issuer.protocol === 'http:') execute.push(oidc.allowInsecureRequests);
     this.provider = await oidc.discovery(
       issuer, OIDC_CLIENT_ID, {}, oidc.ClientSecretBasic(OIDC_CLIENT_SECRET), { execute },
     );
-    this.origin = origin;
+    this.origins = origins;
     const server = this.provider.serverMetadata();
     if (!server.authorization_endpoint || !server.token_endpoint || !server.jwks_uri) {
       throw new Error('The OIDC issuer must advertise authorization, token and signing key endpoints');
@@ -182,7 +190,8 @@ export class Identity implements OnModuleDestroy {
 
   status(request: Request) {
     const member = request.session?.member;
-    const signedIn = !!member && member.expiresAt > Date.now();
+    const signedIn = !!member && member.expiresAt > Date.now() &&
+      (this.local || member.origin === this.requestOrigin(request).origin);
     return {
       mode: this.mode,
       environment: process.env.NODE_ENV === 'production' ? 'production' : 'local',
@@ -195,7 +204,10 @@ export class Identity implements OnModuleDestroy {
   actor(request: Request): Actor {
     if (this.local) return { subject: 'local-development', name: 'Local development' };
     const member = request.session?.member;
-    if (!member?.subject || member.expiresAt <= Date.now()) throw new UnauthorizedException('Sign in to continue');
+    if (!member?.subject || member.expiresAt <= Date.now() ||
+        member.origin !== this.requestOrigin(request).origin) {
+      throw new UnauthorizedException('Sign in to continue');
+    }
     return {
       subject: member.subject,
       name: member.displayName ?? member.subject,
@@ -203,24 +215,33 @@ export class Identity implements OnModuleDestroy {
     };
   }
 
+  hubOrigin(request: Request) {
+    const origin = request.get('origin');
+    if (this.local) return origin;
+    this.checkOrigin(request);
+    return this.requestOrigin(request).origin;
+  }
+
   checkOrigin(request: Request) {
-    if (this.origin && request.get('origin') !== this.origin.origin) {
+    if (this.origins && request.get('origin') !== this.requestOrigin(request).origin) {
       throw new ForbiddenException('Invalid request origin');
     }
   }
 
   async signIn(request: Request, response: Response) {
-    if (!this.provider || !this.origin) throw new BadRequestException('OIDC is unavailable');
+    if (!this.provider || !this.origins) throw new BadRequestException('OIDC is unavailable');
+    const origin = this.requestOrigin(request);
     const verifier = oidc.randomPKCECodeVerifier();
     const view = request.query.view;
     const login: PendingLogin = {
-      state: oidc.randomState(), nonce: oidc.randomNonce(), verifier, expiresAt: Date.now() + 300_000,
+      state: oidc.randomState(), nonce: oidc.randomNonce(), verifier, origin: origin.origin,
+      expiresAt: Date.now() + 300_000,
       view: isReturnView(view) ? view : undefined,
     };
     const supportedScopes = this.provider.serverMetadata().scopes_supported;
     const scope = !supportedScopes || supportedScopes.includes('profile') ? 'openid profile' : 'openid';
     const url = oidc.buildAuthorizationUrl(this.provider, {
-      redirect_uri: new URL(callbackPath, this.origin).href,
+      redirect_uri: new URL(callbackPath, origin).href,
       scope,
       state: login.state,
       nonce: login.nonce,
@@ -234,10 +255,14 @@ export class Identity implements OnModuleDestroy {
 
   async callback(request: Request, response: Response) {
     const login = request.session?.login;
-    if (!this.provider || !this.origin || !login || login.expiresAt <= Date.now()) {
+    if (!this.provider || !this.origins || !login || login.expiresAt <= Date.now()) {
       throw new UnauthorizedException('Sign-in has expired. Start again from the Hub.');
     }
-    const url = new URL(callbackPath, this.origin);
+    const origin = this.requestOrigin(request);
+    if (login.origin !== origin.origin) {
+      throw new UnauthorizedException('Sign-in host changed. Start again from the Hub.');
+    }
+    const url = new URL(callbackPath, origin);
     url.search = request.originalUrl.split('?', 2)[1] ?? '';
     delete request.session.login;
     await sessionOperation(done => request.session.save(done));
@@ -256,6 +281,7 @@ export class Identity implements OnModuleDestroy {
     await sessionOperation(done => request.session.regenerate(done));
     request.session.member = {
       permissions: rolePermissions(claims[this.rolesClaim]),
+      origin: origin.origin,
       expiresAt: Date.now() + lifetime,
       ...(displayName ? { displayName } : {}),
       subject: claims.sub,
@@ -269,8 +295,18 @@ export class Identity implements OnModuleDestroy {
   async signOut(request: Request, response: Response) {
     this.checkOrigin(request);
     if (request.session) await sessionOperation(done => request.session.destroy(done));
-    response.clearCookie(this.cookieName, { httpOnly: true, sameSite: 'lax', secure: this.origin?.protocol === 'https:', path: '/' });
+    response.clearCookie(this.cookieName, {
+      httpOnly: true, sameSite: 'lax', secure: this.origins?.[0].protocol === 'https:', path: '/',
+    });
     response.status(204).end();
+  }
+
+  private requestOrigin(request: Request) {
+    const forwardedHost = request.get('x-forwarded-host')?.split(',', 1)[0].trim();
+    const protocol = request.get('x-forwarded-proto')?.split(',', 1)[0].trim() || request.protocol;
+    const origin = resolveHubOrigin(this.origins ?? [], protocol, forwardedHost || request.get('host'));
+    if (!origin) throw new ForbiddenException('Invalid Hub host');
+    return origin;
   }
 }
 
