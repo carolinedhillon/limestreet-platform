@@ -22,24 +22,6 @@
         </div>
       </section>
 
-      @if (fde(); as how) {
-        <section id="how-we-work" class="stages" [attr.aria-label]="how.heading">
-          <ol>
-            @for (stage of how.entries; track stage.label; let i = $index) {
-              <li [class.is-active]="activeStage() === i" tabindex="0"
-                  (mouseenter)="holdStage(i)" (mouseleave)="releaseStage()" (focus)="holdStage(i)" (blur)="releaseStage()">
-                <span class="stage-number" aria-hidden="true">{{ i + 1 }}</span>
-                <div>
-                  <h2>{{ stage.label }}</h2>
-                  <p>{{ stage.text }}</p>
-                </div>
-                <img class="stage-chevron" src="assets/icons/chevron-right.svg" alt="" width="14" height="14">
-              </li>
-            }
-          </ol>
-        </section>
-      }
-
       <div class="workbench">
         <section id="practices" class="practices" aria-label="Practice areas">
           @for (practice of practices(); track practice.label; let i = $index) {
@@ -68,6 +50,52 @@
           </ul>
         </section>
       </div>
+
+      @if (fde(); as how) {
+        <section id="how-we-work" class="method" aria-labelledby="method-title">
+          <div class="method-lead">
+            <div class="section-lead">
+              <h2 id="method-title">{{ how.heading }}</h2>
+              <p>{{ how.body }}</p>
+            </div>
+            @if (how.disciplines?.length) {
+              <div class="pod">
+                <h3 id="pod-title">The skills we bring to every project</h3>
+                <ul class="skills" aria-labelledby="pod-title">
+                  @for (discipline of how.disciplines; track discipline.label; let i = $index) {
+                    <li>
+                      <img [src]="'assets/icons/skill-' + (skillIcons[i] ?? 'finance') + '.svg'" alt="" width="32" height="32">
+                      <h4>{{ discipline.label }}</h4>
+                      <p>{{ discipline.text }}</p>
+                    </li>
+                  }
+                  <li class="skills-team">
+                    <p>One small, focused team of experts, working inside yours.</p>
+                  </li>
+                </ul>
+              </div>
+            }
+          </div>
+
+          <div class="funnel">
+            <svg class="funnel-band" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0 0H300C390 0 410 24 500 24S610 32 700 32 810 6 900 6H1000V94H900C810 94 790 68 700 68S590 76 500 76 390 100 300 100H0Z"/>
+            </svg>
+            <ol>
+              @for (stage of how.entries; track stage.label; let i = $index) {
+                <li>
+                  <div class="funnel-marks" [attr.data-stage]="i + 1" aria-hidden="true">
+                    @for (mark of stageMarks[i] ?? []; track $index) { <span [class]="'mark mark-' + mark"></span> }
+                    @if (i === 3) { <span class="infra-line">your infrastructure</span> }
+                  </div>
+                  <h3>{{ stage.label }}</h3>
+                  <p>{{ stage.text }}</p>
+                </li>
+              }
+            </ol>
+          </div>
+        </section>
+      }
 
       @if (products(); as catalogue) {
         <section id="products" class="section-block products-section" aria-labelledby="products-title">

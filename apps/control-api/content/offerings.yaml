@@ -80,24 +80,37 @@ pillars:
     page_url: /landing/strategy-advisory
 
 fde:
-  title: "How we work: forward-deployed engineering (FDE)"
-  definition: Forward-deployed engineers work inside the client's team, on the client's systems, with the client's people. They are engineers first. They do not hand a design over the wall.
+  title: How we work
+  definition: >-
+    Forward-deployed engineers work inside your team, on your systems, with your people. Every change starts as a
+    hypothesis, and we only build what the data supports.
+  disciplines:
+    - title: Finance
+      text: People who know the close, the controls, reporting and the audit trail.
+    - title: Oracle
+      text: Deep Oracle specialists who know the configuration, the data and the integrations.
+    - title: Data engineering
+      text: Engineers who build pipelines and reporting models on the platforms you already run.
+    - title: Benchmarking and insight
+      text: Analysts who set the performance baseline, so every change can be measured against it.
+    - title: AI-enabled tooling
+      text: Specialists who use AI tools to test ideas and build faster.
   steps:
-    - title: Start in the live process
-      summary: We follow the real close, report or pipeline, workarounds included.
-      text: We sit with the finance or data team and follow the real close, report or pipeline, including the workarounds.
-    - title: Trace before we change
-      summary: We find the cause in the live system before proposing a fix.
-      text: We find the cause of an issue in the live system before proposing a fix.
-    - title: Release in stages
-      summary: Each change is small, reviewed by you, and reversible.
-      text: Each change is small, reviewed by the client, and reversible.
-    - title: Stay in the room
-      summary: Engineers join your working sessions, not only status meetings.
-      text: Engineers are in the client's working sessions, not only in status meetings.
-    - title: Leave the team stronger
-      summary: We hand over runbooks so your team can run it without us.
-      text: We document what we built and hand over the runbooks, so the client can operate it without us.
+    - title: Hypothesise
+      summary: We start in the live close, report or pipeline and write down what we think would improve it.
+      text: We sit with your team, follow the real process including the workarounds, and write down what we think would improve it.
+    - title: Test
+      summary: We test each idea against your data, APIs and systems, and trace the cause before proposing a fix.
+      text: Each hypothesis is tested against your data, APIs and systems. We trace the cause in the live system before proposing a fix.
+    - title: Prove or disprove
+      summary: Ideas the evidence does not support are dropped early, before they cost a build.
+      text: Ideas the evidence does not support are dropped early, before they cost a build. The rest go forward with the data behind them.
+    - title: Build and deploy
+      summary: We build tools and apps on your existing infrastructure, in small, reviewed, reversible releases, measured against the baseline.
+      text: We build tools and apps on your existing infrastructure. Each release is small, reviewed by you, reversible, and measured against the baseline.
+    - title: Adopt and extend
+      summary: We help the wider team adopt the tools, hand over runbooks, and extend them without us.
+      text: We work with the wider team to adopt the tools, hand over the runbooks, and support them as they extend the tools without us.
   client_gets:
     - Engineers who understand both the platform and the finance process.
     - Visible progress every week, in the client's own systems.

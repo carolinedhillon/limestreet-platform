@@ -14,14 +14,17 @@ type OfferingsContent = {
   intro: string;
   call_to_action: { label: string; destination: string };
   pillars: Pillar[];
-  fde: { title: string; definition: string; steps: { title: string; summary?: string; text: string }[]; client_gets: string[] };
+  fde: {
+    title: string; definition: string; disciplines?: { title: string; text: string }[];
+    steps: { title: string; summary?: string; text: string }[]; client_gets: string[];
+  };
   products: { items: { name: string; description: string; page_url: string }[] };
   team: { background: string; members: { name: string; role: string; bio: string }[] };
   applications: { items: { label: string; logo: string }[] };
   alliances: { items: { name: string; description: string }[] };
 };
 
-const fdeIcons = ['play_circle_outline', 'search', 'published_with_changes', 'forum', 'school'];
+const fdeIcons = ['lightbulb_outline', 'search', 'rule', 'published_with_changes', 'school'];
 
 const pillarIcons: Record<string, string> = {
   'oracle-finance': 'storage',
@@ -100,6 +103,7 @@ export function offeringsArticle(localContacts?: string, localResearch?: string)
           id: 'fde', heading: content.fde.title, icon: 'engineering', layout: 'columns',
           body: content.fde.definition,
           bullets: content.fde.client_gets,
+          disciplines: (content.fde.disciplines ?? []).map(({ title, text }) => ({ label: title, text })),
           entries: content.fde.steps.map((step, index) => ({
             label: step.title,
             icon: fdeIcons[index] ?? 'work_outline',
