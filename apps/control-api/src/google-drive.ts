@@ -523,7 +523,7 @@ export class DriveController {
   }
 
   private mutationOrigin(request: Request) {
-    const origin = request.get('origin');
+    const origin = this.identity.hubOrigin(request);
     // OIDC origin validation is also enforced by the workspace access guard.
     if (!origin || (this.identity.mode === 'local' && !localOrigins.has(origin))) {
       throw new ForbiddenException('Invalid Hub origin.');

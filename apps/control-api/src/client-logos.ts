@@ -301,11 +301,10 @@ export class ClientLogosController {
     return this.connections.find(id, this.owner(request));
   }
   private origin(request: Request) {
-    const origin = request.get('origin');
+    const origin = this.identity.hubOrigin(request);
     if (!origin || (this.identity.mode === 'local' && !['http://localhost:4200', 'http://127.0.0.1:4200'].includes(origin))) {
       throw new BadRequestException('Invalid Hub origin.');
     }
-    this.identity.checkOrigin(request);
     return origin;
   }
 }

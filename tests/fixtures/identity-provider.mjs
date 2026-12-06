@@ -35,7 +35,7 @@ export async function startProvider({ callbackPath = '/api/v1/auth/callback', tl
       const code = randomUUID();
       const role = query.get('fixture_role') ?? defaultRole;
       const target = new URL(query.get('redirect_uri'));
-      if (target.hostname !== '127.0.0.1' || target.pathname !== callbackPath) {
+      if (!['127.0.0.1', 'localhost'].includes(target.hostname) || target.pathname !== callbackPath) {
         json({ error: 'invalid_redirect_uri' }, 400);
         return;
       }

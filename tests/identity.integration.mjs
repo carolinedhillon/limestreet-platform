@@ -61,11 +61,21 @@ function referenceFixture() {
 }
 
 test('OIDC enforces catalogue and publishing grants, validates releases and keeps history', async t => {
+  const sharedCatalogue = ['CATALOGUE_UPSTREAM', 'CATALOGUE_UPSTREAM_TOKEN']
+    .map(name => [name, process.env[name]]);
+  for (const [name] of sharedCatalogue) delete process.env[name];
+  t.after(() => {
+    for (const [name, value] of sharedCatalogue) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
+  });
   const reference = referenceFixture();
   const provider = await startProvider();
   t.after(() => provider.close());
   const port = await freePort();
   const origin = 'http://127.0.0.1:' + port;
+  const additionalOrigin = 'http://localhost:' + port;
   const admin = database.createPool();
   const schema = 'identity_test_' + randomBytes(8).toString('hex');
   t.after(async () => {
@@ -81,6 +91,7 @@ test('OIDC enforces catalogue and publishing grants, validates releases and keep
     OIDC_CLIENT_SECRET: randomBytes(32).toString('hex'),
     SESSION_SECRET: randomBytes(32).toString('hex'),
     HUB_ORIGIN: origin,
+    HUB_ADDITIONAL_ORIGINS: additionalOrigin,
     PGOPTIONS: '-c search_path=' + schema,
   });
 
@@ -106,8 +117,13 @@ test('OIDC enforces catalogue and publishing grants, validates releases and keep
     assert.match(cookie, /SameSite=Lax/);
     return cookie.split(';')[0];
   }
-  async function signIn(role, mutateCallback = () => {}, view = '') {
-    const login = await request('/auth/login' + view);
+  async function signIn(role, mutateCallback = () => {}, view = '', requestOrigin = origin) {
+    const requestHost = new URL(requestOrigin).host;
+    const login = await request('/auth/login' + view, {
+      headers: requestOrigin === origin ? {} : {
+        'x-forwarded-host': requestHost, 'x-forwarded-proto': 'http',
+      },
+    });
     assert.equal(login.status, 302);
     const pendingCookie = cookieOf(login);
     const authorizationUrl = new URL(login.headers.get('location'));
@@ -115,16 +131,24 @@ test('OIDC enforces catalogue and publishing grants, validates releases and keep
     authorizationUrl.searchParams.set('fixture_role', role);
     const authorization = await fetch(authorizationUrl, { redirect: 'manual' });
     const callback = new URL(authorization.headers.get('location'));
+    const callbackOrigin = callback.origin;
+    assert.equal(callbackOrigin, requestOrigin);
     mutateCallback(callback);
+    callback.hostname = '127.0.0.1';
     const response = await fetch(callback, {
-      redirect: 'manual', headers: { cookie: pendingCookie },
+      redirect: 'manual',
+      headers: {
+        cookie: pendingCookie,
+        'x-forwarded-host': requestHost,
+        'x-forwarded-proto': 'http',
+      },
     });
     return { response, pendingCookie };
   }
-  function register(cookie, requestOrigin = origin) {
+  function register(cookie, requestOrigin = origin, forwarded = {}) {
     return request('/apps', {
       method: 'POST',
-      headers: { cookie, origin: requestOrigin, 'content-type': 'application/json' },
+      headers: { cookie, origin: requestOrigin, 'content-type': 'application/json', ...forwarded },
       body: JSON.stringify(item),
     });
   }
@@ -189,6 +213,28 @@ test('OIDC enforces catalogue and publishing grants, validates releases and keep
   const registrarCookie = cookieOf(registrar.response);
   assert.equal((await register(registrarCookie, 'https://wrong.example')).status, 403);
   assert.equal((await register(registrarCookie)).status, 201);
+
+  const hostChanged = await signIn('registrar', undefined, '', additionalOrigin);
+  const additionalCookie = cookieOf(hostChanged.response);
+  const additionalHeaders = {
+    cookie: additionalCookie,
+    origin: additionalOrigin,
+    'x-forwarded-host': new URL(additionalOrigin).host,
+    'x-forwarded-proto': 'http',
+  };
+  assert.equal((await request('/apps', { headers: additionalHeaders })).status, 200);
+  assert.equal((await register(additionalCookie, origin, {
+    'x-forwarded-host': new URL(additionalOrigin).host, 'x-forwarded-proto': 'http',
+  })).status, 403);
+  assert.equal((await register(additionalCookie, additionalOrigin, {
+    'x-forwarded-host': new URL(additionalOrigin).host, 'x-forwarded-proto': 'http',
+  })).status, 409);
+  assert.deepEqual(await (await request('/auth/session', {
+    headers: { cookie: additionalCookie, 'x-forwarded-host': new URL(origin).host, 'x-forwarded-proto': 'http' },
+  })).json(), anonymous);
+  assert.equal((await request('/apps', {
+    headers: { cookie: additionalCookie, 'x-forwarded-host': 'wrong.example', 'x-forwarded-proto': 'http' },
+  })).status, 403);
 
   function move(cookie, action, commit, expectedCurrent, requestOrigin = origin) {
     return request('/releases/' + action, {
