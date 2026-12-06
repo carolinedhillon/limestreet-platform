@@ -6,7 +6,7 @@ import { parse } from 'yaml';
 export const offeringsEntry = { slug: 'offerings', title: 'AI-driven enterprise solutions' };
 
 type Pillar = {
-  id: string; title: string; summary: string; expansion: string[]; outcome: string;
+  id: string; title: string; headline?: string; positioning?: string; summary: string; expansion: string[]; outcome: string;
   typical_problems: string[]; finance_lens: string;
 };
 type OfferingsContent = {
@@ -18,7 +18,6 @@ type OfferingsContent = {
     title: string; definition: string; disciplines?: { title: string; text: string }[];
     steps: { title: string; summary?: string; text: string }[]; client_gets: string[];
   };
-  products: { items: { name: string; description: string; page_url: string }[] };
   team: { background: string; members: { name: string; role: string; bio: string }[] };
   applications: { items: { label: string; logo: string }[] };
   alliances: { items: { name: string; description: string }[] };
@@ -90,7 +89,10 @@ export function offeringsArticle(localContacts?: string, localResearch?: string)
           id: 'offerings', heading: 'Services', headingHidden: true, icon: 'work_outline', layout: 'columns',
           body: content.intro,
           entries: content.pillars.map((pillar) => ({
+            id: pillar.id,
             label: pillar.title,
+            headline: pillar.headline,
+            positioning: pillar.positioning,
             icon: pillarIcons[pillar.id] ?? 'work_outline',
             text: pillar.summary,
             differentiators: pillar.expansion,
@@ -121,13 +123,6 @@ export function offeringsArticle(localContacts?: string, localResearch?: string)
           columns: Math.min(clients.length, 5) || undefined,
           body: 'Organisations we have worked with, and the people who lead those relationships.',
           entries: clients,
-        },
-        {
-          id: 'products', heading: 'Products', icon: 'inventory_2', layout: 'columns',
-          body: 'Tools and starting points we use to shorten the path from decision to production.',
-          entries: content.products.items.map(({ name, description, page_url }) => ({
-            label: name, text: description, pageUrl: page_url,
-          })),
         },
         {
           id: 'team', heading: 'Team', icon: 'groups', layout: 'columns',

@@ -20,6 +20,8 @@ call_to_action:
 pillars:
   - id: oracle-finance
     title: Oracle Fusion
+    headline: A close finance trusts.
+    positioning: Hands-on Oracle engineers work inside your Fusion instance, using AI tools to trace issues to their cause and fix them in small, reviewed stages.
     summary: We help finance teams implement Oracle and improve month-end close and reporting.
     expansion:
       - Work starts from the live close and reporting process, not a generic template.
@@ -35,6 +37,8 @@ pillars:
 
   - id: data-platforms
     title: Data platforms
+    headline: Numbers you can trace to the ledger.
+    positioning: We build finance data models and pipelines on Databricks or Snowflake alongside your team, then use them to benchmark every change.
     summary: We set up Databricks or Snowflake, build finance data pipelines and turn ledger data into reporting dashboards.
     expansion:
       - We set up Databricks or Snowflake for finance workloads.
@@ -50,6 +54,8 @@ pillars:
 
   - id: ai-platforms
     title: AI platforms
+    headline: AI the controller can audit.
+    positioning: We build and run AI-enabled apps on the Limestreet engine, on your infrastructure, using only approved data and tools.
     summary: We build the web applications and server infrastructure that teams need to run AI workflows.
     expansion:
       - We build the applications and server infrastructure that AI workflows run on.
@@ -64,7 +70,9 @@ pillars:
     page_url: /landing/ai-platforms
 
   - id: strategy-advisory
-    title: Advisory
+    title: Advisory & assurance
+    headline: Decisions backed by evidence.
+    positioning: Engineers, not slideware. We test investment cases, architectures and integrator deliveries against your real data before you commit.
     summary: We compare investment options, build the business case and define the target architecture.
     expansion:
       - We compare investment options before anything is built.
@@ -137,43 +145,35 @@ clients:
       period: 2020-2022
 
 team:
-  background: Former Deloitte consultants with many years of finance and technology delivery experience.
+  background: Former Big Four consultants with many years of finance and technology delivery experience.
   size: 6
+  # Names are kept here but hidden on /landing for now; the role and bio are shown instead.
   members:
     - name: Tarun Dhillon
-      role: PLACEHOLDER role title
-      bio: PLACEHOLDER 2-3 sentence bio
+      role: Partner
+      # PLACEHOLDER bio, invented. Replace before publishing.
+      bio: Leads finance and Oracle transformation programmes, from the business case through to go-live and continuous improvement.
       headshot: PLACEHOLDER from front-end
     - name: Mark Crilly
-      role: PLACEHOLDER role title
-      bio: PLACEHOLDER 2-3 sentence bio
+      role: Partner
+      bio: More than 20 years as a leader within financial services, bringing that experience to finance and technology change.
       headshot: PLACEHOLDER from front-end
     - name: Ganesh
-      role: PLACEHOLDER role title
-      bio: PLACEHOLDER 2-3 sentence bio
+      role: Oracle subject matter expert
+      bio: Deep knowledge of Oracle Fusion configuration, data and integrations, used to trace issues to their cause in the live system.
       headshot: PLACEHOLDER from front-end
     - name: Ross May
-      role: PLACEHOLDER role title
-      bio: PLACEHOLDER 2-3 sentence bio
+      role: Data expert
+      bio: Shapes the data models and pipelines that let finance trace every reported figure back to its source.
       headshot: PLACEHOLDER from front-end
     - name: Richard
-      role: PLACEHOLDER role title
-      bio: PLACEHOLDER 2-3 sentence bio
+      role: Cloud engineering and integration
+      bio: Builds the cloud infrastructure and integrations that connect apps to Oracle and the data platforms.
       headshot: PLACEHOLDER from front-end
     - name: Luke
-      role: PLACEHOLDER role title
-      bio: PLACEHOLDER 2-3 sentence bio
+      role: Data and engineering
+      bio: Builds data pipelines, and the tools and apps that run on them, inside the client's existing infrastructure.
       headshot: PLACEHOLDER from front-end
-
-products:
-  note: PLACEHOLDER draft. Confirm scope and replace.
-  items:
-    - name: Limestreet catalogue
-      description: The internal hub where client applications and Hub pages are registered, set up and deployed.
-      page_url: /landing/products/limestreet-catalogue
-    - name: Client accelerators
-      description: PLACEHOLDER packaged starting points for the four pillars, for example a close-and-reporting accelerator for Oracle finance and a reporting-model starter for data platforms.
-      page_url: /landing/products/accelerators
 
 applications:
   note: Confirm the lineup. Only list platforms the team has used on client work.

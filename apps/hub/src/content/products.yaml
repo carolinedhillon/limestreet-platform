@@ -1,0 +1,262 @@
+# Services listed under "Products and offerings" on /landing, after the apps from landing.yaml (examples.apps).
+# Each entry gets its own page at /landing/products/<slug>.
+# Icons are Material Symbols names (https://fonts.google.com/icons).
+
+# Which offerings each Services column on /landing links to, keyed by pillar id in
+# control-api/content/offerings.yaml. Slugs come from the apps in landing.yaml or the services below.
+practices:
+  oracle-finance: [oracle-implementation-remediation, oracle-continuous-improvement, close-manager-arcs]
+  data-platforms: [finance-data-foundation, performance-benchmarking, automated-finance-testing, journal-automation-hub]
+  ai-platforms: [programme-portal, close-tracker, finance-assure, fusion-diagnostic, london-market-plugin]
+  strategy-advisory: [architecture-assessment, business-case, uat-assistance]
+
+services:
+  - slug: architecture-assessment
+    icon: account_tree
+    title: Architecture Assessment
+    tagline: Know where you stand before you invest
+    description: An independent review of your finance, data and Oracle architecture, showing what to keep, fix and replace.
+    intro: >-
+      We review how your Oracle, data and reporting systems fit together today, using the live systems and the people
+      who run them. You get a clear view of where the architecture helps the business, where it gets in the way, and
+      which changes matter most.
+    capabilities:
+      - title: Current-state map
+        text: Systems, integrations, data flows and owners, drawn from the live estate rather than old diagrams.
+      - title: Pain points traced to cause
+        text: Close, reporting and data issues traced back to the design choices behind them.
+      - title: Target architecture
+        text: A target design that fits the platforms you already run, with the reasoning for each choice.
+      - title: Prioritised roadmap
+        text: Dependencies mapped so teams know which work to start first.
+    benefits:
+      - Decisions rest on evidence from the live systems.
+      - Each recommendation is linked to the business problem it solves.
+      - The roadmap shows dependencies, not just a list of projects.
+    outcomes:
+      - A shared, honest view of the current architecture.
+      - A clear first step the leadership team can approve.
+    users: CFOs, CIOs, finance systems leads and enterprise architects.
+    connects: [Oracle Fusion, Data platform, Cloud platform]
+
+  - slug: business-case
+    icon: request_quote
+    title: Business Case
+    tagline: Investment cases finance can challenge
+    description: We compare investment options and build a business case tied to the target architecture and the delivery plan.
+    intro: >-
+      We build the business case with finance, not around it. Options, costs, benefits and assumptions are set out so
+      each one can be tested, and the case is tied to the architecture and the plan that will deliver it.
+    capabilities:
+      - title: Option comparison
+        text: Investment options compared on cost, risk, benefit and time to value.
+      - title: Benefits model
+        text: Benefits linked to measurable finance and operational baselines.
+      - title: Assumption register
+        text: Every assumption written down, owned and open to challenge.
+      - title: Linked delivery plan
+        text: The case, the architecture and the plan kept consistent as each one changes.
+    benefits:
+      - Finance can test every assumption before money is committed.
+      - Benefits are measured against a baseline, not estimated after the fact.
+      - The architecture and spend are agreed together.
+    outcomes:
+      - A decision the leadership team can approve with confidence.
+      - Benefits that can be tracked once delivery starts.
+    users: CFOs, finance directors, programme sponsors and investment committees.
+    connects: [Oracle Fusion, Data platform]
+
+  - slug: oracle-implementation-remediation
+    icon: build_circle
+    title: Oracle Implementation & Remediation
+    tagline: Performance improvement
+    description: We implement Oracle Fusion, or fix an implementation that is not performing, starting from the live close and reporting.
+    intro: >-
+      Whether you are implementing Oracle Fusion or living with one that is not delivering, we start from the live
+      process. We trace performance and process issues to their cause in the system and release fixes in small stages
+      that finance can check.
+    capabilities:
+      - title: Implementation
+        text: Fusion financials designed and configured around how your close and reporting actually run.
+      - title: Health check
+        text: Configuration, security and performance reviewed against the live instance.
+      - title: Performance fixes
+        text: Slow reports, integrations and processes traced to their cause and fixed.
+      - title: Staged remediation
+        text: Small, reviewed, reversible releases, so each fix is proven before the next.
+    benefits:
+      - Fixes target the cause, not the symptom.
+      - Finance checks each change before the next one is released.
+      - Performance is measured before and after each change.
+    outcomes:
+      - A faster, more reliable close and reporting cycle.
+      - An Oracle system the finance team trusts.
+    users: Finance directors, financial controllers and finance systems teams.
+    connects: [Oracle Fusion, Jira]
+
+  - slug: oracle-continuous-improvement
+    icon: autorenew
+    title: Oracle Continuous Improvement
+    tagline: Keep Fusion improving after go-live
+    description: A small team that keeps improving your Oracle Fusion system after go-live, through the quarterly updates.
+    intro: >-
+      Go-live is the start, not the end. We work alongside your team to keep improving Oracle Fusion: adopting
+      quarterly update features that matter, removing workarounds, and fixing issues before they reach the close.
+    capabilities:
+      - title: Improvement backlog
+        text: A prioritised backlog built from the issues and workarounds your team lives with.
+      - title: Quarterly update readiness
+        text: New Oracle features assessed, and regression tested before each update.
+      - title: Workaround removal
+        text: Manual steps replaced with configuration, automation or small tools.
+      - title: Measured impact
+        text: Each change measured against the baseline it was meant to improve.
+    benefits:
+      - Your Fusion system keeps getting better instead of drifting.
+      - Quarterly updates arrive tested and understood.
+      - Your team spends less time on workarounds.
+    outcomes:
+      - Steady, visible improvement in close and reporting.
+      - A system that keeps pace with the business.
+    users: Finance systems teams, financial controllers and process owners.
+    connects: [Oracle Fusion, Jira, ServiceNow]
+
+  - slug: close-manager-arcs
+    icon: rule
+    title: Close Manager & ARCS
+    tagline: Reconciliations under control
+    description: We set up Oracle Close Manager and Account Reconciliation (ARCS) so the close and reconciliations run on time, with evidence.
+    intro: >-
+      We implement and improve Oracle Close Manager and Account Reconciliation Cloud Service (ARCS), so close tasks
+      and reconciliations have owners, deadlines and evidence. Matching rules and formats are built around your
+      accounts, not a generic template.
+    capabilities:
+      - title: Close schedules
+        text: Close tasks, owners and dependencies set up in Close Manager from your real close calendar.
+      - title: Reconciliation formats
+        text: ARCS profiles, formats and thresholds designed around your balance sheet.
+      - title: Transaction matching
+        text: Matching rules that clear routine items automatically and surface exceptions.
+      - title: Evidence and sign-off
+        text: Preparer and reviewer sign-off with supporting evidence kept with each reconciliation.
+    benefits:
+      - Every reconciliation has an owner, a deadline and evidence.
+      - Routine matching is automated, so the team focuses on exceptions.
+      - Close status is visible to controllers in one place.
+    outcomes:
+      - A shorter close with fewer last-day surprises.
+      - Reconciliations that stand up to audit.
+    users: Financial controllers, close managers and reconciliation teams.
+    connects: [Oracle Fusion]
+
+  - slug: automated-finance-testing
+    icon: verified
+    title: Automated Finance Testing
+    tagline: Confidence in P&L and balance sheet movements
+    description: Automated tests that check P&L and balance sheet movements, so every change and update is proven against the numbers.
+    intro: >-
+      We automate the finance tests that matter most: checking that P&L and balance sheet movements are what they
+      should be after a change, an Oracle update or a data load. The tests run repeatedly, and the results are
+      kept as evidence.
+    capabilities:
+      - title: Financial assertions
+        text: Tests that check balances, movements and reconciliations, not just screens.
+      - title: Regression packs
+        text: Reusable packs that run before each Oracle quarterly update and release.
+      - title: Data-driven checks
+        text: Tests driven from your ledger and data platform, through APIs.
+      - title: Evidence
+        text: Every run recorded, with results that finance and audit can review.
+    benefits:
+      - Changes are proven against the numbers, not only the process.
+      - Regression packs run on demand instead of being rebuilt by hand.
+      - Unexpected movements are caught before they reach reporting.
+    outcomes:
+      - Confidence in P&L and balance sheet movements after every change.
+      - Faster, safer adoption of Oracle updates.
+    users: Financial controllers, finance systems teams and test leads.
+    connects: [Oracle Fusion, Data platform, Jira]
+
+  - slug: uat-assistance
+    icon: assignment_turned_in
+    title: UAT Assistance
+    tagline: Keep the SI honest
+    description: Independent support for user acceptance testing, so what the systems integrator delivers is what finance needs.
+    intro: >-
+      We sit on your side of the table during user acceptance testing. We help finance plan and run UAT, check what the
+      systems integrator delivers against what was agreed, and make sure defects are raised, prioritised and fixed
+      before sign-off.
+    capabilities:
+      - title: UAT planning
+        text: Scenarios and test cases built from your real finance processes.
+      - title: Independent testing
+        text: Results checked independently of the systems integrator's own testing.
+      - title: Defect management
+        text: Defects raised with evidence, prioritised by business impact and tracked to closure.
+      - title: Sign-off readiness
+        text: A clear view of what is proven, what is open and what the risk is before sign-off.
+    benefits:
+      - Finance has independent evidence, not only the integrator's report.
+      - Defects are prioritised by business impact.
+      - Sign-off decisions are based on what was tested.
+    outcomes:
+      - A go-live that finance can stand behind.
+      - Fewer surprises after the integrator leaves.
+    users: Finance directors, process owners, business testers and programme sponsors.
+    connects: [Oracle Fusion, Jira, SharePoint]
+
+  # DRAFT: proposed data offering. Review before publishing.
+  - slug: finance-data-foundation
+    icon: dataset
+    title: Finance Data Foundation
+    tagline: One reporting model, reconciled to the ledger
+    description: We bring ledger and operational data into one finance reporting model on Databricks or Snowflake, reconciled back to source.
+    intro: >-
+      We build the finance data layer your reporting and AI tools depend on. Ledger, sub-ledger and operational data are
+      brought into one model on the platform you already run, and every total is reconciled back to the ledger.
+    capabilities:
+      - title: Source mapping
+        text: Ledger, sub-ledger and operational sources mapped with owners and refresh schedules.
+      - title: Reporting model
+        text: One governed finance model on Databricks or Snowflake, designed with the finance team.
+      - title: Reconciliation checks
+        text: Automated checks that tie every total back to the ledger and flag differences.
+      - title: Ready for AI
+        text: Clean, approved data that AI tools and apps can use within agreed controls.
+    benefits:
+      - Every reported figure can be traced to its source.
+      - Differences between systems are found automatically, with an owner.
+      - Reporting and AI tools work from the same trusted data.
+    outcomes:
+      - Reporting finance can explain line by line.
+      - A data foundation the next tool can build on.
+    users: Financial controllers, finance systems teams and data engineers.
+    connects: [Data platform, Oracle Fusion, Cloud platform]
+
+  # DRAFT: proposed data offering. Review before publishing.
+  - slug: performance-benchmarking
+    icon: insights
+    title: Performance Benchmarking
+    tagline: Measure before and after every change
+    description: We set a performance baseline for your close, reporting and systems, so every change can be measured against it.
+    intro: >-
+      Before we change anything we measure it. We baseline close timings, reconciliation effort, report run times and
+      system performance from your own data, then track each change against that baseline so the impact is visible.
+    capabilities:
+      - title: Baseline
+        text: Close, reporting and system performance measured from your own data and logs.
+      - title: Peer comparison
+        text: Your results compared with what similar finance teams achieve, where data allows.
+      - title: Impact tracking
+        text: Each change measured against the baseline it was meant to improve.
+      - title: Insight dashboards
+        text: A simple view of where time and effort go, kept up to date.
+    benefits:
+      - Every claimed improvement is backed by a measurement.
+      - Effort goes where the data shows the biggest gain.
+      - Leadership sees progress in numbers, not anecdotes.
+    outcomes:
+      - A measured, defensible view of performance.
+      - Investment directed at the changes that pay back.
+    users: CFOs, finance directors, financial controllers and transformation leads.
+    connects: [Data platform, Oracle Fusion]

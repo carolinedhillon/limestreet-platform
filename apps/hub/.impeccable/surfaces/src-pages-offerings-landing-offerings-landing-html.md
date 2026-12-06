@@ -9,7 +9,7 @@ related_targets: []
 
 Scope: standalone, separately published offerings page at `/landing`. Mode: Persuade.
 Audience: CFOs, finance directors and data leaders at large enterprises. Action: start a conversation.
-Proof: former Deloitte experience, forward-deployed engineering, platforms, products and practice outcomes.
+Proof: former Big Four experience, forward-deployed engineering, platforms, products and practice outcomes.
 Constraints: white ground; professional and not playful. Content comes from the offerings YAML through control-api.
 
 ## Direction contract

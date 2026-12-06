@@ -2,8 +2,8 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, ElementRef, OnInit, inject, input, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Tooltip } from './tooltip';
+import { clientSectors, type ClientLogo, type ClientSector } from './client-sectors';
 
-type ClientLogo = { id: string; name: string; website: string | null; hasLogo: boolean };
 type Session = { signedIn: boolean; permissions: string[] };
 const api = '/api/v1/client-logos';
 
@@ -30,9 +30,11 @@ export class ClientLogos implements OnInit {
   readonly deleteConfirmId = signal('');
   readonly editorOpen = signal(false);
 
+  readonly sectors = clientSectors;
   selectedId = '';
   name = '';
   website = '';
+  sector: ClientSector = 'other';
   candidate = '';
   file?: File;
   faviconFile?: File;
@@ -94,6 +96,7 @@ export class ClientLogos implements OnInit {
     this.selectedId = client?.id ?? '';
     this.name = client?.name ?? '';
     this.website = client?.website ?? '';
+    this.sector = client?.sector ?? 'other';
     this.file = undefined;
     this.candidate = '';
     this.faviconCandidate.set('');
@@ -118,6 +121,7 @@ export class ClientLogos implements OnInit {
     this.selectedId = client?.id ?? '';
     this.name = client?.name ?? '';
     this.website = client?.website ?? '';
+    this.sector = client?.sector ?? 'other';
     this.candidate = '';
     this.faviconCandidate.set('');
     this.file = undefined;
@@ -258,7 +262,7 @@ export class ClientLogos implements OnInit {
     }
     this.http.post<ClientLogo>(api, {
       ...(this.selectedId ? { id: this.selectedId } : {}),
-      name: this.name, website: this.website,
+      name: this.name, website: this.website, sector: this.sector,
       ...(imageBase64 ? { imageBase64 } : {}),
       ...(faviconBase64 ? { faviconBase64 } : {}),
       ...(this.candidate ? { logoUrl: this.candidate } : {}),

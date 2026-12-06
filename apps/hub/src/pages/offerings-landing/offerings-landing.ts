@@ -1,7 +1,10 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { afterNextRender, afterRenderEffect, Component, computed, ElementRef, inject, Injector, OnInit, signal, viewChild } from '@angular/core';
+import { practiceProducts, productKinds, products, productUrl, type ProductKind } from './products';
+import { clientSectors, type ClientLogo } from '../../client-sectors';
 
 type Entry = {
+  id?: string; headline?: string; positioning?: string;
   label: string; text?: string; icon?: string; logo?: string; role?: string; pageUrl?: string;
   differentiators?: string[]; problems?: string[]; outcome?: string; financeLens?: string;
 };
@@ -16,7 +19,7 @@ type Offerings = {
   sections?: Section[];
 };
 
-// The rail lists the data and cloud platforms; the remaining applications are delivery tools.
+// The rail lists the data and cloud platforms that lead the applications list.
 const railSize = 6;
 const practiceIcons = ['oracle-finance', 'data-platforms', 'ai-platforms', 'strategy-advisory'];
 const skillIcons = ['finance', 'oracle', 'data-engineering', 'benchmarking', 'ai-tooling'];
@@ -33,13 +36,30 @@ const stageMarks = [open, tested, verdicts, tools, adopted];
   selector: 'ls-offerings-landing',
   templateUrl: './offerings-landing.html',
   styleUrl: './offerings-landing.css',
+  host: { '(window:resize)': 'updateEdges()' },
 })
 export class OfferingsLanding implements OnInit {
   private readonly http = inject(HttpClient);
+  private readonly injector = inject(Injector);
+  private readonly rail = viewChild<ElementRef<HTMLElement>>('rail');
 
   readonly practiceIcons = practiceIcons;
   readonly skillIcons = skillIcons;
   readonly stageMarks = stageMarks;
+  readonly products = products;
+  readonly kinds = productKinds;
+  readonly productUrl = productUrl;
+  readonly practiceProducts = practiceProducts;
+  readonly filters = [
+    { value: 'all' as const, label: 'All', count: products.length },
+    ...(Object.keys(productKinds) as ProductKind[]).map(kind => ({
+      value: kind, label: productKinds[kind].plural, count: products.filter(product => product.kind === kind).length,
+    })),
+  ];
+  readonly filter = signal<ProductKind | 'all'>('all');
+  readonly visibleProducts = computed(() => this.filter() === 'all' ? products : products.filter(product => product.kind === this.filter()));
+  readonly atStart = signal(true);
+  readonly atEnd = signal(false);
   readonly content = signal<Offerings | null>(null);
   readonly failed = signal(false);
 
@@ -48,19 +68,66 @@ export class OfferingsLanding implements OnInit {
   readonly fde = this.section('fde');
   readonly applications = computed(() => this.section('applications')()?.entries ?? []);
   readonly platforms = computed(() => this.applications().slice(0, railSize));
-  readonly tools = computed(() => this.applications().slice(railSize));
-  readonly products = this.section('products');
+  readonly clients = signal<ClientLogo[]>([]);
+  readonly clientGroups = computed(() => clientSectors
+    .map(sector => ({ ...sector, clients: this.clients().filter(client => client.sector === sector.value) }))
+    .filter(group => group.clients.length));
   readonly team = this.section('team');
-  readonly alliances = this.section('alliances');
   readonly contactUrl = computed(() => {
     const destination = this.content()?.callToAction?.destination ?? '';
     return /^(mailto:|https:\/\/)/.test(destination) ? destination : null;
   });
 
+  constructor() {
+    afterRenderEffect(() => {
+      this.visibleProducts();
+      this.updateEdges();
+    });
+  }
+
   ngOnInit() {
     this.http.get<{ article: Offerings }>('/api/v1/drive/articles/offerings').subscribe({
-      next: ({ article }) => this.content.set(article),
+      next: ({ article }) => {
+        this.content.set(article);
+        // Sections render only after content arrives, so a #fragment from another page is applied here.
+        afterNextRender(() => {
+          if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+        }, { injector: this.injector });
+      },
       error: () => this.failed.set(true),
     });
+    // Client logos are optional on this page; if they cannot load, the section stays hidden.
+    this.http.get<ClientLogo[]>('/api/v1/client-logos').subscribe({ next: clients => this.clients.set(clients), error: () => {} });
+  }
+
+  clientLogoUrl(id: string) {
+    return '/api/v1/client-logos/' + encodeURIComponent(id) + '/image';
+  }
+
+  initials(name: string) {
+    return name.split(/\s+/).filter(Boolean).slice(0, 2).map(word => word[0].toUpperCase()).join('');
+  }
+
+  hideLogo(event: Event) {
+    (event.target as HTMLElement).closest('li')?.setAttribute('hidden', '');
+  }
+
+  setFilter(value: ProductKind | 'all') {
+    this.filter.set(value);
+    this.rail()?.nativeElement.scrollTo({ left: 0 });
+  }
+
+  scrollProducts(direction: 1 | -1) {
+    const rail = this.rail()?.nativeElement;
+    if (!rail) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    rail.scrollBy({ left: direction * rail.clientWidth * .85, behavior: reduce ? 'auto' : 'smooth' });
+  }
+
+  updateEdges() {
+    const rail = this.rail()?.nativeElement;
+    if (!rail) return;
+    this.atStart.set(rail.scrollLeft <= 1);
+    this.atEnd.set(rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 1);
   }
 }

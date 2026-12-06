@@ -66,7 +66,7 @@ test('uploads a verified logo to the configured Drive folder and saves its assoc
     async query(sql, params) {
       if (sql.startsWith('SELECT')) return { rows: [{ id, name: 'Lockton', website: null, driveFileId: null, mimeType: null }] };
       saved = params;
-      return { rows: [{ id, name: params[1], website: params[2], driveFileId: params[3], mimeType: params[4] }] };
+      return { rows: [{ id, name: params[1], website: params[2], driveFileId: params[3], mimeType: params[4], sector: params[5] }] };
     },
   };
   let uploadCount = 0;
@@ -80,13 +80,14 @@ test('uploads a verified logo to the configured Drive folder and saves its assoc
     if (uploadCount === 2) assert.ok(options.body.includes(Buffer.from('Lockton')));
     return Response.json({ id: uploadCount === 1 ? 'drive-file-logo' : 'drive-file-favicon' });
   });
-  assert.deepEqual(await logos.save({ id, name: 'Lockton', website: 'https://example.com', imageBase64: png.toString('base64'), faviconBase64: png.toString('base64') }, 'token'), {
-    id, name: 'Lockton', website: 'https://example.com/', hasLogo: true,
+  assert.deepEqual(await logos.save({ id, name: 'Lockton', website: 'https://example.com', sector: 'insurance', imageBase64: png.toString('base64'), faviconBase64: png.toString('base64') }, 'token'), {
+    id, name: 'Lockton', website: 'https://example.com/', sector: 'insurance', hasLogo: true,
   });
   assert.equal(saved[3], 'drive-file-logo');
   assert.equal(uploadCount, 2);
   assert.equal(saved[4], 'image/png');
   await assert.rejects(logos.save({ id, name: 'Lockton', imageBase64: Buffer.from('bad').toString('base64') }, 'token'), /converted|PNG, JPEG or WebP/);
+  await assert.rejects(logos.save({ id, name: 'Lockton', sector: 'retail' }, 'token'), /banking, insurance or other/);
 });
 
 test('removes a known client logo record', async () => {

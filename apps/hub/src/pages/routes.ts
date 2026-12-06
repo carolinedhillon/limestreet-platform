@@ -8,6 +8,7 @@ export const routes: Routes = [
   ]),
   // The standalone offerings page, published separately from the workspace shell.
   { path: 'landing', loadComponent: () => import('./offerings-landing/offerings-landing').then(module => module.OfferingsLanding) },
+  { path: 'landing/products/:slug', loadComponent: () => import('./offerings-landing/product-detail').then(module => module.ProductDetail) },
   // The shell renders the landing page for every other URL.
   { path: '**', children: [] },
 ];

@@ -75,6 +75,11 @@
             </button>
           </div>
         </div>
+        <label>Sector
+          <select name="sector" [(ngModel)]="sector">
+            @for (option of sectors; track option.value) { <option [value]="option.value">{{ option.label }}</option> }
+          </select>
+        </label>
       </div>
 
       <div class="logo-editor-previews">

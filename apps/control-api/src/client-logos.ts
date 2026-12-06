@@ -15,8 +15,10 @@ const cookie = 'ls_logo_drive';
 const writeScope = 'https://www.googleapis.com/auth/drive';
 const maxImage = 2_000_000;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-type LogoRow = { id: string; name: string; website: string | null; driveFileId: string | null; mimeType: string | null };
-const columns = 'id, name, website, drive_file_id AS "driveFileId", mime_type AS "mimeType"';
+type Sector = 'banking' | 'insurance' | 'other';
+type LogoRow = { id: string; name: string; website: string | null; driveFileId: string | null; mimeType: string | null; sector?: Sector };
+const columns = 'id, name, website, drive_file_id AS "driveFileId", mime_type AS "mimeType", sector';
+const sectors: readonly Sector[] = ['banking', 'insurance', 'other'];
 
 function folderId() {
   const id = process.env.GOOGLE_DRIVE_LOGOS_FOLDER_ID;
@@ -46,7 +48,13 @@ function googleClient() {
 }
 
 function publicRecord(row: LogoRow) {
-  return { id: row.id, name: row.name, website: row.website, hasLogo: !!row.driveFileId };
+  return { id: row.id, name: row.name, website: row.website, sector: row.sector ?? 'other', hasLogo: !!row.driveFileId };
+}
+
+function inputSector(value: unknown, current: Sector | undefined): Sector {
+  if (value === undefined) return current ?? 'other';
+  if (!sectors.includes(value as Sector)) throw new BadRequestException('Choose banking, insurance or other as the sector.');
+  return value as Sector;
 }
 
 function inputName(value: unknown) {
@@ -124,6 +132,7 @@ export class ClientLogos implements OnModuleDestroy {
     if (typeof id !== 'string' || !uuid.test(id)) throw new BadRequestException('Invalid company ID.');
     const current = await this.pool.query<LogoRow>('SELECT ' + columns + ' FROM client_logos WHERE id = $1', [id]);
     if (input.id !== undefined && !current.rows.length) throw new BadRequestException('Company not found.');
+    const sector = inputSector(input.sector, current.rows[0]?.sector);
 
     const logoUrl = input.logoUrl ?? (typeof input.imageUrl === 'string' ? input.imageUrl : undefined);
     const faviconUrl = typeof input.faviconUrl === 'string' ? input.faviconUrl : undefined;
@@ -154,12 +163,12 @@ export class ClientLogos implements OnModuleDestroy {
 
     try {
       const result = await this.pool.query<LogoRow>(
-        `INSERT INTO client_logos (id, name, website, drive_file_id, mime_type)
-         VALUES ($1, $2, $3, $4, $5)
+        `INSERT INTO client_logos (id, name, website, drive_file_id, mime_type, sector)
+         VALUES ($1, $2, $3, $4, $5, $6)
          ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, website = EXCLUDED.website,
-           drive_file_id = EXCLUDED.drive_file_id, mime_type = EXCLUDED.mime_type
+           drive_file_id = EXCLUDED.drive_file_id, mime_type = EXCLUDED.mime_type, sector = EXCLUDED.sector
          RETURNING ${columns}`,
-        [id, name, website, fileId, logo?.mimeType ?? favicon?.mimeType ?? current.rows[0]?.mimeType ?? null],
+        [id, name, website, fileId, logo?.mimeType ?? favicon?.mimeType ?? current.rows[0]?.mimeType ?? null, sector],
       );
       return publicRecord(result.rows[0]);
     } catch (error) {

@@ -62,7 +62,7 @@ class Hub implements OnInit {
   private getView() {
     if (this.appRoute) return 'home';
     const { pathname, search, hash } = window.location;
-    if (/^\/landing\/?$/.test(pathname)) return 'landing';
+    if (/^\/landing(\/products\/[a-z0-9-]+)?\/?$/.test(pathname)) return 'landing';
     if (/^\/articles\/offerings\/?$/.test(pathname)) {
       window.history.replaceState(null, '', '/landing' + search + hash);
       return 'landing';

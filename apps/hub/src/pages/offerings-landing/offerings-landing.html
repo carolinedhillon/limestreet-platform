@@ -1,12 +1,13 @@
 <div class="console">
   <header class="masthead">
-    <a class="brand" href="/landing" aria-label="Limestreet, home">
+    <a class="brand" href="/landing" aria-label="Limestreet, D&amp;P Associates, home">
       <img src="assets/logo.svg?v=transparent" width="30" height="30" alt="">
-      <span>Limestreet</span>
+      <span class="brand-name">Limestreet<small>D&amp;P Associates</small></span>
     </a>
     <nav class="masthead-nav" aria-label="Page">
       <a href="#practices">Services</a>
       <a href="#how-we-work">How we work</a>
+      <a href="#products">Products</a>
       <a href="#team">Team</a>
       <a href="#platforms">Platforms</a>
     </nav>
@@ -28,15 +29,17 @@
             <article class="practice">
               <img class="practice-icon" [src]="'assets/icons/practice-' + practiceIcons[i] + '.svg'" alt="" width="40" height="40">
               <h2>{{ practice.label }}</h2>
-              <dl>
-                @if (practice.problems?.length) {
-                  <div><dd>{{ practice.problems![0] }}</dd></div>
+              @if (practice.headline) { <p class="practice-headline">{{ practice.headline }}</p> }
+              <p class="practice-positioning">{{ practice.positioning ?? practice.text }}</p>
+              @if (practiceProducts(practice.id); as offerings) {
+                @if (offerings.length) {
+                  <ul class="practice-offerings" [attr.aria-label]="practice.label + ' offerings'">
+                    @for (offering of offerings; track offering.slug) {
+                      <li><a [href]="productUrl(offering.slug)"><span class="material-icons-outlined" aria-hidden="true">{{ offering.icon }}</span><span>{{ offering.title }}</span><img src="assets/icons/arrow-forward-signal.svg" alt="" width="14" height="14"></a></li>
+                    }
+                  </ul>
                 }
-                <div><dd>{{ practice.text }}</dd></div>
-                @if (practice.outcome) {
-                  <div><dd>{{ practice.outcome }}</dd></div>
-                }
-              </dl>
+              }
             </article>
           }
         </section>
@@ -44,6 +47,9 @@
         <section id="platforms" class="rail" aria-labelledby="platforms-title">
           <h2 id="platforms-title">Connected platforms</h2>
           <ul>
+            <li class="rail-engine">
+              <a href="/limestreet"><img src="assets/logo.svg?v=transparent" alt="" width="40" height="40"><span>Limestreet engine</span></a>
+            </li>
             @for (platform of platforms(); track platform.label) {
               <li><img [src]="'assets/brands/' + platform.logo + '.svg'" alt="" width="40" height="40"><span>{{ platform.label }}</span></li>
             }
@@ -97,60 +103,86 @@
         </section>
       }
 
-      @if (products(); as catalogue) {
-        <section id="products" class="section-block products-section" aria-labelledby="products-title">
-          <div class="section-lead">
-            <h2 id="products-title">{{ catalogue.heading }}</h2>
-            <p>{{ catalogue.body }}</p>
+      @if (products.length) {
+        <section id="products" class="catalogue" aria-labelledby="products-title">
+          <div class="catalogue-head">
+            <div class="section-lead">
+              <h2 id="products-title">Products and offerings</h2>
+              <p>Apps built on the Limestreet engine, and the services we deliver with them.</p>
+            </div>
+            <div class="catalogue-controls">
+              <div class="catalogue-filter" role="group" aria-label="Show">
+                @for (option of filters; track option.value) {
+                  <button type="button" [attr.aria-pressed]="filter() === option.value" (click)="setFilter(option.value)">
+                    {{ option.label }} <span>{{ option.count }}</span>
+                  </button>
+                }
+              </div>
+              <div class="catalogue-step">
+                <button type="button" aria-label="Previous products" [disabled]="atStart()" (click)="scrollProducts(-1)">
+                  <img class="step-back" src="assets/icons/arrow-forward-ink.svg" alt="" width="18" height="18">
+                </button>
+                <button type="button" aria-label="Next products" [disabled]="atEnd()" (click)="scrollProducts(1)">
+                  <img src="assets/icons/arrow-forward-ink.svg" alt="" width="18" height="18">
+                </button>
+              </div>
+            </div>
           </div>
-          <div class="product-list">
-            @for (product of catalogue.entries; track product.label) {
-              <article>
-                <h3>{{ product.label }}</h3>
-                <p>{{ product.text }}</p>
-              </article>
-            }
-          </div>
-        </section>
-      }
-
-      <section id="applications" class="section-block application-section" aria-labelledby="applications-title">
-        <div class="section-lead">
-          <h2 id="applications-title">Applications we work with</h2>
-          <p>The delivery tools around the data and cloud platforms.</p>
-        </div>
-        <ul class="tool-strip">
-          @for (tool of tools(); track tool.label) {
-            <li><img [src]="'assets/brands/' + tool.logo + '.svg'" alt="" width="72" height="28"><span>{{ tool.label }}</span></li>
-          }
-        </ul>
-      </section>
-
-      @if (team(); as people) {
-        <section id="team" class="section-block team-section" aria-labelledby="team-title">
-          <div class="section-lead">
-            <h2 id="team-title">{{ people.heading }}</h2>
-            <p>{{ people.body }}</p>
-          </div>
-          <ul class="team-list">
-            @for (person of people.entries; track person.label) {
-              <li><span class="person-initial" aria-hidden="true">{{ person.label.charAt(0) }}</span><span>{{ person.label }}</span></li>
+          <ul #rail class="catalogue-rail" aria-labelledby="products-title" (scroll)="updateEdges()">
+            @for (product of visibleProducts(); track product.slug) {
+              <li>
+                <a class="product-card" [href]="productUrl(product.slug)">
+                  <span class="material-icons-outlined product-icon" aria-hidden="true">{{ product.icon }}</span>
+                  <h3>{{ product.title }}</h3>
+                  @if (product.tagline) { <p class="product-tagline">{{ product.tagline }}</p> }
+                  <p class="product-description">{{ product.description }}</p>
+                  <span class="product-foot">
+                    <span class="product-kind">{{ kinds[product.kind].label }}</span>
+                    <span class="product-more">View details <img src="assets/icons/arrow-forward-signal.svg" alt="" width="16" height="16"></span>
+                  </span>
+                </a>
+              </li>
             }
           </ul>
         </section>
       }
 
-      @if (alliances(); as partners) {
-        <section id="alliances" class="section-block alliance-section" aria-labelledby="alliances-title">
-          <div class="section-lead">
-            <h2 id="alliances-title">{{ partners.heading }}</h2>
-            <p>{{ partners.body }}</p>
-          </div>
-          <div class="alliance-list">
-            @for (partner of partners.entries; track partner.label) {
-              <article><h3>{{ partner.label }}</h3><p>{{ partner.text }}</p></article>
+      @if (team() || clientGroups().length) {
+        <section id="team" class="section-block people-section" aria-labelledby="team-title">
+          <div class="people-side">
+            <div class="section-lead">
+              <h2 id="team-title">Team and clients</h2>
+              @if (team()?.body; as body) { <p>{{ body }}</p> }
+            </div>
+            @if (clientGroups().length) {
+              <div id="clients" class="clients">
+                <h3>Clients we have served</h3>
+                @for (group of clientGroups(); track group.value) {
+                  <section class="client-group" [attr.aria-labelledby]="'clients-' + group.value">
+                    <h4 [id]="'clients-' + group.value">{{ group.label }}</h4>
+                    <ul>
+                      @for (client of group.clients; track client.id) {
+                        <li>
+                          @if (client.hasLogo) {
+                            <img [src]="clientLogoUrl(client.id)" [alt]="client.name" (error)="hideLogo($event)">
+                          } @else {
+                            <span class="client-placeholder" role="img" [attr.aria-label]="client.name">{{ initials(client.name) }}</span>
+                          }
+                        </li>
+                      }
+                    </ul>
+                  </section>
+                }
+              </div>
             }
           </div>
+          @if (team()?.entries?.length) {
+            <ul class="team-list" aria-label="Team">
+              @for (person of team()!.entries!; track $index) {
+                <li><h3>{{ person.role }}</h3>@if (person.text) { <p>{{ person.text }}</p> }</li>
+              }
+            </ul>
+          }
         </section>
       }
 

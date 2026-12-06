@@ -169,7 +169,7 @@ test('built-in offerings expose the configured client contacts only in local mod
   assert.equal(team.layout, 'columns');
   assert.equal(team.entries.length, 6);
   assert.ok(team.entries.every(entry => entry.text && entry.icon));
-  assert.match(team.body, /Deloitte/);
+  assert.match(team.body, /Big Four/);
   assert.deepEqual(load('oidc').find(section => section.id === 'clients').entries, []);
   process.env.LOCAL_OFFERINGS_CLIENTS = '[]';
   assert.throws(() => load('local'), /client directory is invalid/);

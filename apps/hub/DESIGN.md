@@ -536,7 +536,7 @@ The landing uses soft geometry. Icon wells, agent avatars and step numbers are c
 
 **Creative North Star: "The Working Console"**
 
-The standalone `/landing` page presents Limestreet as the console in which its forward-deployed engineers work, not as a generic consulting site. A near-white ground, fine structural seams and a single active blue organise dense evidence: offer, five-stage process, four practices, connected platforms, products, applications, team, alliances and a dark contact close. The first viewport goes directly from the restrained header to the offer and then into the process strip; there is no duplicate hero action or decorative proof panel.
+The standalone `/landing` page presents Limestreet as the console in which its forward-deployed engineers work, not as a generic consulting site. A near-white ground, fine structural seams and a single active blue organise dense evidence: offer, four practices, connected platforms, the How we work section (skills grid and evidence funnel), products and offerings, team and clients and a dark contact close. The first viewport goes directly from the restrained header to the offer and then into the practices; there is no duplicate hero action or decorative proof panel.
 
 The surface is intentionally architectural rather than card-like. Figtree supplies heavy geometric headlines while IBM Plex Mono carries navigation, process data and supporting copy. The result is technical, legible and professional without becoming playful or terminal-like.
 
@@ -545,7 +545,7 @@ The surface is intentionally architectural rather than card-like. Figtree suppli
 - Heavy, tightly tracked Figtree display type paired with monospaced operational copy.
 - One cobalt signal reserved for the active process stage, key controls, focus and the contact underline.
 - Real platform and application marks embedded in ruled rails and grids.
-- A full-width five-stage process strip and four equal practice columns at desktop.
+- A How we work section with a skills grid and an evidence funnel, and four equal practice columns at desktop.
 - A dark contact close that is the only large navy surface.
 
 ### Colors
@@ -559,7 +559,6 @@ The engineering-console tokens are prefixed `console-*` to keep this surface iso
 - **Console Seam** (`console-seam`): all routine row, column, grid and header dividers.
 - **Signal Blue** (`console-signal`): the active stage, numbered process state, focus outline, contact accent and arrow treatment. **Deep Signal** (`console-signal-deep`) is its hover state.
 - **Active Wash** (`console-active`): the background of the currently held or cycling process stage.
-- **Tool Ground** (`console-tool-ground`): the applications section band.
 - **Console Contact** (`console-contact-ground`): the closing band, paired with **Console Contact Text** (`console-contact-text`).
 
 **The One Signal Rule.** Blue marks live interaction or the current engineering stage. It does not become a general decoration, section tint or status palette.
@@ -570,7 +569,7 @@ The engineering-console tokens are prefixed `console-*` to keep this surface iso
 **Operational Font:** IBM Plex Mono (with ui-monospace and monospace fallbacks).
 
 - **Console display**: the hero offer only, fluid from mobile through the large desktop treatment, with a hard 15-character desktop measure.
-- **Console section:** Products, Applications, Team and Alliances section leads; the contact heading uses the same voice at a larger close treatment.
+- **Console section:** How we work, Products and offerings, and Team and clients section leads; the contact heading uses the same voice at a larger close treatment.
 - **Console title:** practice names and other compact display subheads.
 - **Console body:** running monospaced copy, process labels and platform rails.
 - **Console label:** uppercase problem/deliverable/outcome labels and rail headings.
@@ -581,9 +580,11 @@ The engineering-console tokens are prefixed `console-*` to keep this surface iso
 
 - **Masthead:** a three-part desktop grid with brand left, four section links centred and one subtle Contact link right. It collapses to brand plus Contact before 68rem.
 - **Hero:** the offer occupies the first block with fluid vertical padding and no competing action column. The headline is narrow and emphatic; the subline stays beneath at a controlled measure.
-- **Process strip:** five equal columns with one seam per boundary, a numbered marker, compact title, supporting sentence and chevron. The active stage fills with Active Wash and advances every 8 seconds unless held; on narrow screens the strip scrolls horizontally.
+- **How we work:** a lead (heading and FDE definition) beside a joined 3×2 skills grid: five disciplines with authored `skill-*.svg` icons and a sixth Active Wash cell for the team statement. Below it, the evidence funnel: five stage columns under one SVG band that narrows from hypotheses to deployed tools and widens again for adoption, with marks per stage (open, tested, proved, dropped, tool, team). Below 68rem the stages stack with their marks on a tinted tile.
 - **Workbench:** four equal-height practice panels feed directly into a connected-platforms rail. At 68rem the practices form two columns and the rail spans the row; below 48rem both stack to one column and the platform rail becomes a two-column list.
-- **Sections:** two-column lead/content compositions with 4rem gaps and fluid 56–96px vertical padding. Products and alliances become ruled lists; Applications sits on Tool Ground inside a shared seam grid; Team uses a three-column initials list.
+- **Products and offerings:** a full-bleed horizontal scroll-snap rail of white product cards in two rows (one row below 48rem) (icon, title, optional blue tagline, description, App/Service kind and "View details"). An All/Apps/Services segmented filter and round previous/next buttons sit right of the lead; the step buttons hide below 48rem, where the rail is swiped. Apps come from `content/landing.yaml` (`examples.apps`) and services from `content/products.yaml`. Each card opens `/landing/products/<slug>`, which reuses the console masthead and contact close around a title block, a ruled capabilities list, a white facts panel and previous/next links.
+- **Team and clients:** one section (`#team`) with a wider left column (about 1 : 1.7). The left column stacks the lead (heading and team background) above "Clients we have served": an ink-ruled subheading, then small muted sector labels (Banking, Insurance, Other sectors), each over freely wrapping full-colour logos with no tiles or borders. A client without a saved logo shows a 44px Active Wash square with its initials in Deep Signal, named for assistive tech. The right column is a two-column team grid of role titles and one-line summaries; names are hidden on this page. Logos and sectors come from the Client logos registry (`/api/v1/client-logos`). Below 68rem everything stacks into one column.
+- **Sections:** two-column lead/content compositions with 4rem gaps and fluid 56–96px vertical padding.
 - **Contact:** a full-width dark band aligns the large close on the left and the contact action or publishing fallback on the right, then stacks below 68rem.
 - **Spacing:** the responsive gutter token aligns every major edge. Interior rhythm is compact (roughly 10–32px) while section cadence is the larger fluid scale.
 
@@ -593,11 +594,11 @@ The console is flat by default. Hairlines, adjacency and background-field change
 
 ### Motion
 
-- The process strip is the only automatic motion. One stage becomes active for 8 seconds, cycling in source order.
-- Hover, focus or pointer entry holds a chosen stage; blur or pointer exit resumes the cycle.
-- `prefers-reduced-motion: reduce` stops the automatic sequence and removes transition timing from process and legacy action states.
+- The evidence funnel carries the only authored motion: as it scrolls into view, the disproved marks are ejected from the band (scroll-driven, where `animation-timeline: view()` is supported; static otherwise and below 68rem).
+- Product cards lift one or two pixels on hover and their arrow nudges right; the rail's step buttons scroll smoothly.
+- `prefers-reduced-motion: reduce` disables the ejection, card lift and smooth scrolling.
 
-**The Console, Not Carousel Rule.** Motion reveals the process order only. It must never become a promotional carousel, pulse, marquee or attention-seeking loop.
+**The Console, Not Carousel Rule.** Motion explains the method only. The products rail moves only when the visitor asks; it must never autoplay, pulse or marquee.
 
 ### Shapes
 
@@ -620,9 +621,8 @@ Most elements are square and seam-defined. The active stage number is the one na
 - Each entry uses a fixed logo box and monospaced name, separated by one seam.
 
 #### Ruled list and grid
-- Products and alliances use strong 1px top rules and quiet row separators.
-- Tool logos sit in one shared white grid on Tool Ground; Team uses the same seam logic with initial markers.
-- Alliance columns divide vertically at desktop and stack below 48rem.
+- The skills grid, team grid and client list open with a strong 1px ink rule; rows below use quiet seams.
+- Team entries show role titles and one-line summaries in a two-column grid that stacks below 48rem.
 
 #### Contact close
 - The only large dark panel, with a Figtree headline, muted supporting line and a quiet underlined text action.
@@ -631,15 +631,15 @@ Most elements are square and seam-defined. The active stage number is the one na
 ### Do's and Don'ts
 
 ### Do:
-- **Do** use the process strip immediately below the hero and keep the Contact link as the only header action.
-- **Do** keep practice, product, tool, team and alliance evidence in shared-edge ruled structures.
+- **Do** keep the Contact link as the only header action.
+- **Do** keep practice, skills, team and client evidence in shared-edge ruled structures.
 - **Do** use real platform and application marks with nearby readable names.
-- **Do** hold the active process stage on focus or pointer entry and honor reduced-motion preferences.
+- **Do** honour reduced-motion preferences for the funnel ejection, card lift and rail scrolling.
 - **Do** preserve the cobalt reservation: process state, interaction, focus and contact detail only.
 
 ### Don't:
 - **Don't** add a hero button, duplicate contact action or decorative proof panel to the first viewport.
 - **Don't** introduce floating cards, rest-state shadows or rounded marketing panels.
-- **Don't** convert the process strip into a promotional carousel or remove its manual hold behavior.
+- **Don't** turn the products rail into an autoplaying carousel; it moves only when the visitor scrolls or presses the step buttons.
 - **Don't** carry hub ink buttons, public-home blue wells, Amiko typography or `/landing` console colours into unrelated surfaces.
 - **Don't** invent a contact URL in the page; use only the validated `mailto:` or HTTPS destination supplied by content.
