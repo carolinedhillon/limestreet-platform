@@ -31,6 +31,17 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
+test('root route opens the public offerings landing page', async ({ page }) => {
+  await page.route('**/api/v1/drive/articles/offerings', route =>
+    route.fulfill({ json: { article: { title: 'Finance, data and AI engineering' } } }),
+  );
+
+  await page.goto('/?campaign=test#contact');
+  await expect(page).toHaveURL('/landing?campaign=test#contact');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Finance, data and AI engineering');
+  await expect(page.getByRole('banner')).toHaveCount(1);
+});
+
 test('PW-01 public landing offers one sign-in path and the platform diagram', async ({ page }, testInfo) => {
   const apiRequests = [];
   await page.route('**/api/v1/**', route => {

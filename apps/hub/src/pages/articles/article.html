@@ -68,7 +68,34 @@
             @if (section.bullets?.length) {
               <ul>@for (bullet of section.bullets; track $index) { <li>{{ bullet }}</li> }</ul>
             }
-            @if (!(slug() === 'offerings' && section.id === 'clients')) {
+            @if (slug() === 'offerings' && section.id === 'offerings') {
+              <ol class="pillar-stories">
+                @for (entry of section.entries; track $index) {
+                  <li class="pillar-story">
+                    <div class="pillar-head">
+                      <span class="material-icons-outlined pillar-icon" aria-hidden="true">{{ entry.icon }}</span>
+                      <h3>{{ entry.label }}</h3>
+                      <p class="pillar-summary">{{ entry.text }}</p>
+                    </div>
+                    <div class="pillar-detail">
+                      <div class="pillar-problems">
+                        <h4>Typical problems</h4>
+                        <ul>@for (problem of entry.problems; track $index) { <li>{{ problem }}</li> }</ul>
+                      </div>
+                      <div class="pillar-delivers">
+                        <h4>What we deliver</h4>
+                        <ul>@for (point of entry.differentiators; track $index) { <li>{{ point }}</li> }</ul>
+                      </div>
+                      <div class="pillar-finance">
+                        <h4>Finance lens</h4>
+                        <p>{{ entry.financeLens }}</p>
+                      </div>
+                      <p class="pillar-outcome"><strong>Outcome:</strong> {{ entry.outcome }}</p>
+                    </div>
+                  </li>
+                }
+              </ol>
+            } @else if (!(slug() === 'offerings' && section.id === 'clients')) {
               @if (section.layout === 'logos' && section.entries?.length) {
                 <ul class="app-logos">
                   @for (entry of section.entries; track entry.label) {

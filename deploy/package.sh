@@ -25,7 +25,7 @@ mkdir -p "$staging/apps/hub/dist" "$staging/apps/control-api" "$staging/deploy"
 cp package.json package-lock.json "$staging/"
 cp apps/hub/package.json "$staging/apps/hub/"
 cp -R apps/hub/dist/browser "$staging/apps/hub/dist/"
-cp -R apps/control-api/package.json apps/control-api/dist apps/control-api/migrations "$staging/apps/control-api/"
+cp -R apps/control-api/package.json apps/control-api/dist apps/control-api/migrations apps/control-api/content "$staging/apps/control-api/"
 cp deploy/start.cjs "$staging/deploy/"
 node -e '
   const [commit, state] = process.argv.slice(1);

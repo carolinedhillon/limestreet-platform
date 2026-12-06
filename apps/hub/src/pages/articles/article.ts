@@ -28,7 +28,10 @@ type ArticleContent = {
     sources?: { label: string; url: string }[];
     layout?: 'columns' | 'logos';
     columns?: number;
-    entries?: { label: string; text?: string; logo?: string; icon?: string; differentiators?: string[]; differentiator?: string }[];
+    entries?: {
+      label: string; text?: string; logo?: string; icon?: string; differentiators?: string[]; differentiator?: string;
+      problems?: string[]; outcome?: string; financeLens?: string;
+    }[];
   }[];
   illustrative_response?: string;
   core_message?: string;

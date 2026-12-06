@@ -23,6 +23,7 @@ test('binds consent to one browser and exchanges a matching state only once', as
       return { accessToken: 'access', expiresAt: Date.now() + 60_000 };
     },
   });
+
   const { id, browser } = drive.create('session-1');
   const otherBrowser = drive.create('session-1').browser;
   const url = new URL(drive.begin(browser, client));
@@ -166,9 +167,9 @@ test('built-in offerings expose the configured client contacts only in local mod
   assert.equal(clients.layout, 'columns');
   assert.deepEqual(clients.entries.map(({ label, text }) => [label, text]), [['Example firm', 'Example contact']]);
   assert.equal(team.layout, 'columns');
-  assert.equal(team.entries.length, 4);
+  assert.equal(team.entries.length, 6);
   assert.ok(team.entries.every(entry => entry.text && entry.icon));
-  assert.match(team.body, /five to six/);
+  assert.match(team.body, /Deloitte/);
   assert.deepEqual(load('oidc').find(section => section.id === 'clients').entries, []);
   process.env.LOCAL_OFFERINGS_CLIENTS = '[]';
   assert.throws(() => load('local'), /client directory is invalid/);

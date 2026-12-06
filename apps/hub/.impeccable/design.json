@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-04T19:56:27.488781+00:00",
+  "generatedAt": "2026-12-06T06:26:17.321000+00:00",
   "title": "Design System: Limestreet Hub",
   "extensions": {
     "colorMeta": {
@@ -258,12 +258,120 @@
           "#c2c5c8",
           "#e7e8e9"
         ]
+      },
+      "console-ground": {
+        "role": "neutral",
+        "displayName": "Console Ground",
+        "canonical": "#fbfcfd",
+        "tonalRamp": ["#111213", "#3a3b3c", "#737678", "#aeb0b2", "#d0d2d3", "#e4e6e8", "#fbfcfd", "#ffffff"]
+      },
+      "console-ink": {
+        "role": "neutral",
+        "displayName": "Console Ink",
+        "canonical": "#0e1726",
+        "tonalRamp": ["#03070c", "#070d17", "#0b1320", "#0e1726", "#424956", "#747b87", "#a8adb5", "#dfe1e5"]
+      },
+      "console-body": {
+        "role": "neutral",
+        "displayName": "Console Body",
+        "canonical": "#2a3445",
+        "tonalRamp": ["#080b0e", "#10151d", "#1b2533", "#2a3445", "#555e6d", "#808792", "#adb1b8", "#e0e2e5"]
+      },
+      "console-muted": {
+        "role": "neutral",
+        "displayName": "Console Muted",
+        "canonical": "#5d6779",
+        "tonalRamp": ["#14171b", "#242a33", "#3d4655", "#5d6779", "#7e8794", "#9ea4ae", "#c0c4ca", "#e7e8eb"]
+      },
+      "console-seam": {
+        "role": "neutral",
+        "displayName": "Console Seam",
+        "canonical": "#e3e7ee",
+        "tonalRamp": ["#313238", "#5e6167", "#91959c", "#bec3ca", "#e3e7ee", "#edf0f4", "#f5f7f9", "#fdfdfe"]
+      },
+      "console-signal": {
+        "role": "primary",
+        "displayName": "Signal Blue",
+        "canonical": "#0b61f4",
+        "tonalRamp": ["#03194a", "#052d78", "#083fa9", "#0b61f4", "#4789f7", "#79aaf8", "#b1cdfb", "#e4eefc"]
+      },
+      "console-signal-deep": {
+        "role": "primary",
+        "displayName": "Deep Signal",
+        "canonical": "#0a52cf",
+        "tonalRamp": ["#020f31", "#041f53", "#07367f", "#0a52cf", "#4279db", "#7b9fe3", "#b2c7ee", "#e5edf8"]
+      },
+      "console-active": {
+        "role": "secondary",
+        "displayName": "Active Wash",
+        "canonical": "#edf3fe",
+        "tonalRamp": ["#17212f", "#34435c", "#60789d", "#96b7eb", "#c9dcf7", "#edf3fe", "#f5f8fe", "#fbfdff"]
+      },
+      "console-tool-ground": {
+        "role": "neutral",
+        "displayName": "Tool Ground",
+        "canonical": "#f4f7fb",
+        "tonalRamp": ["#181b1e", "#424950", "#737d88", "#aab3bf", "#d0d8e3", "#f4f7fb", "#f8fafc", "#fdfefe"]
+      },
+      "console-contact-ground": {
+        "role": "secondary",
+        "displayName": "Console Contact",
+        "canonical": "#10213a",
+        "tonalRamp": ["#03070d", "#07101d", "#0b1729", "#10213a", "#465366", "#78818f", "#abb0b9", "#e0e2e6"]
+      },
+      "console-contact-text": {
+        "role": "neutral",
+        "displayName": "Console Contact Text",
+        "canonical": "#cbd6e4",
+        "tonalRamp": ["#29303a", "#535f6d", "#7e90a4", "#a7bacf", "#cbd6e4", "#d9e1eb", "#e9eef4", "#f7f9fb"]
       }
     },
+    "typographyMeta": {
+      "console-display": {
+        "displayName": "Console Display",
+        "purpose": "Standalone /landing hero offer only."
+      },
+      "console-section": {
+        "displayName": "Console Section",
+        "purpose": "Products, Applications, Team, Alliances and contact close headings."
+      },
+      "console-title": {
+        "displayName": "Console Title",
+        "purpose": "Practice and compact content titles."
+      },
+      "console-body": {
+        "displayName": "Console Body",
+        "purpose": "Monospaced operational descriptions and rail copy."
+      },
+      "console-label": {
+        "displayName": "Console Label",
+        "purpose": "Uppercase metadata, practice labels and rail headings."
+      }
+    },
+    "motion": [
+      {
+        "name": "console-stage-cycle",
+        "value": "8000ms",
+        "purpose": "One active FDE process stage advances in source order."
+      },
+      {
+        "name": "console-stage-ease",
+        "value": "cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "Process-state background transition."
+      }
+    ],
     "breakpoints": [
       {
         "name": "workspace-sidebar",
         "value": "47rem"
+      },
+      {
+        "name": "console-workbench",
+        "value": "68rem"
+      },
+      {
+        "name": "console-mobile",
+        "value": "48rem"
       }
     ]
   },
@@ -307,6 +415,46 @@
       "description": "A collapsed one-company upload workflow that appears only when needed.",
       "html": "<details class=\"ds-disclosure\"><summary><span aria-hidden=\"true\">+</span> Upload assets for one company</summary><div>Full logo and favicon file controls</div></details>",
       "css": ".ds-disclosure{border-top:1px solid #cfcdc9}.ds-disclosure summary{display:flex;align-items:center;gap:.5rem;min-height:2.75rem;font:700 .875rem system-ui;cursor:pointer}.ds-disclosure summary::-webkit-details-marker{display:none}.ds-disclosure div{padding:.75rem 0;color:#515863;font:.875rem system-ui}"
+    },
+    {
+      "name": "Console process strip",
+      "kind": "custom",
+      "refersTo": "console-stage-active",
+      "description": "Five-stage FDE process with one held or cycling active stage.",
+      "html": "<ol class=\"ds-console-stages\"><li><span class=\"ds-console-number\">1</span><div><strong>Start with the process</strong><p>Define the decision and the current path.</p></div><span aria-hidden=\"true\">›</span></li><li class=\"is-active\"><span class=\"ds-console-number\">2</span><div><strong>Shape the solution</strong><p>Co-design the smallest useful release.</p></div><span aria-hidden=\"true\">›</span></li><li><span class=\"ds-console-number\">3</span><div><strong>Release and learn</strong><p>Put the working product in service.</p></div><span aria-hidden=\"true\">›</span></li></ol>",
+      "css": ".ds-console-stages{display:grid;grid-template-columns:repeat(3,1fr);margin:0;padding:0;border:1px solid #e3e7ee;list-style:none;background:#fbfcfd;color:#0e1726;font-family:'IBM Plex Mono',ui-monospace,monospace}.ds-console-stages li{display:grid;grid-template-columns:2rem 1fr .75rem;gap:.85rem;align-items:start;padding:.8rem 1rem;transition:background .35s cubic-bezier(.16,1,.3,1)}.ds-console-stages li+li{border-left:1px solid #e3e7ee}.ds-console-number{display:grid;place-items:center;width:2rem;height:2rem;border:1px solid #c9d0db;border-radius:50%;color:#5d6779}.ds-console-stages strong{font-size:.75rem}.ds-console-stages p{margin:.35rem 0 0;color:#5d6779;font-size:.72rem;line-height:1.35}.ds-console-stages .is-active{background:#edf3fe;color:#0b61f4}.ds-console-stages .is-active .ds-console-number{background:#0b61f4;border-color:#0b61f4;color:#fff}.ds-console-stages li:focus-visible{outline:2px solid #0b61f4;outline-offset:2px}"
+    },
+    {
+      "name": "Console practice panel",
+      "kind": "custom",
+      "refersTo": "console-title",
+      "description": "Tall, ruled practice evidence with a line icon and three open definition rows.",
+      "html": "<article class=\"ds-console-practice\"><svg viewBox=\"0 0 40 40\" aria-hidden=\"true\"><rect x=\"6\" y=\"8\" width=\"28\" height=\"24\" rx=\"2\" fill=\"none\" stroke=\"#0b61f4\" stroke-width=\"2\"/><path d=\"M12 14h16M12 20h10M12 26h13\" stroke=\"#0e1726\" stroke-width=\"2\"/></svg><h2>Data platforms</h2><dl><div><dt>Typical problem</dt><dd>Reporting depends on fragile handoffs.</dd></div><div><dt>What we deliver</dt><dd>A governed platform ready for change.</dd></div><div><dt>Outcome</dt><dd>Shared data and faster decisions.</dd></div></dl></article>",
+      "css": ".ds-console-practice{padding:1.6rem 1.25rem 2.5rem;background:#fbfcfd;color:#0e1726;border-left:1px solid #e3e7ee;font-family:'IBM Plex Mono',ui-monospace,monospace}.ds-console-practice svg{width:2.5rem;height:2.5rem}.ds-console-practice h2{margin:.6rem 0 0;font:700 clamp(1.375rem,1.82vw,1.875rem)/1.15 'Figtree',system-ui,sans-serif;letter-spacing:-.03em}.ds-console-practice dl{margin:1.1rem 0 0}.ds-console-practice dl div{padding:1.1rem 0 1.25rem;border-top:1px solid #e3e7ee}.ds-console-practice dt{color:#5d6779;font-size:.6875rem;letter-spacing:.06em;text-transform:uppercase}.ds-console-practice dd{margin:.6rem 0 0;color:#2a3445;font-size:.875rem;line-height:1.4}"
+    },
+    {
+      "name": "Console contact link",
+      "kind": "button",
+      "refersTo": "console-contact",
+      "description": "Subtle underlined action used only in the dark contact close.",
+      "html": "<a class=\"ds-console-contact\" href=\"#contact\">Start a conversation <svg viewBox=\"0 0 18 18\" aria-hidden=\"true\"><path d=\"M3 9h11M10 5l4 4-4 4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/></svg></a>",
+      "css": ".ds-console-contact{display:inline-flex;align-items:center;gap:.75rem;padding:0 0 .5rem;border-bottom:1px solid #8ba4c5;background:transparent;color:#fff;text-decoration:none;font:400 .875rem 'IBM Plex Mono',ui-monospace,monospace}.ds-console-contact svg{width:1.125rem;height:1.125rem;transition:transform .25s cubic-bezier(.16,1,.3,1)}.ds-console-contact:hover{border-color:#0b61f4}.ds-console-contact:hover svg{transform:translateX(3px)}.ds-console-contact:focus-visible{outline:2px solid #0b61f4;outline-offset:2px}"
+    },
+    {
+      "name": "Console platform row",
+      "kind": "custom",
+      "refersTo": "console-body",
+      "description": "Real platform mark and name on a ruled connected-platforms rail.",
+      "html": "<ul class=\"ds-console-platforms\"><li><span class=\"ds-console-mark\" aria-hidden=\"true\">◇</span><span>Oracle Cloud</span></li><li><span class=\"ds-console-mark\" aria-hidden=\"true\">△</span><span>Snowflake</span></li></ul>",
+      "css": ".ds-console-platforms{margin:0;padding:0;border-top:1px solid #e3e7ee;list-style:none;background:#fbfcfd;font:.875rem 'IBM Plex Mono',ui-monospace,monospace;color:#2a3445}.ds-console-platforms li{display:grid;grid-template-columns:3.75rem 1fr;gap:.75rem;align-items:center;padding:1rem;border-bottom:1px solid #e3e7ee}.ds-console-mark{display:grid;place-items:center;width:3.75rem;height:2.25rem;color:#0b61f4;font-size:1.5rem}"
+    },
+    {
+      "name": "Console team initial",
+      "kind": "custom",
+      "refersTo": "console-team-initial",
+      "description": "Square outlined identity marker used in the shipped team placeholder grid.",
+      "html": "<span class=\"ds-console-initial\" aria-hidden=\"true\">T</span>",
+      "css": ".ds-console-initial{display:grid;place-items:center;width:2.75rem;height:2.75rem;border:1px solid #b9c5d7;background:#fbfcfd;color:#0b61f4;font:500 1rem 'IBM Plex Mono',ui-monospace,monospace}"
     }
   ],
   "narrative": {
@@ -316,7 +464,9 @@
       "Flat paper and control surfaces separated by lines and spacing.",
       "Familiar system typography and compact 44px controls.",
       "Icon-only actions only when the icon and tooltip communicate the action clearly.",
-      "One primary action per batch or upload workflow."
+      "One primary action per batch or upload workflow.",
+      "/landing uses the Working Console: a seam-led white field, Figtree headlines, monospaced operating copy and one signal blue.",
+      "/landing begins with the offer and five-stage process, then stacks evidence in open ruled systems rather than cards."
     ],
     "rules": [
       {
@@ -328,19 +478,42 @@
         "name": "The Flat Surface Rule",
         "body": "Routine sections do not need cards or shadows. Dialogs use a divider-backed paper surface and one backdrop; state is conveyed through text, borders, and the primary action.",
         "section": "elevation"
+      },
+      {
+        "name": "The One Signal Rule",
+        "body": "Blue marks live interaction or the current engineering stage. It does not become a general decoration, section tint or status palette.",
+        "section": "colors"
+      },
+      {
+        "name": "The Headline / Console Split Rule",
+        "body": "Display and Figtree belong to offer, section and practice headings. Monospaced text belongs to navigation, data, descriptions and operating detail.",
+        "section": "typography"
+      },
+      {
+        "name": "The Console, Not Carousel Rule",
+        "body": "Motion reveals the process order only. It must never become a promotional carousel, pulse, marquee or attention-seeking loop.",
+        "section": "elevation"
       }
     ],
     "dos": [
       "Keep the public client strip visually quiet: logos only, with generous but equal spacing.",
       "Use icon-only controls only for familiar actions and pair them with a tooltip and accessible name.",
       "Collapse secondary one-off controls until they are needed.",
-      "Show one clear primary action for the current task."
+      "Show one clear primary action for the current task.",
+      "Do use the process strip immediately below the hero and keep the Contact link as the only header action.",
+      "Do keep practice, product, tool, team and alliance evidence in shared-edge ruled structures.",
+      "Do use real platform and application marks with nearby readable names.",
+      "Do hold the active process stage on focus or pointer entry and honor reduced-motion preferences."
     ],
     "donts": [
       "Add a public heading or repeat company names when logos already communicate the company.",
       "Place fetch, reconnect, edit, and save controls together at the same level.",
       "Avoid raised cards for routine workspace sections.",
-      "Avoid relying on colour alone for status."
+      "Avoid relying on colour alone for status.",
+      "Don't add a hero button, duplicate contact action or decorative proof panel to the first viewport.",
+      "Don't introduce floating cards, rest-state shadows or rounded marketing panels.",
+      "Don't convert the process strip into a promotional carousel or remove its manual hold behavior.",
+      "Don't invent a contact URL in the page; use only the validated mailto: or HTTPS destination supplied by content."
     ]
   }
 }

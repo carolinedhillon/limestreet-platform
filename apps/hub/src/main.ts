@@ -73,8 +73,8 @@ class Hub implements OnInit {
       const params = new URLSearchParams(search);
       const legacy = findPage(params.get('view') ?? undefined);
       if (!legacy) {
-        window.history.replaceState(null, '', '/limestreet' + search + hash);
-        return 'home';
+        window.history.replaceState(null, '', '/landing' + search + hash);
+        return 'landing';
       }
       params.delete('view');
       const rest = params.toString();
