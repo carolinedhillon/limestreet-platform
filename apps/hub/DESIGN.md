@@ -35,6 +35,17 @@ colors:
   pipe-data: "#19b4a4"
   pipe-fusion: "#e5484d"
   pipe-enterprise: "#7b5cd6"
+  console-ground: "#fbfcfd"
+  console-ink: "#0e1726"
+  console-body: "#2a3445"
+  console-muted: "#5d6779"
+  console-seam: "#e3e7ee"
+  console-signal: "#0b61f4"
+  console-signal-deep: "#0a52cf"
+  console-active: "#edf3fe"
+  console-tool-ground: "#f4f7fb"
+  console-contact-ground: "#10213a"
+  console-contact-text: "#cbd6e4"
 typography:
   display:
     fontFamily: "Helvetica Neue, Helvetica, Arial, system-ui, sans-serif"
@@ -109,11 +120,43 @@ typography:
   landing-strong:
     fontFamily: "Helvetica Neue, Helvetica, Arial, system-ui, sans-serif"
     fontWeight: 600
+  console-display:
+    fontFamily: "Figtree, system-ui, sans-serif"
+    fontSize: "clamp(2.75rem, 4.4vw, 5.5rem)"
+    fontWeight: 700
+    lineHeight: 0.98
+    letterSpacing: "-0.04em"
+  console-section:
+    fontFamily: "Figtree, system-ui, sans-serif"
+    fontSize: "clamp(2rem, 3.5vw, 3.75rem)"
+    fontWeight: 700
+    lineHeight: 1
+    letterSpacing: "-0.04em"
+  console-title:
+    fontFamily: "Figtree, system-ui, sans-serif"
+    fontSize: "clamp(1.375rem, 1.82vw, 1.875rem)"
+    fontWeight: 650
+    lineHeight: 1.15
+    letterSpacing: "-0.03em"
+  console-body:
+    fontFamily: "IBM Plex Mono, ui-monospace, monospace"
+    fontSize: "0.875rem"
+    fontWeight: 400
+    lineHeight: 1.4
+  console-label:
+    fontFamily: "IBM Plex Mono, ui-monospace, monospace"
+    fontSize: "0.6875rem"
+    fontWeight: 500
+    lineHeight: 1.3
+    letterSpacing: "0.06em"
 rounded:
   none: "0px"
   dot: "50%"
   landing-marker: "3px"
   landing-panel: "8px"
+  console-square: "0px"
+  console-action: "3px"
+  console-dot: "50%"
 spacing:
   xs: "4px"
   sm: "8px"
@@ -126,6 +169,8 @@ spacing:
   section: "64px"
   landing-section: "72px"
   landing-section-narrow: "56px"
+  console-gutter: "clamp(1rem, 2.35vw, 2.5rem)"
+  console-section-y: "clamp(3.5rem, 6vw, 6rem)"
 components:
   button-primary:
     backgroundColor: "{colors.ink}"
@@ -209,6 +254,27 @@ components:
     textColor: "{colors.landing-engine-text}"
     rounded: "{rounded.landing-panel}"
     padding: "14px 20px"
+  console-stage-active:
+    backgroundColor: "{colors.console-active}"
+    textColor: "{colors.console-signal}"
+    rounded: "{rounded.console-square}"
+  console-stage-number:
+    backgroundColor: "{colors.console-signal}"
+    textColor: "{colors.sheet}"
+    rounded: "{rounded.console-dot}"
+    typography: "{typography.console-body}"
+    size: "32px"
+  console-team-initial:
+    backgroundColor: "{colors.console-ground}"
+    textColor: "{colors.console-signal}"
+    rounded: "{rounded.console-square}"
+    typography: "{typography.console-label}"
+    width: "44px"
+    height: "44px"
+  console-contact:
+    backgroundColor: "{colors.console-contact-ground}"
+    textColor: "{colors.sheet}"
+    padding: "clamp(4.5rem, 8vw, 8rem) clamp(1rem, 2.35vw, 2.5rem)"
 ---
 
 # Design System: Limestreet Hub
@@ -375,7 +441,7 @@ Test groups are columns separated by an 8px gap and a fine hairline (no hairline
 
 **Scope: the public Limestreet home at `/limestreet` (`ls-landing`, `landing.html` / `landing.css`, every rule scoped under `.lp`), and the offerings article `/landing` (the `.article-landing` class in `article.html` / `article.css`).** The landing is a distinct Persuade surface for prospective enterprise buyers. It has its own palette, type ramp and shape language. The offerings article borrows its centred header and blue column rules from this section. Its header carries a row of detached white capsules, one per service (`.offer-capsules`), each with a cobalt icon disc (`#1b5fd6`) and a 1px `#c4c1b8` edge over a soft shadow. Alternate capsules lift 14px for rhythm. The capsules repeat the Services labels and are hidden from assistive tech, so the Services list carries the content. The workspace rules above (the 22px ceiling, the two weights, ink primary buttons, square corners, no tinted panels) do **not** apply to either surface. Other articles, the workspace and the access page keep the workspace rules. All `landing-*` and `pipe-*` tokens in the frontmatter belong to this section.
 
-**Standalone offerings (`/landing` only).** This page is published separately, so it has its own shell and system. `hub.html` drops the topbar and sidebar on this route (`standalonePage` in `main.ts`) and renders the page inside `.offerings-standalone`. That class overrides the tokens with ground `#ffffff`, ink `#1f2326`, muted `#4a5056`, accent and cord `#b3202a`, divider `#c4c1b8` and tint `#e2dfd6`. Type is IBM Plex Sans for text and IBM Plex Mono for force labels and data only. Section structure uses tensegrity struts (a 3px ink bar with a red cord node at each end) and red cord rules above section headings. The header visual is a row of detached white capsules (`.offer-capsules`), not a plate. The Applications section shows brand marks at a fixed 9rem by 2rem box in a logo grid (`.app-logos`), and the logos come from `/assets/brands/`. Other articles and the workspace are unaffected.
+**Standalone offerings (`/landing` only).** This separately published page uses the independent Engineering Console system documented below. Its older tensegrity/capsule description is retired; the workspace and the public `/` landing remain unchanged.
 
 **Creative North Star: "The Street Section"**
 
@@ -463,3 +529,117 @@ The landing uses soft geometry. Icon wells, agent avatars and step numbers are c
 - **Don't** use navy above the diagram's engine band, or add shadows beyond the editor depiction.
 - **Don't** centre a section head, or bring back a feature row that repeats the sections below it.
 - **Don't** add eyebrows or kickers above headings, a hero button, a closing call-to-action band or any second Sign in.
+
+## Standalone /landing: Engineering Console
+
+### Overview
+
+**Creative North Star: "The Working Console"**
+
+The standalone `/landing` page presents Limestreet as the console in which its forward-deployed engineers work, not as a generic consulting site. A near-white ground, fine structural seams and a single active blue organise dense evidence: offer, five-stage process, four practices, connected platforms, products, applications, team, alliances and a dark contact close. The first viewport goes directly from the restrained header to the offer and then into the process strip; there is no duplicate hero action or decorative proof panel.
+
+The surface is intentionally architectural rather than card-like. Figtree supplies heavy geometric headlines while IBM Plex Mono carries navigation, process data and supporting copy. The result is technical, legible and professional without becoming playful or terminal-like.
+
+**Key Characteristics:**
+- Near-white console ground divided by hairline seams rather than raised surfaces.
+- Heavy, tightly tracked Figtree display type paired with monospaced operational copy.
+- One cobalt signal reserved for the active process stage, key controls, focus and the contact underline.
+- Real platform and application marks embedded in ruled rails and grids.
+- A full-width five-stage process strip and four equal practice columns at desktop.
+- A dark contact close that is the only large navy surface.
+
+### Colors
+
+The engineering-console tokens are prefixed `console-*` to keep this surface isolated from both hub and public-home colours.
+
+- **Console Ground** (`console-ground`): the near-white page field.
+- **Console Ink** (`console-ink`): display text, masthead copy and strong structural rules.
+- **Console Body** (`console-body`): process, practice, product and platform copy.
+- **Console Muted** (`console-muted`): supporting copy, process detail and monospaced metadata.
+- **Console Seam** (`console-seam`): all routine row, column, grid and header dividers.
+- **Signal Blue** (`console-signal`): the active stage, numbered process state, focus outline, contact accent and arrow treatment. **Deep Signal** (`console-signal-deep`) is its hover state.
+- **Active Wash** (`console-active`): the background of the currently held or cycling process stage.
+- **Tool Ground** (`console-tool-ground`): the applications section band.
+- **Console Contact** (`console-contact-ground`): the closing band, paired with **Console Contact Text** (`console-contact-text`).
+
+**The One Signal Rule.** Blue marks live interaction or the current engineering stage. It does not become a general decoration, section tint or status palette.
+
+### Typography
+
+**Display Font:** Figtree (self-hosted variable font, 300–900, with system fallback).
+**Operational Font:** IBM Plex Mono (with ui-monospace and monospace fallbacks).
+
+- **Console display**: the hero offer only, fluid from mobile through the large desktop treatment, with a hard 15-character desktop measure.
+- **Console section:** Products, Applications, Team and Alliances section leads; the contact heading uses the same voice at a larger close treatment.
+- **Console title:** practice names and other compact display subheads.
+- **Console body:** running monospaced copy, process labels and platform rails.
+- **Console label:** uppercase problem/deliverable/outcome labels and rail headings.
+
+**The Headline / Console Split Rule.** Display and Figtree belong to offer, section and practice headings. Monospaced text belongs to navigation, data, descriptions and operating detail; never reverse those roles to create a decorative effect.
+
+### Layout
+
+- **Masthead:** a three-part desktop grid with brand left, four section links centred and one subtle Contact link right. It collapses to brand plus Contact before 68rem.
+- **Hero:** the offer occupies the first block with fluid vertical padding and no competing action column. The headline is narrow and emphatic; the subline stays beneath at a controlled measure.
+- **Process strip:** five equal columns with one seam per boundary, a numbered marker, compact title, supporting sentence and chevron. The active stage fills with Active Wash and advances every 8 seconds unless held; on narrow screens the strip scrolls horizontally.
+- **Workbench:** four equal-height practice panels feed directly into a connected-platforms rail. At 68rem the practices form two columns and the rail spans the row; below 48rem both stack to one column and the platform rail becomes a two-column list.
+- **Sections:** two-column lead/content compositions with 4rem gaps and fluid 56–96px vertical padding. Products and alliances become ruled lists; Applications sits on Tool Ground inside a shared seam grid; Team uses a three-column initials list.
+- **Contact:** a full-width dark band aligns the large close on the left and the contact action or publishing fallback on the right, then stacks below 68rem.
+- **Spacing:** the responsive gutter token aligns every major edge. Interior rhythm is compact (roughly 10–32px) while section cadence is the larger fluid scale.
+
+### Elevation & Depth
+
+The console is flat by default. Hairlines, adjacency and background-field changes express hierarchy. The retained generic `.action` shadow is not part of the shipped `/landing` markup and is not canonized; the only depth-like response is a one-pixel upward action treatment in unused legacy action CSS. Current components do not float.
+
+### Motion
+
+- The process strip is the only automatic motion. One stage becomes active for 8 seconds, cycling in source order.
+- Hover, focus or pointer entry holds a chosen stage; blur or pointer exit resumes the cycle.
+- `prefers-reduced-motion: reduce` stops the automatic sequence and removes transition timing from process and legacy action states.
+
+**The Console, Not Carousel Rule.** Motion reveals the process order only. It must never become a promotional carousel, pulse, marquee or attention-seeking loop.
+
+### Shapes
+
+Most elements are square and seam-defined. The active stage number is the one native circle; the team initial is a square outlined marker; legacy generic action controls alone use a small 3px corner and are outside the shipped Contact pattern. Platform and tool grids share edges instead of floating as cards.
+
+### Components
+
+#### Process stage
+- Five equal cells under a shared top and bottom seam.
+- A 32px outlined number, compact label and short monospaced explanation. The chevron signals left-to-right progression.
+- The active cell takes Active Wash, Signal Blue number and Signal Blue heading. Focus uses the global 2px blue outline.
+
+#### Practice panel
+- Tall, equal column with a 40px line icon, Figtree title and a definition list.
+- Problem, delivery and outcome are separated with single seams and uppercase Console Muted labels.
+- Content stays open and text-forward; it is not collapsed into a card action.
+
+#### Connected platforms rail
+- A narrow ruled column with an uppercase label and real platform marks.
+- Each entry uses a fixed logo box and monospaced name, separated by one seam.
+
+#### Ruled list and grid
+- Products and alliances use strong 1px top rules and quiet row separators.
+- Tool logos sit in one shared white grid on Tool Ground; Team uses the same seam logic with initial markers.
+- Alliance columns divide vertically at desktop and stack below 48rem.
+
+#### Contact close
+- The only large dark panel, with a Figtree headline, muted supporting line and a quiet underlined text action.
+- If publishing has no valid `mailto:` or HTTPS destination, show the bordered pending message rather than inventing a dead link.
+
+### Do's and Don'ts
+
+### Do:
+- **Do** use the process strip immediately below the hero and keep the Contact link as the only header action.
+- **Do** keep practice, product, tool, team and alliance evidence in shared-edge ruled structures.
+- **Do** use real platform and application marks with nearby readable names.
+- **Do** hold the active process stage on focus or pointer entry and honor reduced-motion preferences.
+- **Do** preserve the cobalt reservation: process state, interaction, focus and contact detail only.
+
+### Don't:
+- **Don't** add a hero button, duplicate contact action or decorative proof panel to the first viewport.
+- **Don't** introduce floating cards, rest-state shadows or rounded marketing panels.
+- **Don't** convert the process strip into a promotional carousel or remove its manual hold behavior.
+- **Don't** carry hub ink buttons, public-home blue wells, Amiko typography or `/landing` console colours into unrelated surfaces.
+- **Don't** invent a contact URL in the page; use only the validated `mailto:` or HTTPS destination supplied by content.

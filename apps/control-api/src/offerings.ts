@@ -1,6 +1,47 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { ServiceUnavailableException } from '@nestjs/common';
+import { parse } from 'yaml';
 
 export const offeringsEntry = { slug: 'offerings', title: 'AI-driven enterprise solutions' };
+
+type Pillar = {
+  id: string; title: string; summary: string; expansion: string[]; outcome: string;
+  typical_problems: string[]; finance_lens: string;
+};
+type OfferingsContent = {
+  subtitle: string;
+  intro: string;
+  call_to_action: { label: string; destination: string };
+  pillars: Pillar[];
+  fde: { title: string; definition: string; steps: { title: string; summary?: string; text: string }[]; client_gets: string[] };
+  products: { items: { name: string; description: string; page_url: string }[] };
+  team: { background: string; members: { name: string; role: string; bio: string }[] };
+  applications: { items: { label: string; logo: string }[] };
+  alliances: { items: { name: string; description: string }[] };
+};
+
+const fdeIcons = ['play_circle_outline', 'search', 'published_with_changes', 'forum', 'school'];
+
+const pillarIcons: Record<string, string> = {
+  'oracle-finance': 'storage',
+  'data-platforms': 'dataset',
+  'ai-platforms': 'psychology',
+  'strategy-advisory': 'explore',
+};
+
+const allianceIcons: Record<string, string> = {
+  Oracle: 'account_balance',
+  Databricks: 'account_tree',
+  Snowflake: 'storage',
+};
+
+let cachedContent: OfferingsContent | undefined;
+
+function offeringsContent(): OfferingsContent {
+  cachedContent ??= parse(readFileSync(join(__dirname, '../content/offerings.yaml'), 'utf8')) as OfferingsContent;
+  return cachedContent;
+}
 
 function clientContacts(value?: string): { label: string; text: string; icon: string }[] {
   if (!value) return [];
@@ -33,71 +74,43 @@ function localResearchSection(value: string) {
 }
 
 export function offeringsArticle(localContacts?: string, localResearch?: string) {
+  const content = offeringsContent();
   const clients = clientContacts(localContacts);
   return {
     article: {
       title: offeringsEntry.title,
       titleHidden: true,
-      subtitle: 'We help enterprise finance and data teams put AI-driven solutions into production, on the platforms they already run.',
+      subtitle: content.subtitle,
+      callToAction: content.call_to_action,
       sections: [
         {
           id: 'offerings', heading: 'Services', headingHidden: true, icon: 'work_outline', layout: 'columns',
-          entries: [
-            {
-              label: 'Oracle',
-              icon: 'account_balance',
-              text: 'We help finance teams implement Oracle and improve month-end close and reporting.',
-              differentiators: [
-                'Trace close and reporting issues to their cause in the live system.',
-                'Release fixes in stages so finance can check each change.',
-              ],
-            },
-            {
-              label: 'Data platforms',
-              icon: 'storage',
-              text: 'We set up Databricks or Snowflake, build finance data pipelines and turn ledger data into reporting dashboards.',
-              differentiators: [
-                'Bring ledger and operational data into one reporting model.',
-                'Reconcile dashboard totals to the source ledger.',
-              ],
-            },
-            {
-              label: 'AI platforms',
-              icon: 'hub',
-              text: 'We build the web applications and server infrastructure that teams need to run AI workflows.',
-              differentiators: [
-                'Route each request through a defined workflow in the Limestreet engine.',
-                'Limit each workflow to its approved tools and data.',
-              ],
-            },
-            {
-              label: 'Strategy and advisory',
-              icon: 'architecture',
-              text: 'We compare investment options, build the business case and define the target architecture.',
-              differentiators: [
-                'Link the proposed architecture to the investment case.',
-                'Map dependencies so teams know which work to start first.',
-              ],
-            },
-          ],
+          body: content.intro,
+          entries: content.pillars.map((pillar) => ({
+            label: pillar.title,
+            icon: pillarIcons[pillar.id] ?? 'work_outline',
+            text: pillar.summary,
+            differentiators: pillar.expansion,
+            problems: pillar.typical_problems,
+            outcome: pillar.outcome,
+            financeLens: pillar.finance_lens,
+          })),
+        },
+        {
+          id: 'fde', heading: content.fde.title, icon: 'engineering', layout: 'columns',
+          body: content.fde.definition,
+          bullets: content.fde.client_gets,
+          entries: content.fde.steps.map((step, index) => ({
+            label: step.title,
+            icon: fdeIcons[index] ?? 'work_outline',
+            text: step.summary ?? step.text,
+            detail: step.text,
+          })),
         },
         {
           id: 'applications', heading: 'Applications', icon: 'apps', layout: 'logos',
           body: 'Platforms and applications our teams work with on finance and data projects.',
-          entries: [
-            { label: 'Oracle', logo: 'oracle' },
-            { label: 'Databricks', logo: 'databricks' },
-            { label: 'Snowflake', logo: 'snowflake' },
-            { label: 'Microsoft Azure', logo: 'azure' },
-            { label: 'AWS', logo: 'aws' },
-            { label: 'Google Cloud', logo: 'google-cloud' },
-            { label: 'GitHub', logo: 'github' },
-            { label: 'Jira', logo: 'jira' },
-            { label: 'Confluence', logo: 'confluence' },
-            { label: 'SharePoint', logo: 'sharepoint' },
-            { label: 'ServiceNow', logo: 'servicenow' },
-            { label: 'VS Code', logo: 'vscode' },
-          ],
+          entries: content.applications.items.map(({ label, logo }) => ({ label, logo })),
         },
         {
           id: 'clients', heading: 'Clients', icon: 'business', layout: 'columns',
@@ -106,23 +119,25 @@ export function offeringsArticle(localContacts?: string, localResearch?: string)
           entries: clients,
         },
         {
+          id: 'products', heading: 'Products', icon: 'inventory_2', layout: 'columns',
+          body: 'Tools and starting points we use to shorten the path from decision to production.',
+          entries: content.products.items.map(({ name, description, page_url }) => ({
+            label: name, text: description, pageUrl: page_url,
+          })),
+        },
+        {
           id: 'team', heading: 'Team', icon: 'groups', layout: 'columns',
-          body: 'Our core team of five to six people draws on a wider network when a project needs additional expertise.',
-          entries: [
-            { label: 'Tarun', icon: 'person_outline', text: 'Works with clients and the Oracle and data specialists across finance and technology engagements.' },
-            { label: 'Oracle specialists', icon: 'account_balance', text: 'Trace issues in Oracle finance and deliver improvements to close and reporting.' },
-            { label: 'Data specialists', icon: 'storage', text: 'Build finance data pipelines, reconcile ledger figures and develop reporting dashboards.' },
-            { label: 'Specialist network', icon: 'hub', text: 'Brings in additional expertise for work outside the core team’s specialisms.' },
-          ],
+          body: content.team.background,
+          entries: content.team.members.map(({ name, role, bio }) => ({ label: name, role, icon: 'person_outline', text: bio })),
         },
         {
           id: 'alliances', heading: 'Alliances', icon: 'handshake', layout: 'columns', columns: 3,
-          body: 'Three technology platforms offer opportunities for collaboration on finance and data projects.',
-          entries: [
-            { label: 'Oracle', icon: 'account_balance', text: 'Finance transformation, with a focus on resolving issues in close and reporting.' },
-            { label: 'Databricks', icon: 'account_tree', text: 'Data pipelines that bring ledger and operational records together for finance teams.' },
-            { label: 'Snowflake', icon: 'storage', text: 'Finance reporting models that let teams trace dashboard figures back to the ledger.' },
-          ],
+          body: 'Technology platforms we work with on finance and data projects, through formal partnerships.',
+          entries: content.alliances.items.map(({ name, description }) => ({
+            label: name,
+            icon: allianceIcons[name] ?? 'handshake',
+            text: description,
+          })),
         },
         ...(localResearch ? [localResearchSection(localResearch)] : []),
       ],

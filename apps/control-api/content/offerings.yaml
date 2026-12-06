@@ -1,0 +1,189 @@
+# Content for the /landing page (AI-driven enterprise solutions).
+# Edit here, then rebuild and restart control-api (`npm run build -w @limestreet/control-api`).
+# Anything starting with PLACEHOLDER is invented and must be replaced before publishing.
+# Clients are not published from this file. They come from LOCAL_OFFERINGS_CLIENTS in local mode only.
+
+title: AI-driven enterprise solutions
+
+subtitle: We help enterprise finance and data teams put AI-driven solutions into production, on the platforms they already run.
+
+intro: >-
+  Enterprise finance and data teams already run Oracle, Databricks, Snowflake and the cloud platforms around them.
+  The hard part is not choosing AI. It is getting AI into the close, the reporting and the data pipelines that the
+  business depends on, without a new platform or a long programme. We work alongside those teams, inside their
+  systems, to design, build and release AI-driven solutions that are traceable, controlled and used.
+
+call_to_action:
+  label: Talk to us about your finance and data roadmap
+  destination: PLACEHOLDER contact form
+
+pillars:
+  - id: oracle-finance
+    title: Oracle Fusion
+    summary: We help finance teams implement Oracle and improve month-end close and reporting.
+    expansion:
+      - Work starts from the live close and reporting process, not a generic template.
+      - We trace close and reporting issues to their cause in the live Oracle system.
+      - Fixes are released in stages so finance can check each change before the next one.
+    outcome: A faster, more reliable close and reporting cycle that the finance team trusts.
+    typical_problems:
+      - Month-end close takes too many days, and the same reconciliations are rebuilt by hand each month.
+      - Reporting figures do not tie back to the ledger, so finance spends time explaining differences rather than analysing them.
+      - Oracle changes are risky to release, so fixes wait for the next quarter.
+    finance_lens: We speak the language of the close, the controls and the audit trail. Changes are checked against controls the CFO and auditors already understand.
+    page_url: /landing/oracle-finance
+
+  - id: data-platforms
+    title: Data platforms
+    summary: We set up Databricks or Snowflake, build finance data pipelines and turn ledger data into reporting dashboards.
+    expansion:
+      - We set up Databricks or Snowflake for finance workloads.
+      - We bring ledger and operational data into one reporting model.
+      - Dashboard totals are reconciled to the source ledger, so every figure can be traced.
+    outcome: Reporting that finance can explain line by line.
+    typical_problems:
+      - Ledger, sub-ledger and operational data disagree, and nobody owns the difference.
+      - Dashboards are built on extracts that are refreshed by hand, so the numbers are out of date when they reach the CFO.
+      - Data platform projects stall because the finance requirements were never written down.
+    finance_lens: Every reporting figure has a traceable source, and every reconciliation has an owner.
+    page_url: /landing/data-platforms
+
+  - id: ai-platforms
+    title: AI platforms
+    summary: We build the web applications and server infrastructure that teams need to run AI workflows.
+    expansion:
+      - We build the applications and server infrastructure that AI workflows run on.
+      - Each request is routed through a defined workflow in the Limestreet engine.
+      - Each workflow is limited to its approved tools and data.
+    outcome: AI that runs inside controls the business can audit.
+    typical_problems:
+      - AI pilots work in a demo but cannot be approved for finance use, because nobody can show which data and tools were used.
+      - Teams want AI for close, forecasting or document work, but have no controlled way to run it.
+      - Access to ledger data is broader than it should be for an AI tool.
+    finance_lens: Each AI workflow has a defined scope, approved data and tools, and an output the controller can review and trace.
+    page_url: /landing/ai-platforms
+
+  - id: strategy-advisory
+    title: Advisory
+    summary: We compare investment options, build the business case and define the target architecture.
+    expansion:
+      - We compare investment options before anything is built.
+      - We build the business case and define the target architecture.
+      - We link the proposed architecture to the investment case.
+      - We map dependencies so teams know which work to start first.
+    outcome: A decision the leadership team can approve, with a clear first step.
+    typical_problems:
+      - Investment cases are built on optimistic assumptions and are hard for finance to challenge.
+      - Architecture choices are made before the business case is agreed, so the spend is hard to justify.
+      - No one has mapped which systems and teams depend on each other, so the programme plan slips.
+    finance_lens: The investment case, the architecture and the delivery plan are tied together, so finance can test each assumption before money is committed.
+    page_url: /landing/strategy-advisory
+
+fde:
+  title: "How we work: forward-deployed engineering (FDE)"
+  definition: Forward-deployed engineers work inside the client's team, on the client's systems, with the client's people. They are engineers first. They do not hand a design over the wall.
+  steps:
+    - title: Start in the live process
+      summary: We follow the real close, report or pipeline, workarounds included.
+      text: We sit with the finance or data team and follow the real close, report or pipeline, including the workarounds.
+    - title: Trace before we change
+      summary: We find the cause in the live system before proposing a fix.
+      text: We find the cause of an issue in the live system before proposing a fix.
+    - title: Release in stages
+      summary: Each change is small, reviewed by you, and reversible.
+      text: Each change is small, reviewed by the client, and reversible.
+    - title: Stay in the room
+      summary: Engineers join your working sessions, not only status meetings.
+      text: Engineers are in the client's working sessions, not only in status meetings.
+    - title: Leave the team stronger
+      summary: We hand over runbooks so your team can run it without us.
+      text: We document what we built and hand over the runbooks, so the client can operate it without us.
+  client_gets:
+    - Engineers who understand both the platform and the finance process.
+    - Visible progress every week, in the client's own systems.
+    - Controls built in from the start: approved tools, approved data, traceable outputs.
+
+clients:
+  note: PLACEHOLDER. Not published from this file. Kept for the design pass.
+  items:
+    - name: PLACEHOLDER Client A
+      sector: Manufacturing
+      pillar: oracle-finance
+      period: 2021-2023
+    - name: PLACEHOLDER Client B
+      sector: Financial services
+      pillar: data-platforms
+      period: 2022-2024
+    - name: PLACEHOLDER Client C
+      sector: Retail
+      pillar: ai-platforms
+      period: 2023-2025
+    - name: PLACEHOLDER Client D
+      sector: Energy
+      pillar: strategy-advisory
+      period: 2020-2022
+
+team:
+  background: Former Deloitte consultants with many years of finance and technology delivery experience.
+  size: 6
+  members:
+    - name: Tarun Dhillon
+      role: PLACEHOLDER role title
+      bio: PLACEHOLDER 2-3 sentence bio
+      headshot: PLACEHOLDER from front-end
+    - name: Mark Crilly
+      role: PLACEHOLDER role title
+      bio: PLACEHOLDER 2-3 sentence bio
+      headshot: PLACEHOLDER from front-end
+    - name: Ganesh
+      role: PLACEHOLDER role title
+      bio: PLACEHOLDER 2-3 sentence bio
+      headshot: PLACEHOLDER from front-end
+    - name: Ross May
+      role: PLACEHOLDER role title
+      bio: PLACEHOLDER 2-3 sentence bio
+      headshot: PLACEHOLDER from front-end
+    - name: Richard
+      role: PLACEHOLDER role title
+      bio: PLACEHOLDER 2-3 sentence bio
+      headshot: PLACEHOLDER from front-end
+    - name: Luke
+      role: PLACEHOLDER role title
+      bio: PLACEHOLDER 2-3 sentence bio
+      headshot: PLACEHOLDER from front-end
+
+products:
+  note: PLACEHOLDER draft. Confirm scope and replace.
+  items:
+    - name: Limestreet catalogue
+      description: The internal hub where client applications and Hub pages are registered, set up and deployed.
+      page_url: /landing/products/limestreet-catalogue
+    - name: Client accelerators
+      description: PLACEHOLDER packaged starting points for the four pillars, for example a close-and-reporting accelerator for Oracle finance and a reporting-model starter for data platforms.
+      page_url: /landing/products/accelerators
+
+applications:
+  note: Confirm the lineup. Only list platforms the team has used on client work.
+  items:
+    - { label: Oracle, logo: oracle }
+    - { label: Databricks, logo: databricks }
+    - { label: Snowflake, logo: snowflake }
+    - { label: Microsoft Azure, logo: azure }
+    - { label: AWS, logo: aws }
+    - { label: Google Cloud, logo: google-cloud }
+    - { label: GitHub, logo: github }
+    - { label: Jira, logo: jira }
+    - { label: Confluence, logo: confluence }
+    - { label: SharePoint, logo: sharepoint }
+    - { label: ServiceNow, logo: servicenow }
+    - { label: VS Code, logo: vscode }
+
+alliances:
+  note: Assumed to be formal partnerships. Confirm before publishing.
+  items:
+    - name: Oracle
+      description: Finance transformation, with a focus on close and reporting.
+    - name: Databricks
+      description: Data pipelines that bring ledger and operational records together.
+    - name: Snowflake
+      description: Finance reporting models that trace dashboard figures back to the ledger.
