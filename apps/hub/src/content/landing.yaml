@@ -169,10 +169,10 @@ examples:
   apps:
     - slug: programme-portal
       icon: dashboard
-      title: Programme Portal
+      title: Programme Cockpit
       description: One place for programme status, RAID, decisions and milestones, kept current from delivery data.
       intro: >-
-        Programme Portal brings status, RAID, decisions, milestones and gates into one shared view for a
+        Programme Cockpit brings status, RAID, decisions, milestones and gates into one shared view for a
         transformation programme. It reads from the delivery tools your teams already use, so reporting is a
         by-product of the work rather than a separate task.
       capabilities:

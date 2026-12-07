@@ -52,7 +52,7 @@ function pageSections(app: AppRecord): SetupSection[] {
 function setupSections(app: AppRecord): SetupSection[] {
   if (app.kind === 'page') return pageSections(app);
   const folder = '../' + app.id;
-  const repo = '<org>/' + app.id;
+  const repo = 'limestreet-platform/' + app.id;
   const setup = 'node scripts/setup-app.mjs --backend ' + app.id + ' ' + shellQuote(app.name);
   const prepares = ', gives it its own PostgreSQL database, then installs, migrates and builds the app.';
 
@@ -84,7 +84,7 @@ function setupSections(app: AppRecord): SetupSection[] {
   if (!app.repositoryUrl) {
     local.push({
       title: 'Push to GitHub',
-      detail: 'Replace <org> with your GitHub organization. The app keeps its own private repository, which includes the deploy workflow.',
+      detail: 'Creates the app in the limestreet-platform organization. The app keeps its own private repository, which includes the deploy workflow.',
       command: 'cd ' + folder + " && git add -A && git commit -m 'Initial commit' && gh repo create " + repo + ' --private --source . --push',
     });
   }
@@ -102,8 +102,8 @@ function setupSections(app: AppRecord): SetupSection[] {
     steps: [
       {
         title: 'Add the staging settings',
-        detail: 'Add these lines to .env in your platform checkout, the same file the Control API reads. Do not put them in the app\'s own .env, which only configures its local database and port. Use the resource group and Container App from the platform\'s CI variables, and the parent domain for app subdomains.',
-        command: 'AZURE_STAGING_RESOURCE_GROUP=<resource group>\nAZURE_STAGING_APP=<platform container app>\nLIMESTREET_APP_DOMAIN=<your domain>',
+        detail: 'Add these lines to .env in your platform checkout, the same file the Control API reads. Do not put them in the app\'s own .env, which only configures its local database and port. The first two values are the Limestreet staging defaults; replace the domain with the parent domain for app subdomains.',
+        command: 'AZURE_STAGING_RESOURCE_GROUP=rg-limestreet-staging-uks\nAZURE_STAGING_APP=limestreet-staging\nLIMESTREET_APP_DOMAIN=<your domain>',
       },
       {
         title: 'Preview the plan',

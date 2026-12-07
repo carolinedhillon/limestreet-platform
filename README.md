@@ -114,7 +114,7 @@ Each catalogue entry has a **Set up** page at `/catalogue/<app-id>/setup`. It op
 The page's first command runs the setup script from the platform checkout:
 
 ```sh
-node scripts/setup-app.mjs --backend programme-portal "Programme Portal"
+node scripts/setup-app.mjs --backend programme-portal "Programme Cockpit"
 ```
 
 The script creates the app repository next to the platform checkout, for example `../programme-portal`. Use `--dir` to choose another parent directory. For apps with a backend (`--backend`), it writes `.env` with a generated local database password and per-app ports. Then it starts the app's PostgreSQL container, installs dependencies, applies migrations and builds the app. Apps without a backend are installed and built. The script reuses an existing repository whose `limestreet.yaml` matches the ID and backend setting, so you can rerun it or run it after cloning. It prints the local address when it finishes.
@@ -199,7 +199,7 @@ See [architecture](ARCHITECTURE.md), [build plan](BUILD_PLAN.md), and [coding ag
 Generated apps with a backend include `.github/workflows/deploy.yml`, which deploys to staging on every push to `main`. Before the first deploy, push the app to its own GitHub repository. Set `AZURE_STAGING_RESOURCE_GROUP`, `AZURE_STAGING_APP` (the platform Container App) and `LIMESTREET_APP_DOMAIN` in `.env`. Then preview the plan from the platform checkout:
 
 ```sh
-npm run app:azure -- programme-portal "Programme Portal" --repo limestreet-platform/programme-portal
+npm run app:azure -- programme-portal "Programme Cockpit" --repo limestreet-platform/programme-portal
 ```
 
 Add `--yes` to apply. The command needs `az` signed in with rights to create resources and Entra app registrations, `gh` with admin access to the app repository, and Docker. It reads the local app checkout at `../<app-id>`; use `--source` to point elsewhere. It discovers the Container Apps environment, registry, pull identity and PostgreSQL server from the platform app, then:

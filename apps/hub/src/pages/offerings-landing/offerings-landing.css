@@ -170,9 +170,11 @@
 
 .console-message { padding: 4rem var(--pad); color: var(--c-muted); }
 
-.masthead > .header-contact { justify-self: end; display: inline-flex; align-items: center; gap: .625rem; padding: .625rem 0; border-bottom: 1px solid var(--c-seam); color: var(--c-ink); font-size: .875rem; font-weight: 500; transition: border-color .2s, color .2s; }
-.header-contact:hover { border-color: var(--c-signal); color: var(--c-signal); }
-.header-contact .action-arrow { width: .9rem; height: .9rem; filter: brightness(0) saturate(100%) invert(19%) sepia(80%) saturate(3911%) hue-rotate(215deg) brightness(94%) contrast(109%); }
+.masthead-actions { justify-self: end; display: flex; align-items: center; gap: clamp(1.25rem, 2.5vw, 2.5rem); }
+.masthead-actions > .header-contact, .masthead-actions > .header-login { display: inline-flex; align-items: center; gap: .5rem; padding: .625rem 0; border-bottom: 1px solid var(--c-seam); color: var(--c-ink); font-size: .875rem; font-weight: 500; transition: border-color .2s, color .2s; }
+
+.masthead-actions .material-icons-outlined { font-size: 1.25rem; }
+.header-contact:hover, .header-login:hover { border-color: var(--c-signal); color: var(--c-signal); }
 .hero { display: block; }
 .hero-offer { max-width: 76rem; padding-block: clamp(3.25rem, 5.2vw, 5.75rem) clamp(2.5rem, 4vw, 4.5rem); }
 .hero h1 { max-width: 15ch; }
@@ -289,7 +291,7 @@
   .masthead { height: 4rem; }
   .brand { font-size: 1.35rem; }
   .brand-name small { font-size: .8125rem; }
-  .masthead > .header-contact { border: 0; padding: .5rem 0; font-size: .8125rem; }
+  .masthead-actions > .header-contact, .masthead-actions > .header-login { border: 0; padding: .5rem 0; font-size: .8125rem; }
   .hero-offer { padding-block: 2.8rem 3rem; }
   .hero h1 { max-width: 11ch; font-size: clamp(3rem, 13vw, 4rem); }
   .hero-subline { font-size: 1rem; line-height: 1.5; }

@@ -11,7 +11,10 @@
       <a href="#team">Team</a>
       <a href="#platforms">Platforms</a>
     </nav>
-    <a class="header-contact" href="#contact">Contact <img class="action-arrow" src="assets/icons/arrow-forward.svg" alt="" width="16" height="16"></a>
+    <div class="masthead-actions">
+      <a class="header-login" href="/catalogue"><span class="material-icons-outlined" aria-hidden="true">login</span><span>Logon</span></a>
+      <a class="header-contact" href="#contact" aria-label="Contact" title="Contact"><span class="material-icons-outlined" aria-hidden="true">mail</span></a>
+    </div>
   </header>
 
   @if (content(); as page) {

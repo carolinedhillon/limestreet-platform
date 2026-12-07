@@ -231,8 +231,8 @@ test('PW-02b each catalogue entry links to its own setup page with copyable comm
   await expect(steps.nth(2)).toHaveAttribute('start', '6');
   const setup = "node scripts/setup-app.mjs --backend programme-portal 'Programme'\\''s Portal'";
   await expect(steps.locator('code').nth(1)).toHaveText(setup);
-  await expect(steps.getByText('gh repo create <org>/programme-portal', { exact: false })).toBeVisible();
-  const azure = "npm run app:azure -- programme-portal 'Programme'\\''s Portal' --repo <org>/programme-portal";
+  await expect(steps.getByText('gh repo create limestreet-platform/programme-portal', { exact: false })).toBeVisible();
+  const azure = "npm run app:azure -- programme-portal 'Programme'\\''s Portal' --repo limestreet-platform/programme-portal";
   await expect(steps.getByText(azure, { exact: true })).toBeVisible();
   await expect(steps.getByText(azure + ' --yes', { exact: true })).toBeVisible();
   await expect(page.getByText('https://programme-portal.<your domain>', { exact: false })).toBeVisible();
