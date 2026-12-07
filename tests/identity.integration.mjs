@@ -204,6 +204,13 @@ test('OIDC enforces catalogue and publishing grants, validates releases and keep
   assert.equal(architecture.response.status, 302);
   assert.equal(architecture.response.headers.get('location'), '/architecture');
 
+  const appReturn = await signIn('reader', undefined, '?returnTo=%2Fdatabricks%3Ftab%3Dtables%23details');
+  assert.equal(appReturn.response.status, 302);
+  assert.equal(appReturn.response.headers.get('location'), '/databricks?tab=tables#details');
+  for (const invalid of ['//evil.example', '/\\evil.example', '/api/v1/auth/logout']) {
+    assert.equal((await request('/auth/login?returnTo=' + encodeURIComponent(invalid))).status, 400);
+  }
+
   const unknownView = await signIn('reader', undefined, '?view=https://wrong.example');
   assert.equal(unknownView.response.status, 302);
   assert.equal(unknownView.response.headers.get('location'), '/catalogue');

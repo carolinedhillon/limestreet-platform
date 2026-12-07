@@ -25,7 +25,9 @@ The [landing page](http://127.0.0.1:4200) links to the [Hub catalogue](http://12
 
 To use an existing PostgreSQL server, configure `DATABASE_URL` or the standard `PGHOST`, `PGPORT`, `PGUSER`, `PGDATABASE` and `PGPASSWORD` variables in your shell or `.env`, then run the migration and optional seed commands. The example environment selects unauthenticated loopback development mode. Use it with development data and keep both listeners on loopback.
 
-With `AUTH_MODE=local` in `.env`, open the catalogue directly. The Control API grants the local development session automatically. If the Hub says it could not check your access, check that PostgreSQL is running and that the Control API started successfully. Open the [local session endpoint](http://127.0.0.1:4200/api/v1/auth/session) through the Hub to confirm it reports `"mode":"local"` and `"signedIn":true`.
+With `AUTH_MODE=local` in `.env`, open the catalogue directly. The Control API grants the local development session automatically. Signing out marks that browser session signed out; signing in restores access. Local sessions are in memory and reset on API restart, and do not provide production security. If the Hub says it could not check your access, check that PostgreSQL is running and that the Control API started successfully. Open the [local session endpoint](http://127.0.0.1:4200/api/v1/auth/session) through the Hub to check its status.
+
+Apps can request a return to a same-origin path using `/api/v1/auth/login?returnTo=<encoded-path>`. External URLs and API paths are rejected. For OIDC, each app origin must be configured as a permitted Hub origin and proxy the API on that same origin.
 
 The public landing page is available without a session. In OIDC mode, the **Sign in to workspace** link opens the sign-in screen for anonymous visitors. Workspace pages require the catalogue read grant. The top bar shows the account name when the identity provider supplies it. Loopback mode shows **Local development**.
 

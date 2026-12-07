@@ -17,6 +17,8 @@ import { DriveConnections, DriveController, GoogleDriveClient } from './google-d
 import { ExternalAccess, ExternalAccessController } from './external-access';
 import { ClientLogos, ClientLogosController } from './client-logos';
 import { ACCESS_CONFIG, AccessController, AccessManagement, createAccessConfig } from './access-management';
+import { BusinessController, BusinessService } from './business';
+import { serveWebApp } from './web';
 
 @Controller('api/v1')
 class RegistryController {
@@ -82,8 +84,8 @@ class AuthController {
 }
 
 @Module({
-  controllers: [RegistryController, AuthController, ReleasesController, OperationsController, ConnectorsController, ExecutionController, LocalAgentController, AiGatewayController, MarketplaceController, ExternalAccessController, DriveController, ClientLogosController, AccessController],
-  providers: [Registry, Identity, Publishing, ConnectorRegistry, ExecutionBroker, LocalAgent, AiGateway, Marketplace, ExternalAccess, DriveConnections, GoogleDriveClient, ClientLogos, AccessManagement,
+  controllers: [RegistryController, AuthController, ReleasesController, OperationsController, ConnectorsController, ExecutionController, LocalAgentController, AiGatewayController, MarketplaceController, ExternalAccessController, DriveController, ClientLogosController, AccessController, BusinessController],
+  providers: [Registry, Identity, Publishing, ConnectorRegistry, ExecutionBroker, LocalAgent, AiGateway, Marketplace, ExternalAccess, DriveConnections, GoogleDriveClient, ClientLogos, AccessManagement, BusinessService,
     { provide: ACCESS_CONFIG, useFactory: createAccessConfig }, { provide: APP_GUARD, useClass: AccessGuard }],
 })
 class AppModule {
@@ -103,6 +105,7 @@ export async function createApp(store?: ReleaseStore) {
     clientLogoParser(req, res, next);
   });
   await app.get(Identity).configure(app);
+  serveWebApp(app);
   return app;
 }
 

@@ -3,7 +3,7 @@ import {
   INestApplication, OnModuleDestroy, SetMetadata, UnauthorizedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { createHash, timingSafeEqual } from 'node:crypto';
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import pgSession from 'connect-pg-simple';
 import type { Request, Response } from 'express';
 import session from 'express-session';
@@ -16,12 +16,13 @@ export { loopback } from './hub-origins';
 type Permission =
   'catalogue:read' | 'catalogue:register' | 'release:publish' |
   'connector:manage' | 'execution:submit' | 'execution:worker' | 'execution:audit' |
-  'agent:manage' | 'ai:use' | 'ai:manage' | 'marketplace:manage' | 'external:manage' | 'access:manage';
+  'agent:manage' | 'ai:use' | 'ai:manage' | 'marketplace:manage' | 'external:manage' | 'access:manage' |
+  'business:read' | 'business:write';
 type Access = Permission | 'public';
 type ReturnView = 'progress' | 'releases' | 'testing' | 'operations' | 'architecture' | 'drive' | 'logos' | 'access';
 type PendingLogin = {
   state: string; nonce: string; verifier: string; origin: string; expiresAt: number;
-  progress?: boolean; view?: ReturnView;
+  progress?: boolean; view?: ReturnView; returnTo?: string;
 };
 type Member = {
   permissions: Permission[]; origin: string; expiresAt: number;
@@ -34,11 +35,25 @@ declare module 'express-session' {
   interface SessionData {
     login?: PendingLogin;
     member?: Member;
+    localSignedOut?: boolean;
   }
 }
 
 function isReturnView(view: unknown): view is ReturnView {
   return view === 'progress' || view === 'releases' || view === 'testing' || view === 'operations' || view === 'architecture' || view === 'drive' || view === 'logos' || view === 'access';
+}
+
+function returnPath(value: unknown): string | undefined {
+  if (value === undefined) return undefined;
+  if (typeof value !== 'string' || value.length > 2048 || !value.startsWith('/') ||
+      value.startsWith('//') || /[\\\x00-\x1f\x7f]/.test(value)) {
+    throw new BadRequestException('Return path must be a same-origin path');
+  }
+  const url = new URL(value, 'http://local.invalid');
+  if (url.origin !== 'http://local.invalid' || url.pathname === '/api' || url.pathname.startsWith('/api/')) {
+    throw new BadRequestException('Return path must be a same-origin app path');
+  }
+  return url.pathname + url.search + url.hash;
 }
 
 const policy = Symbol('route-access');
@@ -50,6 +65,7 @@ const permissions: Permission[] = [
   'catalogue:read', 'catalogue:register', 'release:publish',
   'connector:manage', 'execution:submit', 'execution:worker', 'execution:audit',
   'agent:manage', 'ai:use', 'ai:manage', 'marketplace:manage', 'external:manage', 'access:manage',
+  'business:read', 'business:write',
 ];
 const lifetime = 60 * 60 * 1_000;
 const callbackPath = '/api/v1/auth/callback';
@@ -97,6 +113,8 @@ function rolePermissions(roles: unknown): Permission[] {
     granted.push('external:manage');
     granted.push('access:manage');
   }
+  if (roles.includes('business_reader') || roles.includes('business_editor')) granted.push('business:read');
+  if (roles.includes('business_editor')) granted.push('business:write');
   if (roles.includes('worker')) granted.push('execution:worker');
   return granted;
 }
@@ -128,6 +146,13 @@ export class Identity implements OnModuleDestroy {
     });
     if (this.local) {
       if (process.env.NODE_ENV === 'production') throw new Error('Local authentication is disabled in production');
+      app.use(session({
+        name: this.cookieName,
+        secret: randomBytes(32).toString('hex'),
+        resave: false,
+        saveUninitialized: false,
+        cookie: { httpOnly: true, sameSite: 'lax', secure: false, maxAge: lifetime, path: '/' },
+      }));
       return;
     }
     if (process.env.AUTH_MODE && process.env.AUTH_MODE !== 'oidc') throw new Error('Invalid AUTH_MODE');
@@ -195,8 +220,8 @@ export class Identity implements OnModuleDestroy {
     return {
       mode: this.mode,
       environment: process.env.NODE_ENV === 'production' ? 'production' : 'local',
-      signedIn: this.local || signedIn,
-      permissions: this.local ? permissions : signedIn ? member.permissions : [],
+      signedIn: this.local ? !request.session?.localSignedOut : signedIn,
+      permissions: this.local ? (request.session?.localSignedOut ? [] : permissions) : signedIn ? member.permissions : [],
       ...(signedIn && member.displayName ? { displayName: member.displayName } : {}),
     };
   }
@@ -229,6 +254,14 @@ export class Identity implements OnModuleDestroy {
   }
 
   async signIn(request: Request, response: Response) {
+    const returnTo = returnPath(request.query.returnTo);
+    if (this.local) {
+      await sessionOperation(done => request.session.destroy(done));
+      response.clearCookie(this.cookieName, { httpOnly: true, sameSite: 'lax', secure: false, path: '/' });
+      const view = request.query.view;
+      response.redirect(returnTo ?? (isReturnView(view) ? '/' + view : '/catalogue'));
+      return;
+    }
     if (!this.provider || !this.origins) throw new BadRequestException('OIDC is unavailable');
     const origin = this.requestOrigin(request);
     const verifier = oidc.randomPKCECodeVerifier();
@@ -237,6 +270,7 @@ export class Identity implements OnModuleDestroy {
       state: oidc.randomState(), nonce: oidc.randomNonce(), verifier, origin: origin.origin,
       expiresAt: Date.now() + 300_000,
       view: isReturnView(view) ? view : undefined,
+      returnTo,
     };
     const supportedScopes = this.provider.serverMetadata().scopes_supported;
     const scope = !supportedScopes || supportedScopes.includes('profile') ? 'openid profile' : 'openid';
@@ -289,10 +323,19 @@ export class Identity implements OnModuleDestroy {
     };
     await sessionOperation(done => request.session.save(done));
     const view = login.view ?? (login.progress ? 'progress' : undefined);
-    response.redirect(isReturnView(view) ? '/' + view : '/catalogue');
+    response.redirect(login.returnTo ?? (isReturnView(view) ? '/' + view : '/catalogue'));
   }
 
   async signOut(request: Request, response: Response) {
+    if (this.local) {
+      if (request.get('origin') !== `${request.protocol}://${request.get('host')}`) {
+        throw new ForbiddenException('Invalid request origin');
+      }
+      request.session.localSignedOut = true;
+      await sessionOperation(done => request.session.save(done));
+      response.status(204).end();
+      return;
+    }
     this.checkOrigin(request);
     if (request.session) await sessionOperation(done => request.session.destroy(done));
     response.clearCookie(this.cookieName, {

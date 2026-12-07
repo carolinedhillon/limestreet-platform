@@ -8,4 +8,8 @@ Sessions expire after one hour and are replaced on successful sign-in. Permissio
 
 The Control API and Hub development listeners bind to loopback. The explicit local development mode preserves the original loopback workflow and is rejected when `NODE_ENV=production`. Shared access still requires verification against the deployment's identity provider and reverse proxy, authorization lifecycle and audit design, and the documented pilot release gates.
 
+Applications can pass a same-origin `returnTo` path to the sign-in endpoint. The API validates it before storing it in the pending OIDC session, and returns to it only after successful sign-in; existing Hub `view` links remain supported. Cross-origin redirects and API return paths are rejected. Each app origin must use a trusted same-origin API proxy and be configured as a permitted OIDC origin.
+
+Local development continues to grant access automatically on a fresh browser session. An explicit sign-out records a signed-out state in an in-memory local session, and sign-in clears it. This is a development convenience, not an identity boundary; local sessions reset when the API restarts.
+
 The staging release archive packages the two built workspaces behind a portable same-origin launcher. A managed HTTPS ingress fronts the launcher, and the launcher forwards traffic to the loopback Control API. The issuer role claim is configured per deployment, with the standard Entra `roles` claim supported alongside the default custom claim. Runtime configuration stays outside the archive.
