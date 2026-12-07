@@ -104,6 +104,10 @@ export class OfferingsLanding implements OnInit {
     return '/api/v1/client-logos/' + encodeURIComponent(id) + '/image';
   }
 
+  closeLinksMenu(menu: HTMLDetailsElement): void {
+    menu.open = false;
+  }
+
   initials(name: string) {
     return name.split(/\s+/).filter(Boolean).slice(0, 2).map(word => word[0].toUpperCase()).join('');
   }

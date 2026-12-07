@@ -4,16 +4,18 @@
       <img src="assets/logo.svg?v=transparent" width="30" height="30" alt="">
       <span class="brand-name">Limestreet<small>D&amp;P Associates</small></span>
     </a>
-    <nav class="masthead-nav" aria-label="Page">
-      <a href="#practices">Services</a>
-      <a href="#how-we-work">How we work</a>
-      <a href="#products">Products</a>
-      <a href="#team">Team</a>
-      <a href="#platforms">Platforms</a>
-    </nav>
     <div class="masthead-actions">
       <a class="header-login" href="/catalogue"><span class="material-icons-outlined" aria-hidden="true">login</span><span>Logon</span></a>
-      <a class="header-contact" href="#contact" aria-label="Contact" title="Contact"><span class="material-icons-outlined" aria-hidden="true">mail</span></a>
+      <details class="masthead-menu" #linksMenu>
+        <summary aria-label="Open related links"><span class="material-icons-outlined" aria-hidden="true">more_vert</span></summary>
+        <nav aria-label="Related links">
+          <ul>
+            <li><a href="/limestreet" target="_blank" rel="noopener noreferrer" aria-label="Limestreet (opens in a new tab)" (click)="closeLinksMenu(linksMenu)"><img src="assets/logo.svg?v=transparent" alt=""><span>Limestreet</span><span class="material-icons-outlined menu-external" aria-hidden="true">open_in_new</span></a></li>
+            <li><a href="https://fdp.dnp.associates" target="_blank" rel="noopener noreferrer" aria-label="Finance Data Platform (opens in a new tab)" (click)="closeLinksMenu(linksMenu)"><span class="material-icons-outlined" aria-hidden="true">storage</span><span>Finance Data Platform</span><span class="material-icons-outlined menu-external" aria-hidden="true">open_in_new</span></a></li>
+            <li><a href="#contact" (click)="closeLinksMenu(linksMenu)"><span class="material-icons-outlined" aria-hidden="true">mail</span><span>Contact</span></a></li>
+          </ul>
+        </nav>
+      </details>
     </div>
   </header>
 
