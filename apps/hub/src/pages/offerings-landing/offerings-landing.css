@@ -259,6 +259,7 @@
 .people-section { grid-template-columns: minmax(18rem, 1fr) 1.7fr; }
 .people-side { display: grid; align-content: start; gap: clamp(2.5rem, 4vw, 3.5rem); }
 .clients > h3 { padding-bottom: .75rem; border-bottom: 1px solid var(--c-ink); font-family: var(--f-display); font-size: 1.2rem; font-weight: 650; letter-spacing: -.02em; }
+.clients > p { max-width: 35rem; margin-top: .75rem; color: var(--c-muted); font-size: .875rem; line-height: 1.5; }
 .client-group { margin-top: 1.25rem; }
 .client-group h4 { margin: 0; color: var(--c-muted); font-size: .75rem; font-weight: 400; }
 .client-group ul { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 1rem 1.5rem; margin-top: .7rem; text-align: left; }

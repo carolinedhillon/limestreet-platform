@@ -161,7 +161,8 @@
             </div>
             @if (clientGroups().length) {
               <div id="clients" class="clients">
-                <h3>Clients we have served</h3>
+                <h3>A team with deep industry experience</h3>
+                <p>Our people have worked across banking, insurance and other sectors, including:</p>
                 @for (group of clientGroups(); track group.value) {
                   <section class="client-group" [attr.aria-labelledby]="'clients-' + group.value">
                     <h4 [id]="'clients-' + group.value">{{ group.label }}</h4>

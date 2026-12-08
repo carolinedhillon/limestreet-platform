@@ -4,6 +4,7 @@ import { access } from './auth';
 import { createPool } from './database';
 import { browseSchema, databricksConfig, DatabricksError, readRecords } from './databricks';
 import { getPipeline, getFeeds } from './life-pipeline';
+import { getWorkspaceCost, getWorkspacePerformance } from './databricks-observability';
 
 const noteLimit = 1000;
 
@@ -84,6 +85,22 @@ export class BusinessController {
   feeds() {
     const config = configured();
     return withDatabricks(() => getFeeds(config));
+  }
+
+  @access('business:read')
+  @Get('databricks/cost')
+  @Header('Cache-Control', 'no-store')
+  cost() {
+    const config = configured();
+    return withDatabricks(() => getWorkspaceCost(config));
+  }
+
+  @access('business:read')
+  @Get('databricks/performance')
+  @Header('Cache-Control', 'no-store')
+  performance() {
+    const config = configured();
+    return withDatabricks(() => getWorkspacePerformance(config));
   }
 
   @access('business:read')
