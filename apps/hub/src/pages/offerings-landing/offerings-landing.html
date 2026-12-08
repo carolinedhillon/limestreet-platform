@@ -203,6 +203,68 @@
         }
       </section>
     </main>
+
+    <footer class="site-footer">
+      <div class="footer-main">
+        <div class="footer-brand">
+          <a class="footer-brand-link" href="/landing">
+            <img src="assets/logo.svg?v=transparent" alt="" width="34" height="34">
+            <span>Limestreet<small>D&amp;P Associates</small></span>
+          </a>
+          <a class="footer-powered" href="/limestreet" target="_blank" rel="noopener noreferrer" aria-label="Powered by Limestreet engine (opens in a new tab)">
+            Powered by <strong>Limestreet engine</strong>
+            <span class="material-icons-outlined" aria-hidden="true">open_in_new</span>
+          </a>
+        </div>
+
+        <nav class="footer-nav" aria-label="Explore the landing page">
+          <h2><span class="material-icons-outlined" aria-hidden="true">explore</span>Explore</h2>
+          <ul>
+            <li><a href="#practices">Services</a></li>
+            @if (fde()) { <li><a href="#how-we-work">How we work</a></li> }
+            @if (products.length) { <li><a href="#products">Products and offerings</a></li> }
+            @if (team() || clientGroups().length) { <li><a href="#team">Team and clients</a></li> }
+            <li><a href="#platforms">Connected platforms</a></li>
+            <li><a href="#contact">Contact</a></li>
+          </ul>
+        </nav>
+
+        <nav class="footer-nav" aria-label="Public sites">
+          <h2><span class="material-icons-outlined" aria-hidden="true">language</span>Public sites</h2>
+          <ul>
+            <li><a href="/limestreet" target="_blank" rel="noopener noreferrer" aria-label="Limestreet (opens in a new tab)">Limestreet <span class="material-icons-outlined footer-external" aria-hidden="true">open_in_new</span></a></li>
+            <li><a href="https://fdp.dnp.associates" target="_blank" rel="noopener noreferrer" aria-label="Finance Data Platform (opens in a new tab)">Finance Data Platform <span class="material-icons-outlined footer-external" aria-hidden="true">open_in_new</span></a></li>
+            <li><a href="/articles">Articles</a></li>
+          </ul>
+        </nav>
+      </div>
+
+      <details class="footer-directory">
+        <summary>
+          <span class="footer-directory-closed">Show all products and services</span>
+          <span class="footer-directory-open">Hide products and services</span>
+          <span class="material-icons-outlined footer-directory-arrow" aria-hidden="true">expand_more</span>
+        </summary>
+        <div class="footer-directory-content">
+          <nav class="footer-nav" aria-label="Public applications">
+            <h2><span class="material-icons-outlined" aria-hidden="true">apps</span>Applications</h2>
+            <ul>
+              @for (product of footerApps; track product.slug) {
+                <li><a [href]="productUrl(product.slug)">{{ product.title }}</a></li>
+              }
+            </ul>
+          </nav>
+          <nav class="footer-nav" aria-label="Public services">
+            <h2><span class="material-icons-outlined" aria-hidden="true">handyman</span>Services</h2>
+            <ul>
+              @for (product of footerServices; track product.slug) {
+                <li><a [href]="productUrl(product.slug)">{{ product.title }}</a></li>
+              }
+            </ul>
+          </nav>
+        </div>
+      </details>
+    </footer>
   } @else if (failed()) {
     <main class="console-message" role="alert">
       <p>This page could not be loaded. Refresh to try again.</p>

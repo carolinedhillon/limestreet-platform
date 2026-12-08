@@ -47,6 +47,8 @@ export class OfferingsLanding implements OnInit {
   readonly skillIcons = skillIcons;
   readonly stageMarks = stageMarks;
   readonly products = products;
+  readonly footerApps = products.filter(product => product.kind === 'app');
+  readonly footerServices = products.filter(product => product.kind === 'service');
   readonly kinds = productKinds;
   readonly productUrl = productUrl;
   readonly practiceProducts = practiceProducts;
