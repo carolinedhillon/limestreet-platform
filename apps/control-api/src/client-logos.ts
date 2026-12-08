@@ -213,7 +213,9 @@ export class ClientLogos implements OnModuleDestroy {
       throw new BadGatewayException('Google Drive could not be reached for upload.');
     }
     if (response.status === 401) throw new ConflictException('Google authorization expired. Connect again.');
-    if (!response.ok) throw new BadGatewayException('Google Drive rejected the upload. Check folder access and Google permissions.');
+    if (!response.ok) {
+      throw new BadGatewayException('Google Drive rejected the upload. Check folder access and Google permissions.');
+    }
     const result = await response.json() as { id?: unknown };
     if (typeof result.id !== 'string' || !/^[\w-]{1,256}$/.test(result.id)) throw new BadGatewayException('Google Drive did not return a file ID.');
     return result.id;

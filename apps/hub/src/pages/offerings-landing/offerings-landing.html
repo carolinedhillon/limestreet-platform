@@ -168,7 +168,7 @@
                     <ul>
                       @for (client of group.clients; track client.id) {
                         <li>
-                          @if (client.hasLogo) {
+                          @if (hasClientLogo(client)) {
                             <img [src]="clientLogoUrl(client.id)" [alt]="client.name" (error)="hideLogo($event)">
                           } @else {
                             <span class="client-placeholder" role="img" [attr.aria-label]="client.name">{{ initials(client.name) }}</span>
@@ -211,10 +211,6 @@
             <img src="assets/logo.svg?v=transparent" alt="" width="34" height="34">
             <span>Limestreet<small>D&amp;P Associates</small></span>
           </a>
-          <a class="footer-powered" href="/limestreet" target="_blank" rel="noopener noreferrer" aria-label="Powered by Limestreet engine (opens in a new tab)">
-            Powered by <strong>Limestreet engine</strong>
-            <span class="material-icons-outlined" aria-hidden="true">open_in_new</span>
-          </a>
         </div>
 
         <nav class="footer-nav" aria-label="Explore the landing page">
@@ -237,33 +233,31 @@
             <li><a href="/articles">Articles</a></li>
           </ul>
         </nav>
-      </div>
 
-      <details class="footer-directory">
-        <summary>
-          <span class="footer-directory-closed">Show all products and services</span>
-          <span class="footer-directory-open">Hide products and services</span>
-          <span class="material-icons-outlined footer-directory-arrow" aria-hidden="true">expand_more</span>
-        </summary>
-        <div class="footer-directory-content">
-          <nav class="footer-nav" aria-label="Public applications">
-            <h2><span class="material-icons-outlined" aria-hidden="true">apps</span>Applications</h2>
-            <ul>
-              @for (product of footerApps; track product.slug) {
-                <li><a [href]="productUrl(product.slug)">{{ product.title }}</a></li>
-              }
-            </ul>
-          </nav>
-          <nav class="footer-nav" aria-label="Public services">
-            <h2><span class="material-icons-outlined" aria-hidden="true">handyman</span>Services</h2>
-            <ul>
-              @for (product of footerServices; track product.slug) {
-                <li><a [href]="productUrl(product.slug)">{{ product.title }}</a></li>
-              }
-            </ul>
-          </nav>
-        </div>
-      </details>
+        <nav class="footer-nav" aria-label="Public applications">
+          <h2><span class="material-icons-outlined" aria-hidden="true">apps</span>Applications</h2>
+          <ul>
+            @for (product of footerApps; track product.slug) {
+              <li><a [href]="productUrl(product.slug)">{{ product.title }}</a></li>
+            }
+          </ul>
+        </nav>
+
+        <nav class="footer-nav" aria-label="Public services">
+          <h2><span class="material-icons-outlined" aria-hidden="true">handyman</span>Services</h2>
+          <ul>
+            @for (product of footerServices; track product.slug) {
+              <li><a [href]="productUrl(product.slug)">{{ product.title }}</a></li>
+            }
+          </ul>
+        </nav>
+      </div>
+      <div class="footer-bottom">
+        <a class="footer-powered" href="/limestreet" target="_blank" rel="noopener noreferrer" aria-label="Powered by Limestreet engine (opens in a new tab)">
+          Powered by <strong>Limestreet engine</strong>
+          <span class="material-icons-outlined" aria-hidden="true">open_in_new</span>
+        </a>
+      </div>
     </footer>
   } @else if (failed()) {
     <main class="console-message" role="alert">

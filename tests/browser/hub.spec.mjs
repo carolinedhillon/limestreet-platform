@@ -42,6 +42,44 @@ test('root route opens the public offerings landing page', async ({ page }) => {
   await expect(page.getByRole('banner')).toHaveCount(1);
 });
 
+test('landing footer shows the public directory on desktop and mobile', async ({ page }) => {
+  await page.route('**/api/v1/drive/articles/offerings', route => route.fulfill({ json: { article: {
+    title: 'Finance, data and AI engineering',
+    sections: [
+      { id: 'fde', heading: 'How we work', entries: [] },
+      { id: 'team', heading: 'Team' },
+    ],
+  } } }));
+  await page.route('**/api/v1/client-logos', route => route.fulfill({ json: [] }));
+  await page.goto('/landing');
+  const footer = page.getByRole('contentinfo');
+  await expect(footer.getByRole('link', { name: /Powered by Limestreet engine/ })).toHaveAttribute('href', '/limestreet');
+  await expect(footer.getByRole('link', { name: /Finance Data Platform/ })).toHaveAttribute('target', '_blank');
+  await expect(footer.getByRole('link', { name: 'Articles' })).toHaveAttribute('href', '/articles');
+
+  const expected = await page.locator('.catalogue-rail a').evaluateAll(links =>
+    links.map(link => link.getAttribute('href')).sort(),
+  );
+  expect(expected.length).toBeGreaterThan(0);
+  const actual = await footer.locator('nav[aria-label="Public applications"] a, nav[aria-label="Public services"] a').evaluateAll(links =>
+    links.map(link => link.getAttribute('href')).sort(),
+  );
+  expect(actual).toEqual(expected);
+
+  for (const width of [1440, 1024, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    const links = footer.locator('nav[aria-label="Public applications"] a, nav[aria-label="Public services"] a');
+    for (const link of await links.all()) await expect(link).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+    expect(overflow).toBe(false);
+  }
+  await footer.getByRole('link', { name: 'Finance Data Foundation' }).focus();
+  await expect(footer.getByRole('link', { name: 'Finance Data Foundation' })).toBeFocused();
+  await footer.getByRole('link', { name: 'Contact', exact: true }).click();
+  await expect(page).toHaveURL(/#contact$/);
+  await expect(page.locator('#contact')).toBeInViewport();
+});
+
 test('PW-01 public landing offers one sign-in path and the platform diagram', async ({ page }, testInfo) => {
   const apiRequests = [];
   await page.route('**/api/v1/**', route => {

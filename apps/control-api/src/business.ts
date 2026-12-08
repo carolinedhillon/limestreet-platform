@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { access } from './auth';
 import { createPool } from './database';
 import { browseSchema, databricksConfig, DatabricksError, readRecords } from './databricks';
+import { getPipeline, getFeeds } from './life-pipeline';
 
 const noteLimit = 1000;
 
@@ -67,6 +68,22 @@ export class BusinessController {
   schema() {
     const config = configured();
     return withDatabricks(() => browseSchema(config));
+  }
+
+  @access('business:read')
+  @Get('pipeline')
+  @Header('Cache-Control', 'no-store')
+  pipeline() {
+    const config = configured();
+    return withDatabricks(() => getPipeline(config));
+  }
+
+  @access('business:read')
+  @Get('pipeline/feeds')
+  @Header('Cache-Control', 'no-store')
+  feeds() {
+    const config = configured();
+    return withDatabricks(() => getFeeds(config));
   }
 
   @access('business:read')

@@ -24,7 +24,7 @@ export function databricksConfig(env: NodeJS.ProcessEnv = process.env): Databric
 }
 
 // Errors carry generic messages only, so the token and Databricks error details never reach the browser.
-async function call(config: DatabricksConfig, method: string, path: string, body?: unknown): Promise<any> {
+export async function call<T = any>(config: DatabricksConfig, method: string, path: string, body?: unknown): Promise<T> {
   let response: Response;
   try {
     response = await fetch(config.origin + path, {
@@ -92,7 +92,7 @@ export async function browseSchema(config: DatabricksConfig) {
   return { catalog: config.catalog, schemas: browsed };
 }
 
-async function waitForStatement(config: DatabricksConfig, statement: any) {
+export async function waitForStatement(config: DatabricksConfig, statement: any) {
   const deadline = Date.now() + queryTimeoutMs;
   let current = statement;
   while (['PENDING', 'RUNNING'].includes(current.status?.state)) {
