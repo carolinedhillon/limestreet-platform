@@ -1,9 +1,27 @@
 const { createServer, request: proxyRequest } = require('node:http');
-const { resolve } = require('node:path');
+const { basename, dirname, resolve } = require('node:path');
+const compression = require('compression');
 const { createApp } = require('../apps/control-api/dist/main.js');
 const { createPool } = require('../apps/control-api/dist/database.js');
 const { migrate } = require('../apps/control-api/dist/migrate.js');
 const { readHubOrigins } = require('../apps/control-api/dist/hub-origins.js');
+
+function configureHubStatic(app, hubDirectory) {
+  const bundle = /^\/[a-zA-Z0-9_-]+-[a-zA-Z0-9_-]{8}\.(?:js|css)$/;
+  app.use(compression({
+    filter: (request, response) => bundle.test(request.path) && compression.filter(request, response),
+  }));
+  app.useStaticAssets(hubDirectory, {
+    setHeaders(response, path) {
+      if (dirname(path) === hubDirectory && bundle.test('/' + basename(path))) {
+        response.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      }
+    },
+  });
+  app.getHttpAdapter().get(/^\/(?!api(?:\/|$))[a-z0-9-]+(?:\/[a-z0-9-]+){0,2}\/?$/, (_request, response) => {
+    response.sendFile(resolve(hubDirectory, 'index.html'));
+  });
+}
 
 async function start() {
   const origins = readHubOrigins();
@@ -20,11 +38,7 @@ async function start() {
 
   const app = await createApp();
   const hubDirectory = resolve(__dirname, '../apps/hub/dist/browser');
-  app.useStaticAssets(hubDirectory);
-  // Hub page routes have no file extension; static assets do and are served above.
-  app.getHttpAdapter().get(/^\/(?!api(?:\/|$))[a-z0-9-]+(?:\/[a-z0-9-]+){0,2}\/?$/, (_request, response) => {
-    response.sendFile(resolve(hubDirectory, 'index.html'));
-  });
+  configureHubStatic(app, hubDirectory);
   await app.listen(0, '127.0.0.1');
   const upstream = new URL(await app.getUrl());
   const server = createServer((incoming, outgoing) => {
@@ -72,7 +86,11 @@ async function start() {
   }
 }
 
-void start().catch(error => {
-  console.error('Could not start Limestreet:', error.message);
-  process.exitCode = 1;
-});
+if (require.main === module) {
+  void start().catch(error => {
+    console.error('Could not start Limestreet:', error.message);
+    process.exitCode = 1;
+  });
+}
+
+module.exports = { configureHubStatic };

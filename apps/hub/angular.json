@@ -59,12 +59,21 @@
             "loader": {
               ".yaml": "text"
             }
-          }
+          },
+          "configurations": {
+            "production": {
+              "outputHashing": "all"
+            },
+            "development": {
+              "outputHashing": "none"
+            }
+          },
+          "defaultConfiguration": "production"
         },
         "serve": {
           "builder": "@angular/build:dev-server",
           "options": {
-            "buildTarget": "hub:build"
+            "buildTarget": "hub:build:development"
           }
         }
       }
