@@ -70,6 +70,53 @@ article:last-child { border-bottom: 1px solid var(--line); }
 }
 header { flex-wrap:wrap; gap:.5rem 1.25rem; }
 ls-manage-access { margin-left:auto; }
+button:disabled { opacity: .55; cursor: not-allowed; }
+dialog { width: min(32rem, calc(100% - 2rem)); box-sizing: border-box; border: 0; padding: 1.5rem; color: #0e1726; font: inherit; }
+dialog::backdrop { background: rgb(14 23 38 / .55); }
+dialog label { display: block; font-weight: 600; margin-bottom: .5rem; }
+dialog input { max-width: 100%; font: inherit; }
+.publish-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .75rem; margin-top: 1.5rem; }
 @media(max-width:32rem) {
   ls-manage-access { order:3; flex-basis:100%; }
+}
+
+.discussion { padding-top: 2rem; }
+.discussion-intro { padding: clamp(2rem, 5vw, 4.5rem) 0 3rem; }
+.discussion-intro h1 { max-width: 16ch; margin: 0; font-size: clamp(2.75rem, 4.4vw, 5.5rem); line-height: 1.04; letter-spacing: -.035em; }
+.discussion-intro .subtitle { margin: 1rem 0 2rem; color: var(--blue); font-size: 1.125rem; font-weight: 600; }
+.discussion-intro .intro-copy { max-width: 65ch; color: #2a3445; font-size: 1.0625rem; line-height: 1.6; }
+.contents { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 2rem; padding: 1rem 0 3rem; font: inherit; }
+.contents a { justify-content: flex-start; border-bottom: 1px solid var(--line); color: #2a3445; font-size: .9rem; }
+.contents a span { color: var(--blue); font-variant-numeric: tabular-nums; font-size: .75rem; }
+.discussion-page { padding: 3rem 0 4rem; scroll-margin-top: 1rem; }
+.discussion-page .page-number { color: var(--muted); font-size: .75rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.discussion-page h2 { display: block; margin: .75rem 0 1rem; font-size: clamp(1.75rem, 3vw, 2.5rem); line-height: 1.15; }
+.discussion-page .page-lead { margin: 0; max-width: 70ch; font-size: 1.05rem; line-height: 1.65; }
+.groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; margin-top: 2rem; }
+.group h3 { margin: 0 0 .75rem; font-size: 1.125rem; line-height: 1.35; }
+.group ul { margin: 0; padding-left: 1.1rem; color: #2a3445; }
+.group li { margin: .45rem 0; }
+.framework-banner, .framework-footer { padding: 1.15rem 1.4rem; line-height: 1.5; white-space: pre-line; }
+.framework-banner { margin-top: 2rem; color: white; background: #10213a; font-weight: 650; }
+.framework { gap: 0; margin-top: 0; background: #f4f7fb; }
+.framework .group { padding: 1.4rem; }
+.framework-footer { color: #10213a; background: #e8f0fd; font-weight: 600; }
+.metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.metrics .group h3 { color: var(--blue); font-size: 1.5rem; }
+.metrics .group ul { padding: 0; list-style: none; }
+.discussion-page .decision { margin: 2.5rem 0 0; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); }
+.decision strong { margin-right: .5rem; color: #0e1726; }
+@media (max-width: 38rem) {
+  .contents, .groups, .metrics { grid-template-columns: 1fr; }
+  .groups { gap: 1.5rem; }
+  .framework { gap: 0; }
+  .discussion-page { padding: 2.5rem 0; }
+}
+@media print {
+  header, nav, .contents { display: none; }
+  main { width: 100%; padding: 0; }
+  .discussion { padding: 0; }
+  .discussion-intro { padding: 1rem 0; }
+  .discussion-page { break-before: page; break-inside: avoid; padding: 1rem 0; }
+  .discussion-intro + .contents + .discussion-page { break-before: auto; }
 }

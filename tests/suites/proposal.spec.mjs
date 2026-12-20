@@ -25,8 +25,10 @@ source.entries = [
 let reads, member, app, origin;
 source.read = async entry => {
   reads++;
-  return { summary: 'Synthetic review for ' + entry.name, sections: entry.preview.sections };
+  return { content: { summary: 'Synthetic review for ' + entry.name, sections: entry.preview.sections }, version: '"sample-version"' };
 };
+let publishes = [];
+source.publish = async (item, content, version, actor) => publishes.push({ item, content, version, actor });
 const reader = ['StandardLife.FDP.Reader'];
 const path = '/proposals/standard-life/fdp';
 const identity = {
@@ -56,7 +58,7 @@ test.beforeAll(async () => {
   origin = await app.getUrl();
 });
 test.afterAll(async () => { await app?.close(); });
-test.beforeEach(() => { reads = 0; member = { proposalRoles: reader }; });
+test.beforeEach(() => { reads = 0; publishes = []; member = { proposalRoles: reader }; });
 test.afterEach(async ({ page }, info) => {
   if (!page.isClosed() && page.url().startsWith(origin)) {
     await info.attach('evidence', { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' });
@@ -121,6 +123,34 @@ test.describe('Proposal visibility', () => {
 });
 
 test.describe('Access boundaries', () => {
+  test('only administrators can publish validated content', async ({ request }) => {
+    const url = origin + '/api/v1' + path + '/publish';
+    const body = { content: { summary: 'Synthetic draft', sections: [] }, version: '"sample-version"' };
+    const options = { headers: { origin }, data: body };
+    expect((await request.post(url, options)).status()).toBe(403);
+    expect(publishes).toHaveLength(0);
+    member = { proposalRoles: ['Proposals.Admin'] };
+    expect((await request.post(url, { data: body })).status()).not.toBe(201);
+    expect(publishes).toHaveLength(0);
+    expect((await request.post(url, { headers: { origin }, data: { content: {}, version: null } })).status()).toBe(400);
+    expect((await request.post(url, options)).status()).toBe(201);
+    expect(publishes).toHaveLength(1);
+    expect(publishes[0].version).toBe('"sample-version"');
+    expect(publishes[0].actor).toBe('admin');
+  });
+  test('an unpublished proposal is visible only to an administrator', async ({ request }) => {
+    const read = source.read;
+    source.read = async () => null;
+    try {
+      expect((await request.get(origin + '/api/v1' + path)).status()).toBe(404);
+      member = { proposalRoles: ['Proposals.Admin'] };
+      const response = await request.get(origin + '/api/v1' + path);
+      expect(response.status()).toBe(200);
+      expect(await response.json()).toMatchObject({ canPublish: true, contentVersion: null });
+    } finally {
+      source.read = read;
+    }
+  });
   for (const [id, label, url] of [['09', 'Another client', '/proposals/aviva/fdp'], ['10', 'Unassigned proposal', '/proposals/standard-life/ai'], ['11', 'Unknown proposal', '/proposals/standard-life/missing']]) {
     scenario('PR-' + id + ' · ' + label, 'Open ' + url + ' as the FDP reader.', 'Return HTTP 404 before loading content.', async ({ page }) => {
       const response = page.waitForResponse(r => r.url() === origin + '/api/v1' + url);
@@ -170,7 +200,7 @@ test.describe('Manage access', () => {
     await open(page);
     await expect(page.getByText('Inherited · StandardLife.Reader')).toBeVisible();
     await expect(page.getByRole('button', { name: /Remove/ })).toHaveCount(0);
-    expect(await page.locator('dialog').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    expect(await page.getByRole('dialog', { name: 'Manage access' }).evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
     await record('Inherited role is read-only and the dialog fits the viewport.');
   });
   scenario('PR-16 · Viewer controls', 'Open the document as a viewer.', 'Hide the management button.', async ({ page }) => {

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { visibleProposals, ProposalsController } from '../apps/control-api/dist/proposals.js';
+import { visibleProposals, ProposalsController, parseProposalContent, writeProposalBlob } from '../apps/control-api/dist/proposals.js';
 import { AccessGuard } from '../apps/control-api/dist/auth.js';
 
 test('proposal roles filter listings and deep links by exact assignment', () => {
@@ -13,6 +13,33 @@ test('proposal roles filter listings and deep links by exact assignment', () => 
   assert.equal(visibleProposals(entries, ['a']).length, 2);
   assert.equal(visibleProposals(entries, ['admin']).length, 3);
   assert.deepEqual(visibleProposals(entries, ['publisher']), []);
+});
+
+test('proposal content validates discussion layouts and preserves legacy documents', () => {
+  const legacy = parseProposalContent({ summary: 'Summary', sections: [{ title: 'Title', body: 'Body' }] });
+  assert.equal(legacy.sections[0].body, 'Body');
+  const draft = parseProposalContent({
+    format: 'discussion', title: 'Discussion', summary: 'Summary',
+    sections: [{ title: 'Framework', body: 'Body', layout: 'framework', banner: 'Leadership',
+      groups: [{ title: 'Workstream', items: ['One', 'Two'] }], decision: 'Agree scope' }],
+  });
+  assert.deepEqual(draft.sections[0].groups[0].items, ['One', 'Two']);
+  assert.equal(draft.sections[0].banner, 'Leadership');
+  assert.throws(() => parseProposalContent({ summary: 'Summary', sections: [{ title: 'Title', body: 'Body', groups: [{ title: 'Invalid', items: [1] }] }] }));
+  assert.throws(() => parseProposalContent({ summary: 'Summary', sections: [{ title: 'Title', body: 'Body', layout: 'unknown' }] }));
+});
+
+test('publication uses conditional writes and rejects stale versions', async () => {
+  let options;
+  const blob = { uploadData: async (_body, received) => { options = received; } };
+  const content = { summary: 'Synthetic', sections: [] };
+  await writeProposalBlob(blob, content, null, 'sample-actor');
+  assert.deepEqual(options.conditions, { ifNoneMatch: '*' });
+  assert.equal(options.metadata.published_by.length, 64);
+  await writeProposalBlob(blob, content, '"version"', 'sample-actor');
+  assert.deepEqual(options.conditions, { ifMatch: '"version"' });
+  await assert.rejects(writeProposalBlob({ uploadData: async () => { throw { statusCode: 412 }; } }, content, '"stale"', 'sample-actor'), { status: 409 });
+  await assert.rejects(writeProposalBlob({ uploadData: async () => { throw { statusCode: 403 }; } }, content, null, 'sample-actor'), { status: 503 });
 });
 
 test('Hub sessions cannot access proposal endpoints and role lists stay private', async () => {

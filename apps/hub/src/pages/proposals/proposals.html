@@ -1,9 +1,13 @@
 <header>
   <a href="/proposals"><img src="/assets/logo.svg" width="25" height="25" alt=""><span>Limestreet<small>D&amp;P Associates</small></span></a>
   @if (result(); as data) {
-    @if (data.canManage && data.content) {
+    @if (data.canManage) {
       <ls-manage-access [endpoint]="'/api/v1' + path + '/access'" [preview]="data.preview"
         [resource]="data.proposals[0].name + ' / ' + data.proposals[0].title" />
+    }
+    @if (data.canPublish) {
+      <button type="button" [disabled]="data.preview" [title]="data.preview ? 'Publishing is unavailable in local preview' : 'Publish a proposal JSON file'"
+        (click)="openPublish(publishDialog, proposalFile)"><span class="material-icons-outlined" aria-hidden="true">publish</span>Publish</button>
     }
   }
   @if (result() || status() === 403 || status() === 404) {
@@ -12,6 +16,7 @@
 </header>
 <main>
   @if (logoutFailed()) { <p role="alert">Sign out failed. Please try again.</p> }
+  @if (publishMessage() && !publishDialog.open) { <p role="status">{{ publishMessage() }}</p> }
   @if (result(); as data) {
     <nav aria-label="Breadcrumb">
       <a href="/proposals">Proposals</a>
@@ -21,14 +26,52 @@
     <span class="notice">{{ data.preview ? 'Local preview · Sample content' : 'Private · Confidential' }}</span>
     </nav>
     @if (data.content; as content) {
-      <h1><span class="material-icons-outlined" aria-hidden="true">description</span>{{ data.proposals[0].title }}</h1>
-      <p class="lead">{{ content.summary }}</p>
-      @for (section of content.sections; track $index) {
-        <section>
-          <h2><span class="material-icons-outlined" aria-hidden="true">bookmark_border</span>{{ section.title }}</h2>
-          <p>{{ section.body }}</p>
-        </section>
+      @if (content.format === 'discussion') {
+        <div class="discussion">
+          <div class="discussion-intro">
+            <h1>{{ content.title || data.proposals[0].title }}</h1>
+            @if (content.subtitle) { <p class="subtitle">{{ content.subtitle }}</p> }
+            <p class="intro-copy">{{ content.summary }}</p>
+          </div>
+          <nav class="contents" aria-label="Discussion paper contents">
+            @for (section of content.sections; track $index) {
+              <a [href]="'#discussion-' + ($index + 1)"><span>{{ ($index + 1).toString().padStart(2, '0') }}</span>{{ section.title }}</a>
+            }
+          </nav>
+          @for (section of content.sections; track $index) {
+            <section class="discussion-page" [id]="'discussion-' + ($index + 1)">
+              <div class="page-number">Discussion {{ ($index + 1).toString().padStart(2, '0') }} / {{ content.sections.length.toString().padStart(2, '0') }}</div>
+              <h2>{{ section.title }}</h2>
+              <p class="page-lead">{{ section.body }}</p>
+              @if (section.banner) { <div class="framework-banner">{{ section.banner }}</div> }
+              @if (section.groups; as groups) {
+                <div class="groups" [class.framework]="section.layout === 'framework'" [class.metrics]="section.layout === 'metrics'">
+                  @for (group of groups; track $index) {
+                    <div class="group">
+                      <h3>{{ group.title }}</h3>
+                      <ul>@for (item of group.items; track $index) { <li>{{ item }}</li> }</ul>
+                    </div>
+                  }
+                </div>
+              }
+              @if (section.footer) { <div class="framework-footer">{{ section.footer }}</div> }
+              @if (section.decision) { <p class="decision"><strong>For discussion</strong> {{ section.decision }}</p> }
+            </section>
+          }
+        </div>
+      } @else {
+        <h1><span class="material-icons-outlined" aria-hidden="true">description</span>{{ data.proposals[0].title }}</h1>
+        <p class="lead">{{ content.summary }}</p>
+        @for (section of content.sections; track $index) {
+          <section>
+            <h2><span class="material-icons-outlined" aria-hidden="true">bookmark_border</span>{{ section.title }}</h2>
+            <p>{{ section.body }}</p>
+          </section>
+        }
       }
+    } @else if (data.canPublish) {
+      <h1>{{ data.proposals[0].title }}</h1>
+      <p>No proposal has been published yet. Use Publish to select a reviewed JSON file.</p>
     } @else {
       <h1><span class="material-icons-outlined" aria-hidden="true">folder_open</span>{{ path === '/proposals' ? 'Your proposals' : data.proposals[0].name }}</h1>
       @if (path === '/proposals') {
@@ -58,3 +101,17 @@
     }
   } @else { <p role="status">Loading proposals…</p> }
 </main>
+<dialog #publishDialog aria-labelledby="publish-heading">
+  <h2 id="publish-heading">Publish proposal</h2>
+  <p>Select the reviewed proposal JSON file. Publishing replaces the current version and makes it visible to assigned readers.</p>
+  <label for="proposal-file">Proposal JSON file</label>
+  <input #proposalFile id="proposal-file" type="file" accept=".json,application/json" [disabled]="publishBusy()" (change)="selectDraft($event)">
+  @if (fileName()) { <p>Selected: {{ fileName() }}</p> }
+  @if (publishMessage()) { <p role="alert">{{ publishMessage() }}</p> }
+  <div class="publish-actions">
+    <button type="button" [disabled]="publishBusy()" (click)="publishDialog.close()">Cancel</button>
+    <button type="button" class="action" [disabled]="!draft() || publishBusy()" (click)="publish(publishDialog)">
+      {{ publishBusy() ? 'Publishing…' : 'Publish to assigned readers' }}
+    </button>
+  </div>
+</dialog>
