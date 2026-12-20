@@ -51,6 +51,8 @@
 }
 @if (view === 'home') {
   <ls-landing [app]="appRoute?.[1] ?? null" />
+} @else if (view === "proposals") {
+  <router-outlet />
 } @else if (standalonePage) {
   <div class="offerings-standalone"><router-outlet /></div>
 } @else if (publicPage && !canRead()) {

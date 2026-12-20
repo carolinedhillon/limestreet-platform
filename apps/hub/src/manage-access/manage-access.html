@@ -1,0 +1,54 @@
+<button type="button" class="trigger" (click)="open(dialog)">
+  <span class="material-icons-outlined" aria-hidden="true">group_add</span>Manage access
+</button>
+<dialog #dialog aria-labelledby="access-heading">
+  <h2 id="access-heading"><span class="material-icons-outlined" aria-hidden="true">group</span>Manage access</h2>
+  <p>{{ resource() }}</p>
+  @if (preview()) { <p class="preview">Local preview · Sample users only. No emails or Entra changes.</p> }
+  @if (invite(); as email) {
+    <p>Invite <strong>{{ email }}</strong> as an external guest and grant viewer access?</p>
+    <div class="actions">
+      <button (click)="reset()" [disabled]="busy()">Cancel</button>
+      <button class="primary" (click)="add(email, true)" [disabled]="busy()">{{ preview() ? 'Simulate invitation' : 'Send invitation' }}</button>
+    </div>
+  } @else if (removing(); as person) {
+    <p>Remove direct viewer access for <strong>{{ person.email || person.name }}</strong>?</p>
+    <div class="actions">
+      <button (click)="reset()" [disabled]="busy()">Cancel</button>
+      <button class="danger" (click)="remove(person)" [disabled]="busy()">Remove access</button>
+    </div>
+  } @else {
+    <form (ngSubmit)="submit()">
+      <label for="access-person">Add a viewer</label>
+      <div class="actions">
+        <input id="access-person" name="person" [(ngModel)]="term" placeholder="Name or email address"
+          maxlength="254" [disabled]="busy()" (ngModelChange)="matches.set([]); message.set('')">
+        <button class="primary" [disabled]="busy() || !term.trim()">{{ term.includes('@') ? 'Add viewer' : 'Search' }}</button>
+      </div>
+    </form>
+    @for (person of matches(); track $index) {
+      <div class="row"><div>{{ person.name }}<small>{{ person.email }}</small></div>
+        <button [disabled]="busy()" (click)="add(person.email)">Add viewer</button>
+      </div>
+    }
+  }
+  <p role="status">{{ busy() ? 'Checking access…' : message() }}</p>
+  <h3>People and groups with access</h3>
+  @for (row of rows(); track $index) {
+    <div class="row">
+      <div><strong>{{ row.name }}</strong>
+        @if (row.email && row.email !== row.name) { <small>{{ row.email }}</small> }
+        <small>{{ row.type === 'Group' ? 'Group · ' : '' }}{{ row.direct ? 'Viewer · Direct' : 'Inherited · ' + row.role }}</small>
+      </div>
+      @if (row.id && !removing() && !invite()) {
+        <button [disabled]="busy()" (click)="reset(); removing.set(row)" [attr.aria-label]="'Remove ' + row.name">Remove</button>
+      }
+    </div>
+  } @empty { @if (!busy() && !message()) { <p>No assignments found.</p> } }
+  <p class="note">Only authorised accounts can open the link. Manage broader roles and groups in Entra.</p>
+  @if (fallback()) { <input aria-label="Protected link" readonly [value]="fallback()" (focus)="$any($event.target).select()"> }
+  <footer>
+    <button (click)="copy()"><span class="material-icons-outlined" aria-hidden="true">link</span>Copy link</button>
+    <button class="primary" (click)="dialog.close()">Done</button>
+  </footer>
+</dialog>

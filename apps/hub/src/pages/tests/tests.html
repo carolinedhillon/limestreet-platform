@@ -1,0 +1,47 @@
+@if (!allowed()) {
+  <p>Administrator access required.</p>
+} @else if (!id) {
+  <h1><span class="material-icons-outlined" aria-hidden="true">rule</span>Test suites</h1>
+  <p>Open a suite to review its latest automated checks and evidence.</p>
+  @for (item of suites; track item.id) {
+    <a class="suite" [href]="'/tests/' + item.id">{{ item.title }} <span class="material-icons-outlined" aria-hidden="true">arrow_forward</span></a>
+  }
+} @else {
+  <a href="/tests">← Test suites</a>
+  @if (suite) {
+    <h1><span class="material-icons-outlined" aria-hidden="true">rule</span>{{ suite.title }}</h1>
+    <p>{{ suite.scope }}</p>
+    @if (report(); as run) {
+      <div class="meta">
+        <span>{{ run.environment }} · {{ run.date | date:'d MMM y, HH:mm:ss' }} @if (run.commit) { · {{ run.commit.slice(0, 8) }} }</span>
+        <button (click)="load()">Refresh results</button>
+      </div>
+      <div class="filters" role="group" aria-label="Filter by result">
+        @for (total of totals(); track total.label) {
+          <button [attr.aria-pressed]="filter() === total.label" (click)="filter.set(total.label)">{{ total.label }} {{ total.count }}</button>
+        }
+      </div>
+      @for (item of visible(); track item.title) {
+        <details>
+          <summary>
+            <strong>{{ item.title }}</strong>
+            <span>{{ item.area }}</span>
+            <span>{{ item.duration }} ms</span>
+            <b [class]="item.outcome">{{ item.outcome }}</b>
+          </summary>
+          <dl>
+            <dt>Steps</dt><dd>{{ item.steps }}</dd>
+            <dt>Expected</dt><dd>{{ item.expected }}</dd>
+            <dt>Observed</dt><dd>{{ item.actual || 'No observation recorded.' }}</dd>
+            @if (item.failure) { <dt>Failure</dt><dd class="Failed">{{ item.failure }}</dd> }
+          </dl>
+          @if (item.image) {
+            <img loading="lazy" [src]="'data:image/png;base64,' + item.image" [alt]="'Browser evidence for ' + item.title">
+          }
+        </details>
+      } @empty { <p role="status">No cases match this filter.</p> }
+    } @else if (error()) {
+      <p role="alert">{{ error() }}</p><button (click)="load()">Refresh results</button>
+    } @else { <p role="status">Loading results…</p> }
+  } @else { <p>Unknown test suite.</p> }
+}

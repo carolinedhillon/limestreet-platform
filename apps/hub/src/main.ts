@@ -22,7 +22,7 @@ class Hub implements OnInit {
   readonly appRoute = /^\/apps\/([a-z0-9-]+)\/?$/.exec(window.location.pathname);
   readonly view = this.getView();
   readonly publicPage = !!findPage(this.view)?.public;
-  readonly standalonePage = this.view === 'landing';
+  readonly standalonePage = this.view === 'landing' || this.view === 'proposals';
   readonly session = this.store.session;
   readonly sessionFailed = this.store.failed;
   readonly canRead = this.store.canRead;
@@ -47,7 +47,9 @@ class Hub implements OnInit {
     ));
   });
   readonly catalogueSearchUrl = computed(() => '/catalogue?q=' + encodeURIComponent(this.workspaceQuery().trim()));
-  readonly signInUrl = '/api/v1/auth/login?view=' + this.view;
+  readonly signInUrl = this.view === 'tests'
+    ? '/api/v1/auth/login?returnTo=' + encodeURIComponent(location.pathname)
+    : '/api/v1/auth/login?view=' + this.view;
   readonly signOutFailed = signal(false);
   readonly signingOut = signal(false);
 
@@ -62,6 +64,7 @@ class Hub implements OnInit {
   private getView() {
     if (this.appRoute) return 'home';
     const { pathname, search, hash } = window.location;
+    if (pathname === '/proposals' || pathname.startsWith('/proposals/')) return 'proposals';
     if (/^\/landing(\/products\/[a-z0-9-]+)?\/?$/.test(pathname)) return 'landing';
     if (/^\/articles\/offerings\/?$/.test(pathname)) {
       window.history.replaceState(null, '', '/landing' + search + hash);
@@ -126,7 +129,7 @@ class Hub implements OnInit {
     };
     this.mobileViewport.addEventListener('change', onViewportChange);
     this.destroyRef.onDestroy(() => this.mobileViewport.removeEventListener('change', onViewportChange));
-    if (this.view !== 'home') this.store.load();
+    if (this.view !== 'home' && this.view !== 'proposals') this.store.load();
   }
 
   signOut() {

@@ -1,4 +1,7 @@
+import { ProposalAccessController } from './proposal-access';
+import { ProposalsController } from './proposals';
 import 'reflect-metadata';
+import { TestReportsController } from './test-reports';
 import { Body, Controller, Delete, DynamicModule, Get, Header, HttpCode, Module, Param, Post, Req, Res } from '@nestjs/common';
 import { APP_GUARD, NestFactory } from '@nestjs/core';
 import type { Request, Response } from 'express';
@@ -18,6 +21,7 @@ import { ExternalAccess, ExternalAccessController } from './external-access';
 import { ClientLogos, ClientLogosController } from './client-logos';
 import { ACCESS_CONFIG, AccessController, AccessManagement, createAccessConfig } from './access-management';
 import { BusinessController, BusinessService } from './business';
+import { PremiumRuns } from './premium-runs';
 import { serveWebApp } from './web';
 
 @Controller('api/v1')
@@ -84,8 +88,8 @@ class AuthController {
 }
 
 @Module({
-  controllers: [RegistryController, AuthController, ReleasesController, OperationsController, ConnectorsController, ExecutionController, LocalAgentController, AiGatewayController, MarketplaceController, ExternalAccessController, DriveController, ClientLogosController, AccessController, BusinessController],
-  providers: [Registry, Identity, Publishing, ConnectorRegistry, ExecutionBroker, LocalAgent, AiGateway, Marketplace, ExternalAccess, DriveConnections, GoogleDriveClient, ClientLogos, AccessManagement, BusinessService,
+  controllers: [ProposalAccessController, TestReportsController, ProposalsController, RegistryController, AuthController, ReleasesController, OperationsController, ConnectorsController, ExecutionController, LocalAgentController, AiGatewayController, MarketplaceController, ExternalAccessController, DriveController, ClientLogosController, AccessController, BusinessController],
+  providers: [Registry, Identity, Publishing, ConnectorRegistry, ExecutionBroker, LocalAgent, AiGateway, Marketplace, ExternalAccess, DriveConnections, GoogleDriveClient, ClientLogos, AccessManagement, BusinessService, PremiumRuns,
     { provide: ACCESS_CONFIG, useFactory: createAccessConfig }, { provide: APP_GUARD, useClass: AccessGuard }],
 })
 class AppModule {

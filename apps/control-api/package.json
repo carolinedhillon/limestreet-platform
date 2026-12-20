@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && cp src/proposals.yaml dist/",
     "dev": "npm run build && node --env-file-if-exists=../../.env dist/main.js",
     "db:migrate": "npm run build && node --env-file-if-exists=../../.env dist/migrate.js",
     "db:seed": "npm run build && node --env-file-if-exists=../../.env dist/migrate.js seed"
