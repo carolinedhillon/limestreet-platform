@@ -1,10 +1,13 @@
-import { BadRequestException, Body, Controller, Get, HttpException, Injectable, OnModuleDestroy, Param, Post, Header } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, HttpException, Injectable, OnModuleDestroy, Param, Post, Header, Req } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { access } from './auth';
+import type { Request } from 'express';
+import { access, Identity } from './auth';
 import { createPool } from './database';
 import { browseSchema, databricksConfig, DatabricksError, readRecords } from './databricks';
 import { getPipeline, getFeeds } from './life-pipeline';
 import { getWorkspaceCost, getWorkspacePerformance } from './databricks-observability';
+import { getPremiumArrivals, getPremiumBatches, getPremiumQuality } from './premium-operations';
+import { PremiumRuns } from './premium-runs';
 
 const noteLimit = 1000;
 
@@ -61,7 +64,11 @@ function noteBody(body: unknown): string {
 
 @Controller('api/v1/business')
 export class BusinessController {
-  constructor(private readonly business: BusinessService) {}
+  constructor(
+    private readonly business: BusinessService,
+    private readonly premiumRuns: PremiumRuns,
+    private readonly identity: Identity,
+  ) {}
 
   @access('business:read')
   @Get('schema')
@@ -85,6 +92,51 @@ export class BusinessController {
   feeds() {
     const config = configured();
     return withDatabricks(() => getFeeds(config));
+  }
+
+  @access('business:read')
+  @Get('premium/batches')
+  @Header('Cache-Control', 'no-store')
+  premiumBatches() {
+    const config = configured();
+    return withDatabricks(() => getPremiumBatches(config));
+  }
+
+  @access('business:read')
+  @Get('premium/quality')
+  @Header('Cache-Control', 'no-store')
+  premiumQuality() {
+    const config = configured();
+    return withDatabricks(() => getPremiumQuality(config));
+  }
+
+  @access('business:read')
+  @Get('premium/arrivals')
+  @Header('Cache-Control', 'no-store')
+  premiumArrivals() {
+    const config = configured();
+    return withDatabricks(() => getPremiumArrivals(config));
+  }
+
+  @access('business:read')
+  @Get('premium/runs/latest')
+  @Header('Cache-Control', 'no-store')
+  premiumRun() {
+    return this.premiumRuns.latest();
+  }
+
+  @access('business:write')
+  @Post('premium/runs')
+  @Header('Cache-Control', 'no-store')
+  startPremiumRun(@Body() body: unknown, @Req() request: Request) {
+    return this.premiumRuns.start(body, this.identity.actor(request), configured());
+  }
+
+  @access('business:write')
+  @Post('premium/runs/:id/acknowledge')
+  @Header('Cache-Control', 'no-store')
+  acknowledgePremiumRun(@Param('id') id: string, @Body() body: unknown, @Req() request: Request) {
+    return this.premiumRuns.acknowledge(id, body, this.identity.actor(request));
   }
 
   @access('business:read')

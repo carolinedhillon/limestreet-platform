@@ -133,6 +133,7 @@ export class AccessManagement implements OnModuleInit, OnModuleDestroy {
       items.push(...result.value);
       next = result['@odata.nextLink'];
     }
+    if (next) throw new ServiceUnavailableException("Directory result exceeds the page limit");
     return items;
   }
 
@@ -240,9 +241,40 @@ export class AccessManagement implements OnModuleInit, OnModuleDestroy {
     );
   }
 
-  async assign(actor: Actor, body: unknown) {
+  async proposalApplication() {
+    const id = process.env.PROPOSALS_CLIENT_ID;
+    if (!id || !uuid.test(id)) throw new ServiceUnavailableException('Proposal application unavailable');
+    try {
+      const result = await this.enabled.graph.request<{ id: string }>('GET',
+        "/servicePrincipals(appId='" + id + "')?$select=id");
+      if (!uuid.test(result.id)) throw new ServiceUnavailableException();
+      return result.id;
+    } catch (error) {
+      return graphFailure(error, 'read');
+    }
+  }
+
+  async searchPeople(term: string) {
+    if (term.length < 3 || term.length > 100) throw new BadRequestException('Enter 3 to 100 characters');
+    const prefix = term.replaceAll("'", "''");
+    const filter = ['displayName', 'mail', 'userPrincipalName'].map(key => "startswith(" + key + ",'" + prefix + "')").join(' or ');
+    try {
+      const result = await this.enabled.graph.request<Page<GraphUser>>('GET',
+        '/users?$filter=' + encodeURIComponent(filter) + '&$select=displayName,mail,userPrincipalName&$top=8');
+      return result.value.map(user => ({ name: user.displayName, email: user.mail || user.userPrincipalName }))
+        .filter(user => user.email && !user.email.includes('#EXT#'));
+    } catch (error) {
+      return graphFailure(error, 'read');
+    }
+  }
+
+  async proposalAssignments(appId: string) {
+    return this.assignments(await this.app(appId));
+  }
+
+  async assign(actor: Actor, body: unknown, scope?: { application: string; redirect: string }) {
     const config = this.enabled;
-    const request = validateAssignment(body, config.apps);
+    const request = validateAssignment(body, scope ? [scope.application] : config.apps);
     const app = await this.app(request.appId);
     const wanted = request.roles.map(value => {
       const role = app.roles.find(candidate => candidate.value === value);
@@ -259,7 +291,7 @@ export class AccessManagement implements OnModuleInit, OnModuleDestroy {
       try {
         const invitation = await config.graph.request<{ invitedUser: { id: string } }>('POST', '/invitations', {
           invitedUserEmailAddress: request.email,
-          inviteRedirectUrl: 'https://myapplications.microsoft.com',
+          inviteRedirectUrl: scope?.redirect ?? 'https://myapplications.microsoft.com',
           sendInvitationMessage: true,
         });
         user = { id: invitation.invitedUser.id, displayName: request.email, mail: request.email, userPrincipalName: null };
@@ -299,13 +331,16 @@ export class AccessManagement implements OnModuleInit, OnModuleDestroy {
     return { user: { id: user.id, name: person.name, email: request.email }, appId: app.id, invited, added, unchanged };
   }
 
-  async remove(actor: Actor, appId: string, id: string) {
+  async remove(actor: Actor, appId: string, id: string, requiredRole?: string) {
     const config = this.enabled;
     const target = appId.trim().toLowerCase();
-    if (!config.apps.includes(target) || !assignmentId.test(id)) throw new BadRequestException('Invalid access assignment');
+    if ((!requiredRole && !config.apps.includes(target)) || !assignmentId.test(id)) throw new BadRequestException('Invalid access assignment');
     const app = await this.app(target);
     const assignment = (await this.assignments(app)).find(row => row.id === id);
     if (!assignment) throw new NotFoundException('Access assignment not found');
+    if (requiredRole && (assignment.role !== requiredRole || assignment.principalType !== 'User')) {
+      throw new ForbiddenException('Only direct viewer assignments can be removed');
+    }
     if (actor.objectId && actor.objectId === assignment.principalId) {
       throw new ForbiddenException('You cannot remove your own access here. Ask another publisher or use the Entra admin center.');
     }

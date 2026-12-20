@@ -2,6 +2,7 @@ import type { Routes } from '@angular/router';
 import { pages } from './registry';
 
 export const routes: Routes = [
+  { path: "proposals", children: [{ path: "**", loadComponent: () => import("./proposals/proposals").then(m => m.Proposals) }] },
   ...pages.flatMap(page => [
     { path: page.path, loadComponent: page.load },
     ...(page.subpages ?? []).map(subpage => ({ path: page.path + '/' + subpage.path, loadComponent: subpage.load })),

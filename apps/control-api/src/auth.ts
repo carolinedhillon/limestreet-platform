@@ -18,13 +18,14 @@ type Permission =
   'connector:manage' | 'execution:submit' | 'execution:worker' | 'execution:audit' |
   'agent:manage' | 'ai:use' | 'ai:manage' | 'marketplace:manage' | 'external:manage' | 'access:manage' |
   'business:read' | 'business:write';
-type Access = Permission | 'public';
+type Access = Permission | 'public' | 'proposal-session' | 'proposal-admin';
 type ReturnView = 'progress' | 'releases' | 'testing' | 'operations' | 'architecture' | 'drive' | 'logos' | 'access';
 type PendingLogin = {
   state: string; nonce: string; verifier: string; origin: string; expiresAt: number;
   progress?: boolean; view?: ReturnView; returnTo?: string;
 };
 type Member = {
+  proposalRoles?: string[];
   permissions: Permission[]; origin: string; expiresAt: number;
   displayName?: string; subject?: string; objectId?: string;
 };
@@ -123,6 +124,7 @@ function rolePermissions(roles: unknown): Permission[] {
 export class Identity implements OnModuleDestroy {
   private readonly local = process.env.AUTH_MODE === 'local';
   private readonly rolesClaim = process.env.OIDC_ROLES_CLAIM ?? 'limestreet_roles';
+  private proposalProvider?: oidc.Configuration;
   private provider?: oidc.Configuration;
   private origins?: URL[];
   private pool?: Pool;
@@ -172,6 +174,11 @@ export class Identity implements OnModuleDestroy {
     this.provider = await oidc.discovery(
       issuer, OIDC_CLIENT_ID, {}, oidc.ClientSecretBasic(OIDC_CLIENT_SECRET), { execute },
     );
+    const { PROPOSALS_CLIENT_ID: id, PROPOSALS_CLIENT_SECRET: secret } = process.env;
+    if (id || secret) {
+      if (!id || !secret || id === OIDC_CLIENT_ID) throw new Error('Configure a distinct Proposals OIDC client');
+      this.proposalProvider = await oidc.discovery(issuer, id, {}, oidc.ClientSecretBasic(secret), { execute });
+    }
     this.origins = origins;
     const server = this.provider.serverMetadata();
     if (!server.authorization_endpoint || !server.token_endpoint || !server.jwks_uri) {
@@ -264,6 +271,9 @@ export class Identity implements OnModuleDestroy {
     }
     if (!this.provider || !this.origins) throw new BadRequestException('OIDC is unavailable');
     const origin = this.requestOrigin(request);
+    const proposals = returnTo?.split('/')[1] === 'proposals';
+    const provider = proposals ? this.proposalProvider : this.provider;
+    if (!provider) throw new ForbiddenException('Proposal sign-in is unavailable');
     const verifier = oidc.randomPKCECodeVerifier();
     const view = request.query.view;
     const login: PendingLogin = {
@@ -272,9 +282,9 @@ export class Identity implements OnModuleDestroy {
       view: isReturnView(view) ? view : undefined,
       returnTo,
     };
-    const supportedScopes = this.provider.serverMetadata().scopes_supported;
+    const supportedScopes = provider.serverMetadata().scopes_supported;
     const scope = !supportedScopes || supportedScopes.includes('profile') ? 'openid profile' : 'openid';
-    const url = oidc.buildAuthorizationUrl(this.provider, {
+    const url = oidc.buildAuthorizationUrl(provider, {
       redirect_uri: new URL(callbackPath, origin).href,
       scope,
       state: login.state,
@@ -300,9 +310,12 @@ export class Identity implements OnModuleDestroy {
     url.search = request.originalUrl.split('?', 2)[1] ?? '';
     delete request.session.login;
     await sessionOperation(done => request.session.save(done));
+    const proposals = login.returnTo?.split('/')[1] === 'proposals';
+    const provider = proposals ? this.proposalProvider : this.provider;
+    if (!provider) throw new UnauthorizedException();
     let claims;
     try {
-      const result = await oidc.authorizationCodeGrant(this.provider, url, {
+      const result = await oidc.authorizationCodeGrant(provider, url, {
         expectedState: login.state, expectedNonce: login.nonce, pkceCodeVerifier: login.verifier,
       });
       claims = result.claims();
@@ -314,7 +327,9 @@ export class Identity implements OnModuleDestroy {
     const objectId = typeof claims.oid === 'string' ? claims.oid : undefined;
     await sessionOperation(done => request.session.regenerate(done));
     request.session.member = {
-      permissions: rolePermissions(claims[this.rolesClaim]),
+      permissions: proposals ? [] : rolePermissions(claims[this.rolesClaim]),
+      ...(proposals ? { proposalRoles: Array.isArray(claims.roles)
+        ? claims.roles.filter((role): role is string => typeof role === 'string') : [] } : {}),
       origin: origin.origin,
       expiresAt: Date.now() + lifetime,
       ...(displayName ? { displayName } : {}),
@@ -368,6 +383,18 @@ export class AccessGuard implements CanActivate {
     }
     const status = this.identity.status(request);
     if (!status.signedIn) throw new UnauthorizedException('Sign in to continue');
+    if (rule === 'proposal-admin') {
+      if (this.identity.mode !== 'local' && !request.session.member?.proposalRoles?.includes('Proposals.Admin')) {
+        throw new ForbiddenException('Proposal administrator required');
+      }
+      if (request.method !== 'GET') this.identity.checkOrigin(request);
+      return true;
+    }
+    if (rule === 'proposal-session') {
+      if (request.method !== 'GET') throw new ForbiddenException();
+      if (this.identity.mode !== 'local' && !request.session.member?.proposalRoles) throw new UnauthorizedException();
+      return true;
+    }
     if (!rule || !status.permissions.includes(rule)) throw new ForbiddenException('Permission required');
     if (request.method !== 'GET' && request.method !== 'HEAD') this.identity.checkOrigin(request);
     return true;

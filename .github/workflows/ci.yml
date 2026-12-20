@@ -32,6 +32,14 @@ jobs:
       - run: npm run db:migrate
       - run: npm test
       - run: npm run test:integration
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test --config tests/suites.config.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: automated-test-reports
+          path: apps/control-api/dist/test-reports/
+          retention-days: 14
       - run: npm audit --audit-level=high
       - name: Package the reference application
         run: node scripts/build-reference-release.mjs

@@ -25,9 +25,14 @@ test('local sign-out and sign-in preserve app return paths', async t => {
   const signedOut = await (await request('/api/v1/auth/session', { headers: { cookie } })).json();
   assert.equal(signedOut.signedIn, false);
   assert.deepEqual(signedOut.permissions, []);
-  for (const path of ['/api/v1/business/schema', '/api/v1/business/databricks/cost', '/api/v1/business/databricks/performance']) {
+  for (const path of ['/api/v1/business/schema', '/api/v1/business/databricks/cost', '/api/v1/business/databricks/performance',
+    '/api/v1/business/premium/batches', '/api/v1/business/premium/quality', '/api/v1/business/premium/arrivals',
+    '/api/v1/business/premium/runs/latest']) {
     assert.equal((await request(path, { headers: { cookie } })).status, 401);
   }
+  assert.equal((await request('/api/v1/business/premium/runs', {
+    method: 'POST', headers: { cookie, origin, 'content-type': 'application/json' }, body: JSON.stringify({ count: 1 }),
+  })).status, 401);
   assert.equal((await (await request('/api/v1/auth/session')).json()).signedIn, true);
 
   for (const path of ['/', '/databricks?tab=tables#details', '/other-app/workspace']) {

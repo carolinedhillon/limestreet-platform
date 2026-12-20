@@ -1,0 +1,60 @@
+<header>
+  <a href="/proposals"><img src="/assets/logo.svg" width="25" height="25" alt=""><span>Limestreet<small>D&amp;P Associates</small></span></a>
+  @if (result(); as data) {
+    @if (data.canManage && data.content) {
+      <ls-manage-access [endpoint]="'/api/v1' + path + '/access'" [preview]="data.preview"
+        [resource]="data.proposals[0].name + ' / ' + data.proposals[0].title" />
+    }
+  }
+  @if (result() || status() === 403 || status() === 404) {
+    <button (click)="logout()">Sign out <span class="material-icons-outlined" aria-hidden="true">logout</span></button>
+  }
+</header>
+<main>
+  @if (logoutFailed()) { <p role="alert">Sign out failed. Please try again.</p> }
+  @if (result(); as data) {
+    <nav aria-label="Breadcrumb">
+      <a href="/proposals">Proposals</a>
+      @if (data.content) {
+        / <a [href]="'/proposals/' + data.proposals[0].client">{{ data.proposals[0].name }}</a>
+      }
+    <span class="notice">{{ data.preview ? 'Local preview · Sample content' : 'Private · Confidential' }}</span>
+    </nav>
+    @if (data.content; as content) {
+      <h1><span class="material-icons-outlined" aria-hidden="true">description</span>{{ data.proposals[0].title }}</h1>
+      <p class="lead">{{ content.summary }}</p>
+      @for (section of content.sections; track $index) {
+        <section>
+          <h2><span class="material-icons-outlined" aria-hidden="true">bookmark_border</span>{{ section.title }}</h2>
+          <p>{{ section.body }}</p>
+        </section>
+      }
+    } @else {
+      <h1><span class="material-icons-outlined" aria-hidden="true">folder_open</span>{{ path === '/proposals' ? 'Your proposals' : data.proposals[0].name }}</h1>
+      @if (path === '/proposals') {
+        <div class="columns" aria-hidden="true"><span>Client</span><span>Proposal</span></div>
+      }
+      @for (item of data.proposals; track item.client + '/' + item.slug) {
+        <article [class.index]="path === '/proposals'">
+          @if (path === '/proposals') {
+            <a [href]="'/proposals/' + item.client">{{ item.name }}</a>
+          }
+          <a class="detail" [href]="'/proposals/' + item.client + '/' + item.slug">{{ item.title }}
+            <span class="material-icons-outlined" aria-hidden="true">arrow_forward</span>
+          </a>
+        </article>
+      }
+    }
+  } @else if (status()) {
+    <h1><span class="material-icons-outlined" aria-hidden="true">lock</span>Private proposals</h1>
+    @if (status() === 401) {
+      <p>Use the account that received your invitation.</p>
+      <a class="action" [href]="login">Sign in</a>
+    } @else if (status() === 403 || status() === 404) {
+      <p>This proposal area is unavailable to your account. Contact the person who invited you.</p>
+      @if (path !== '/proposals') { <a href="/proposals">Your proposals</a> }
+    } @else {
+      <p>We couldn’t load your proposals.</p><a [href]="path">Try again</a>
+    }
+  } @else { <p role="status">Loading proposals…</p> }
+</main>

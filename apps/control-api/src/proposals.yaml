@@ -1,0 +1,15 @@
+- client: standard-life
+  name: Standard Life
+  slug: fdp
+  title: Finance Data Platform
+  viewerRole: StandardLife.FDP.Reader
+  roles: [Proposals.Admin, StandardLife.Reader, StandardLife.FDP.Reader]
+  preview:
+    summary: Trace a month-end balance from the source ledger to the finance report.
+    sections:
+      - title: Choose a reporting line
+        body: Start with one balance and one reporting period. Agree which ledger entries belong in the total and who signs it off.
+      - title: Build the reconciliation
+        body: Preserve the original entries, apply a versioned mapping and compare the result with the published balance. Route any difference to a named reviewer.
+      - title: Rehearse the close
+        body: Run the new process alongside the existing report. Test a late adjustment and confirm that a reviewer can reproduce both versions of the balance.

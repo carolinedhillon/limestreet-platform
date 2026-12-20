@@ -48,6 +48,12 @@ export const pages: readonly HubPage[] = [
     permission: 'catalogue:register', load: studio, subpages: [{ path: 'articles', load: studio }, { path: 'articles/:slug', load: studio }],
   },
   {
+    path: 'tests', label: 'Test suites', icon: 'rule', keywords: 'automated proposal tests security evidence', group: 'Platform',
+    permission: 'access:manage',
+    load: () => import('./tests/tests').then(m => m.TestsPage),
+    subpages: [{ path: ':suite', load: () => import('./tests/tests').then(m => m.TestsPage) }],
+  },
+  {
     path: 'testing', label: 'Testing', icon: 'fact_check', keywords: 'test cases results evidence', group: 'Platform',
     load: () => import('./testing/testing').then(module => module.TestingPage),
   },
