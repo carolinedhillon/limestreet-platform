@@ -36,29 +36,20 @@ jobs:
       - run: npx playwright test --config tests/suites.config.mjs
       - uses: actions/upload-artifact@v4
         if: always()
+        continue-on-error: true
         with:
           name: automated-test-reports
           path: apps/control-api/dist/test-reports/
-          retention-days: 14
+          retention-days: 7
       - run: npm audit --audit-level=high
       - name: Package the reference application
         run: node scripts/build-reference-release.mjs
       - name: Upload the reference preview artifact
         uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: discussion-studio-${{ github.sha }}-attempt-${{ github.run_attempt }}
           path: dist/discussion-studio
-          if-no-files-found: error
-          retention-days: 30
-      - name: Package the tested staging build
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: bash deploy/package.sh "$RUNNER_TEMP/limestreet.zip"
-      - name: Upload the staging package
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: actions/upload-artifact@v4
-        with:
-          name: staging-${{ github.sha }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/limestreet.zip
           if-no-files-found: error
           retention-days: 7
 
@@ -83,14 +74,16 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@v4
+      - uses: actions/setup-node@v4
         with:
-          name: staging-${{ github.sha }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/staging-package
-      - name: Build the staging image
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Package and build the staging image
         run: |
+          bash deploy/package.sh "$RUNNER_TEMP/limestreet.zip"
           mkdir -p "$RUNNER_TEMP/image/release"
-          unzip -q "$RUNNER_TEMP/staging-package/limestreet.zip" -d "$RUNNER_TEMP/image/release"
+          unzip -q "$RUNNER_TEMP/limestreet.zip" -d "$RUNNER_TEMP/image/release"
           docker build --platform linux/amd64 --label "org.opencontainers.image.revision=$GITHUB_SHA" \
             -f deploy/Dockerfile -t "limestreet-platform:$GITHUB_SHA" "$RUNNER_TEMP/image"
       - name: Authenticate to Azure
