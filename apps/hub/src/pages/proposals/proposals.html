@@ -1,6 +1,15 @@
 <header>
   <a href="/proposals"><img src="/assets/logo.svg" width="25" height="25" alt=""><span>Limestreet<small>D&amp;P Associates</small></span></a>
   @if (result(); as data) {
+    @if (data.preview && data.content) {
+      <input #localFile type="file" accept=".json,application/json" hidden aria-label="Local proposal JSON file"
+        (change)="selectDraft($event, true)">
+      <button type="button" title="Save a local JSON preview in this browser without uploading"
+        (click)="localFile.value = ''; localFile.click()"><span class="material-icons-outlined" aria-hidden="true">preview</span>Preview JSON</button>
+      @if (localContent()) {
+        <button type="button" (click)="clearPreview()">Reset preview</button>
+      }
+    }
     @if (data.canManage) {
       <ls-manage-access [endpoint]="'/api/v1' + path + '/access'" [preview]="data.preview"
         [resource]="data.proposals[0].name + ' / ' + data.proposals[0].title" />
@@ -23,38 +32,236 @@
       @if (data.content) {
         / <a [href]="'/proposals/' + data.proposals[0].client">{{ data.proposals[0].name }}</a>
       }
-    <span class="notice">{{ data.preview ? 'Local preview · Sample content' : 'Private · Confidential' }}</span>
+    <span class="notice">{{ data.preview ? ('Local preview · ' + (data.workingPreviewFile || fileName() || 'Sample content') + ' · Not published') : 'Private · Confidential' }}</span>
     </nav>
-    @if (data.content; as content) {
+    @if (localContent() || data.content; as content) {
       @if (content.format === 'discussion') {
         <div class="discussion">
           <div class="discussion-intro">
-            <h1>{{ content.title || data.proposals[0].title }}</h1>
+            @let heading = headingParts(content.title || data.proposals[0].title);
+            <h1>
+              @for (line of heading; track $index) {
+                <span>{{ line }}</span>
+              }
+            </h1>
             @if (content.subtitle) { <p class="subtitle">{{ content.subtitle }}</p> }
             <p class="intro-copy">{{ content.summary }}</p>
           </div>
           <nav class="contents" aria-label="Discussion paper contents">
             @for (section of content.sections; track $index) {
-              <a [href]="'#discussion-' + ($index + 1)"><span>{{ ($index + 1).toString().padStart(2, '0') }}</span>{{ section.title }}</a>
+              <a [href]="path + '#' + sectionId(section, $index)">
+                <span class="material-icons-outlined" aria-hidden="true">{{ section.icon || 'description' }}</span>
+                <span class="contents-copy"><strong>{{ section.title }}</strong>
+                  @if (section.description) { <small>{{ section.description }}</small> }
+                </span>
+                <span class="contents-end" aria-hidden="true">
+                  <span class="section-number">#{{ $index + 1 }}</span>
+                  <span class="material-icons-outlined contents-arrow">arrow_forward</span>
+                </span>
+              </a>
             }
           </nav>
           @for (section of content.sections; track $index) {
-            <section class="discussion-page" [id]="'discussion-' + ($index + 1)">
-              <div class="page-number">Discussion {{ ($index + 1).toString().padStart(2, '0') }} / {{ content.sections.length.toString().padStart(2, '0') }}</div>
-              <h2>{{ section.title }}</h2>
+            <section class="discussion-page" [id]="sectionId(section, $index)">
+              <h2><span class="section-title">{{ section.title }}</span><span class="section-number" aria-hidden="true">#{{ $index + 1 }}</span></h2>
               <p class="page-lead">{{ section.body }}</p>
-              @if (section.banner) { <div class="framework-banner">{{ section.banner }}</div> }
-              @if (section.groups; as groups) {
-                <div class="groups" [class.framework]="section.layout === 'framework'" [class.metrics]="section.layout === 'metrics'">
-                  @for (group of groups; track $index) {
-                    <div class="group">
-                      <h3>{{ group.title }}</h3>
-                      <ul>@for (item of group.items; track $index) { <li>{{ item }}</li> }</ul>
+              @if (section.roadmap; as roadmap) {
+                <div class="roadmap" #roadmapChart role="group" aria-label="Indicative 12-month delivery Gantt chart">
+                  <dialog #barDialog class="roadmap-dialog" aria-labelledby="roadmap-dialog-title" (click)="closeOnBackdrop($event, barDialog)">
+                    @if (selectedBar(); as selected) {
+                      <div class="roadmap-dialog-body" [attr.data-category]="selected.bar.category">
+                        <h3 id="roadmap-dialog-title">
+                          <span class="material-icons-outlined" aria-hidden="true">{{ selected.bar.icon }}</span>{{ selected.bar.title }}
+                        </h3>
+                        <p>{{ selected.bar.description }}</p>
+                        @if (selected.bar.details) { <p class="roadmap-dialog-details">{{ selected.bar.details }}</p> }
+                        @if (selected.bar.activities?.length) {
+                          <h4>What we will do</h4>
+                          <ul>@for (item of selected.bar.activities; track $index) { <li>{{ item }}</li> }</ul>
+                        }
+                        @if (selected.bar.outcomes?.length) {
+                          <h4>What you get</h4>
+                          <ul>@for (item of selected.bar.outcomes; track $index) { <li>{{ item }}</li> }</ul>
+                        }
+                        <dl>
+                          <div><dt>Timing</dt><dd>Months {{ selected.bar.start }}–{{ selected.bar.end }}</dd></div>
+                          <div><dt>Workstream</dt><dd>{{ selected.lane.title }}</dd></div>
+                          <div><dt>Work type</dt><dd><span class="roadmap-dialog-swatch" aria-hidden="true"></span>{{ workTypeTitle(selected.bar.category) }}</dd></div>
+                        </dl>
+                      </div>
+                    }
+                    <form method="dialog"><button class="roadmap-dialog-close">Close</button></form>
+                  </dialog>
+                  <div class="roadmap-toolbar">
+                    <span class="roadmap-duration">Months 1–12</span>
+                    <ul class="roadmap-legend" aria-label="Work types">
+                      @for (type of workTypes; track type.category) {
+                        <li [attr.data-category]="type.category"><span aria-hidden="true"></span>{{ type.title }}</li>
+                      }
+                    </ul>
+                    @if (fullscreenSupported) {
+                      <button type="button" class="roadmap-fullscreen" (click)="toggleFullscreen(roadmapChart)">
+                        <span class="material-icons-outlined" aria-hidden="true">{{ fullscreen() ? 'fullscreen_exit' : 'fullscreen' }}</span>
+                        {{ fullscreen() ? 'Exit full screen' : 'Full screen' }}
+                      </button>
+                    }
+                  </div>
+                  <div class="roadmap-axis" aria-hidden="true">
+                    <span class="roadmap-axis-label">Delivery stream</span>
+                    <div class="roadmap-quarters">
+                      <span>Q1 · Align</span><span>Q2 · Accelerate</span><span>Q3 · Scale</span><span>Q4 · Evolve</span>
                     </div>
+                    <div class="roadmap-months">
+                      @for (month of months; track month) { <span>M{{ month }}</span> }
+                    </div>
+                  </div>
+                  @for (lane of roadmap.lanes; track $index) {
+                    <div class="roadmap-lane">
+                      <div class="roadmap-lane-heading">
+                        <h3><span class="material-icons-outlined" aria-hidden="true">{{ lane.icon }}</span>{{ lane.title }}</h3>
+                        <p>{{ lane.description }}</p>
+                      </div>
+                      <div class="roadmap-track">
+                        @let rows = roadmapRows(lane.bars);
+                        @for (bar of lane.bars; track $index) {
+                          <button type="button" class="roadmap-bar" aria-haspopup="dialog" [attr.data-category]="bar.category"
+                            [style.grid-column]="bar.start + ' / ' + (bar.end + 1)" [style.grid-row]="rows[$index]"
+                            (click)="openBar(barDialog, lane, bar)">
+                            <strong><span class="material-icons-outlined" aria-hidden="true">{{ bar.icon }}</span>{{ bar.title }}</strong>
+                            <p>{{ bar.description }}</p>
+                            <span class="roadmap-period">Months {{ bar.start }}–{{ bar.end }}</span>
+                          </button>
+                        }
+                      </div>
+                    </div>
+                  }
+                  @if (roadmap.milestones?.length) {
+                    <ul class="roadmap-milestones" aria-label="Delivery milestones">
+                      @for (milestone of roadmap.milestones; track $index) {
+                        <li><span class="material-icons-outlined" aria-hidden="true">flag</span><strong>Month {{ milestone.month }}</strong>{{ milestone.title }}</li>
+                      }
+                    </ul>
                   }
                 </div>
               }
-              @if (section.footer) { <div class="framework-footer">{{ section.footer }}</div> }
+              @if (section.banner) { <div class="framework-banner">{{ section.banner }}</div> }
+              @if (section.groups; as groups) {
+                @if (section.layout === 'team') {
+                  <div class="overlap-model" role="group" [attr.aria-label]="section.title + ' landscape'">
+                    <figure class="overlap-figure">
+                      <div class="overlap-venn" role="img" aria-label="Finance expertise and engineering, automation and agentic AI overlap in the forward-deployed team">
+                        <div class="venn-a"><div class="venn-label"><span class="material-icons-outlined" aria-hidden="true">payments</span><span>Finance expertise</span></div></div>
+                        <div class="venn-b"><div class="venn-label"><span class="material-icons-outlined" aria-hidden="true">engineering</span><span>Engineering, automation and agentic AI</span></div></div>
+                        <div class="venn-core">Forward-deployed team</div>
+                      </div>
+                      <figcaption>{{ section.description || section.title }}</figcaption>
+                    </figure>
+                    <ul class="overlap-list">
+                      @for (group of groups; track $index) {
+                        <li>
+                          <span class="material-icons-outlined" aria-hidden="true">{{ group.icon || 'category' }}</span>
+                          <div>
+                            <h3>{{ group.title }}</h3>
+                            @if (group.description) { <p>{{ group.description }}</p> }
+                            @if (group.items.length) {
+                              <ul>@for (item of group.items; track $index) { <li>{{ item }}</li> }</ul>
+                            }
+                          </div>
+                        </li>
+                      }
+                    </ul>
+                  </div>
+                } @else if (section.layout === 'pillars') {
+                  <div class="pillar-landscape" role="group" [attr.aria-label]="section.title + ' landscape'">
+                    <div class="landscape-direction">{{ section.description || section.title }}</div>
+                    <div class="pillar-grid">
+                      @for (group of groups; track $index) {
+                        @if (group.id === group.target) {
+                          <article class="pillar" [id]="group.id">
+                            <span class="material-icons-outlined pillar-icon" aria-hidden="true">{{ group.icon || 'category' }}</span>
+                            <h3>{{ group.title }}</h3>
+                            @if (group.description) { <p>{{ group.description }}</p> }
+                            @if (group.entries?.length) {
+                              <ul class="pillar-entries">
+                                @for (entry of group.entries; track $index) {
+                                  <li>
+                                    <span class="material-icons-outlined" aria-hidden="true">{{ entry.icon || 'check_circle' }}</span>
+                                    <div><strong>{{ entry.title }}</strong>@if (entry.description) { <p>{{ entry.description }}</p> }</div>
+                                  </li>
+                                }
+                              </ul>
+                            } @else if (group.items.length) {
+                              <ul>@for (item of group.items; track $index) { <li>{{ item }}</li> }</ul>
+                            }
+                          </article>
+                        } @else {
+                          <a class="pillar" [href]="path + '#' + group.target">
+                            <span class="material-icons-outlined pillar-icon" aria-hidden="true">{{ group.icon || 'category' }}</span>
+                            <h3>{{ group.title }}</h3>
+                            @if (group.description) { <p>{{ group.description }}</p> }
+                            @if (group.entries?.length) {
+                              <ul class="pillar-entries">
+                                @for (entry of group.entries; track $index) {
+                                  <li>
+                                    <span class="material-icons-outlined" aria-hidden="true">{{ entry.icon || 'check_circle' }}</span>
+                                    <div><strong>{{ entry.title }}</strong>@if (entry.description) { <p>{{ entry.description }}</p> }</div>
+                                  </li>
+                                }
+                              </ul>
+                            } @else if (group.items.length) {
+                              <ul>@for (item of group.items; track $index) { <li>{{ item }}</li> }</ul>
+                            }
+                            <span class="pillar-link">Explore priorities<span class="material-icons-outlined" aria-hidden="true">arrow_forward</span></span>
+                          </a>
+                        }
+                      }
+                    </div>
+                  </div>
+                } @else {
+                <div class="groups" [class.framework]="section.layout === 'framework'" [class.metrics]="section.layout === 'metrics'">
+                  @for (group of groups; track $index) {
+                    <div class="group" [attr.id]="group.id">
+                      <h3>@if (group.icon) { <span class="material-icons-outlined" aria-hidden="true">{{ group.icon }}</span> }{{ group.title }}</h3>
+                      @if (group.description) { <p class="group-description">{{ group.description }}</p> }
+                      @if (group.items.length) { <ul>@for (item of group.items; track $index) { <li>{{ item }}</li> }</ul> }
+                    </div>
+                  }
+                </div>
+                }
+              }
+              @if (section.footer) {
+                <div class="framework-footer">
+                  @if (section.footerIcon) { <span class="material-icons-outlined" aria-hidden="true">{{ section.footerIcon }}</span> }
+                  <span>{{ section.footer }}</span>
+                </div>
+              }
+              @if (section.people; as people) {
+                <div class="people-block">
+                  @if (people.title) { <h3>{{ people.title }}</h3> }
+                  <ul class="people-row">
+                    @for (person of people.items; track $index) {
+                      <li>
+                        <span class="person-initials" aria-hidden="true">{{ initials(person.name) }}</span>
+                        <strong>{{ person.name }}</strong>
+                        <span class="person-role">{{ person.role }}</span>
+                        @if (person.description) { <p>{{ person.description }}</p> }
+                      </li>
+                    }
+                  </ul>
+                </div>
+              }
+              @if (section.clients; as clients) {
+                @if (clientLogos().length) {
+                  <div class="clients-block">
+                    @if (clients.title) { <h3>{{ clients.title }}</h3> }
+                    <ul class="client-logos">
+                      @for (client of clientLogos(); track client.id) {
+                        <li><img [src]="clientLogoUrl(client.id)" [alt]="client.name" (error)="hideLogo($event)"></li>
+                      }
+                    </ul>
+                  </div>
+                }
+              }
               @if (section.decision) { <p class="decision"><strong>For discussion</strong> {{ section.decision }}</p> }
             </section>
           }

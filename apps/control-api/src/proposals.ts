@@ -8,8 +8,18 @@ import { join } from 'node:path';
 import { parse } from 'yaml';
 import { access, Identity } from './auth';
 
-type Group = { title: string; items: string[] };
-type Section = { title: string; body: string; decision?: string; banner?: string; footer?: string; layout?: 'framework' | 'metrics'; groups?: Group[] };
+type Entry = { title: string; description?: string; icon?: string };
+type Group = { title: string; items: string[]; entries?: Entry[]; icon?: string; description?: string; id?: string; target?: string };
+type People = { title?: string; items: { name: string; role: string; description?: string }[] };
+type Clients = { title?: string };
+type Roadmap = {
+  milestones?: { month: number; title: string }[];
+  lanes: {
+    title: string; description: string; icon: string;
+    bars: { title: string; description: string; icon: string; category: 'backlog' | 'foundation' | 'modernisation' | 'innovation'; start: number; end: number; details?: string; activities?: string[]; outcomes?: string[] }[];
+  }[];
+};
+type Section = { title: string; body: string; id?: string; icon?: string; description?: string; decision?: string; banner?: string; footer?: string; footerIcon?: string; layout?: 'framework' | 'metrics' | 'pillars' | 'team'; groups?: Group[]; people?: People; clients?: Clients; roadmap?: Roadmap };
 type Content = { summary: string; sections: Section[]; format?: 'discussion'; title?: string; subtitle?: string };
 export type Proposal = { viewerRole?: string; client: string; name: string; slug: string; title: string; roles: string[]; preview: Content };
 const catalogue: Proposal[] = parse(readFileSync(join(__dirname, 'proposals.yaml'), 'utf8'));
@@ -25,6 +35,66 @@ export function parseProposalContent(value: unknown): Content {
     return input;
   };
   const optionalText = (input: unknown): string | undefined => input === undefined ? undefined : text(input);
+  const optionalTexts = (input: unknown): string[] | undefined => {
+    if (input === undefined) return undefined;
+    if (!Array.isArray(input)) throw new Error('Invalid proposal content');
+    return input.map(text);
+  };
+  const anchor = (input: unknown): string | undefined => {
+    if (input === undefined) return undefined;
+    if (typeof input !== 'string' || !/^[a-z][a-z0-9-]*$/.test(input)) throw new Error('Invalid proposal anchor');
+    return input;
+  };
+  const month = (input: unknown): number => {
+    if (typeof input !== 'number' || !Number.isInteger(input) || input < 1 || input > 12) throw new Error('Invalid roadmap month');
+    return input;
+  };
+  const labelled = (input: unknown) => {
+    const data = record(input);
+    return { title: text(data.title), description: text(data.description), icon: text(data.icon) };
+  };
+  const roadmap = (input: unknown): Roadmap | undefined => {
+    if (input === undefined) return undefined;
+    const data = record(input);
+    if (!Array.isArray(data.lanes) || !data.lanes.length || (data.milestones !== undefined && !Array.isArray(data.milestones))) throw new Error('Invalid roadmap');
+    return {
+      milestones: Array.isArray(data.milestones) ? data.milestones.map((input: unknown) => {
+        const milestone = record(input);
+        return { month: month(milestone.month), title: text(milestone.title) };
+      }) : undefined,
+      lanes: data.lanes.map(input => {
+        const lane = record(input);
+        if (!Array.isArray(lane.bars) || !lane.bars.length) throw new Error('Invalid roadmap bars');
+        return {
+          ...labelled(lane),
+          bars: lane.bars.map(input => {
+            const bar = record(input);
+            const start = month(bar.start), end = month(bar.end);
+            const category = bar.category;
+            if (start > end || (category !== 'backlog' && category !== 'foundation' && category !== 'modernisation' && category !== 'innovation')) throw new Error('Invalid roadmap bar');
+            return { ...labelled(bar), category, start, end, details: optionalText(bar.details),
+              activities: optionalTexts(bar.activities), outcomes: optionalTexts(bar.outcomes) };
+          }),
+        };
+      }),
+    };
+  };
+  const people = (input: unknown): People | undefined => {
+    if (input === undefined) return undefined;
+    const data = record(input);
+    if (!Array.isArray(data.items)) throw new Error('Invalid proposal people');
+    return {
+      title: optionalText(data.title),
+      items: data.items.map(input => {
+        const person = record(input);
+        return { name: text(person.name), role: text(person.role), description: optionalText(person.description) };
+      }),
+    };
+  };
+  const clients = (input: unknown): Clients | undefined => {
+    if (input === undefined) return undefined;
+    return { title: optionalText(record(input).title) };
+  };
   const data = record(value);
   if (!Array.isArray(data.sections) || (data.format !== undefined && data.format !== 'discussion')) throw new Error('Invalid proposal content');
   return {
@@ -34,16 +104,27 @@ export function parseProposalContent(value: unknown): Content {
     subtitle: optionalText(data.subtitle),
     sections: data.sections.map(input => {
       const section = record(input);
-      if (section.layout !== undefined && section.layout !== 'framework' && section.layout !== 'metrics') throw new Error('Invalid proposal content');
+      if (section.layout !== undefined && section.layout !== 'framework' && section.layout !== 'metrics' && section.layout !== 'pillars' && section.layout !== 'team') throw new Error('Invalid proposal content');
       if (section.groups !== undefined && !Array.isArray(section.groups)) throw new Error('Invalid proposal content');
+      if (section.layout === 'pillars' && (!Array.isArray(section.groups) || !section.groups.length ||
+        section.groups.some(input => typeof record(input).target !== 'string'))) throw new Error('Invalid pillar links');
       return {
         title: text(section.title), body: text(section.body),
+        id: anchor(section.id), icon: optionalText(section.icon), description: optionalText(section.description),
         decision: optionalText(section.decision), banner: optionalText(section.banner),
-        footer: optionalText(section.footer), layout: section.layout,
+        footer: optionalText(section.footer), footerIcon: optionalText(section.footerIcon), layout: section.layout,
+        people: people(section.people), clients: clients(section.clients),
+        roadmap: roadmap(section.roadmap),
         groups: section.groups?.map(input => {
           const group = record(input);
           if (!Array.isArray(group.items)) throw new Error('Invalid proposal content');
-          return { title: text(group.title), items: group.items.map(text) };
+          if (group.entries !== undefined && !Array.isArray(group.entries)) throw new Error('Invalid proposal content');
+          return { title: text(group.title), items: group.items.map(text), icon: optionalText(group.icon),
+            entries: group.entries?.map((input: unknown) => {
+              const entry = record(input);
+              return { title: text(entry.title), description: optionalText(entry.description), icon: optionalText(entry.icon) };
+            }),
+            description: optionalText(group.description), id: anchor(group.id), target: anchor(group.target) };
         }),
       };
     }),
@@ -54,6 +135,28 @@ export function visibleProposals(entries: Proposal[], roles: string[], client?: 
   return entries.filter(item => (client === undefined || client === item.client) &&
     (slug === undefined || slug === item.slug) && Array.isArray(item.roles) &&
     item.roles.some(role => roles.includes(role)));
+}
+
+function workingPreview(item: Proposal): { content: Content; fileName: string } | null {
+  const roots = [process.cwd(), join(__dirname, '..', '..', '..')];
+  const candidates = [
+    join(item.client, `${item.slug}.json`),
+    `${item.client}-${item.slug}.json`,
+    `${item.slug}.json`,
+    `${item.slug}-discussion-paper.json`,
+  ];
+  for (const root of roots) {
+    for (const candidate of candidates) {
+      const file = join(root, '.preview-files', candidate);
+      try {
+        const content = parseProposalContent(JSON.parse(readFileSync(file, 'utf8')));
+        return { content, fileName: file.split('/').pop() ?? candidate };
+      } catch {
+        // Use the catalogue preview when no valid working file is available.
+      }
+    }
+  }
+  return null;
 }
 
 function proposalContainer() {
@@ -120,9 +223,11 @@ export class ProposalsController {
     const admin = roles.includes('Proposals.Admin');
     const stored = slug && !preview ? await this.source.read(items[0]) : undefined;
     if (slug && !preview && !stored && !admin) throw new NotFoundException();
-    const content = slug ? (preview ? items[0].preview : stored?.content) : undefined;
+    const working = preview && slug ? workingPreview(items[0]) : null;
+    const content = slug ? (working?.content ?? (preview ? items[0].preview : stored?.content)) : undefined;
     const manage = slug && admin && items[0].viewerRole;
-    return { preview, proposals, content, ...(manage ? { canManage: true } : {}),
+    return { preview, proposals, content, ...(working ? { workingPreviewFile: working.fileName } : {}),
+      ...(manage ? { canManage: true } : {}),
       ...(slug && admin ? { canPublish: true, contentVersion: stored?.version ?? null } : {}) };
   }
 

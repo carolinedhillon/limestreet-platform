@@ -13,3 +13,4 @@ key.json
 /keys/limestreet-*.json
 /keys/client_secret*.json
 apps/hub/.impeccable/build/*
+.preview-files/
